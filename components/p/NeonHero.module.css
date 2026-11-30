@@ -98,3 +98,44 @@
   .actions { justify-content: center; }
 }
 .hero .title { max-width: 17ch; text-wrap: balance; }
+/* code-drawn visual: a softer left fade so the glow blends behind the text */
+.mediaVisual { width: 66%; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%); mask-image: linear-gradient(90deg, transparent 0%, #000 30%); }
+@media (max-width: 760px) { .mediaVisual { width: 100%; height: 60%; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); } }
+/* with the code-drawn orb, keep the shade off the right side so the glow stays bright */
+.hero:has(.mediaVisual) .shade { background: linear-gradient(90deg, #05040d 0%, #05040de6 28%, #05040d40 50%, transparent 66%), linear-gradient(180deg, transparent 80%, #05040d 100%) !important; }
+
+/* no "Jump to" dock: don't reserve space for it */
+.noDock { min-height: 560px; padding-bottom: 24px; }
+.noDock .inner { padding-bottom: 40px; }
+
+/* ── mobile banner redesign ── */
+@media (max-width: 760px) {
+  .hero, .noDock { min-height: 0 !important; padding: calc(var(--pm-head, 72px) + 14px) 0 22px !important; text-align: left !important; justify-content: flex-start; }
+  /* art becomes a framed card at the top instead of a cramped background strip */
+  .media, .mediaVisual { position: relative !important; inset: auto !important; z-index: 0 !important; width: auto !important; height: 230px !important; margin: 0 16px 20px;
+    border-radius: 22px; overflow: hidden; border: 1px solid #8b5cff44; box-shadow: 0 0 40px -14px #7b39fcb0;
+    -webkit-mask-image: none !important; mask-image: none !important; }
+  .shade { background: linear-gradient(180deg, transparent 0 230px, #05040d 260px) !important; }
+  .waves { bottom: auto; top: 140px; height: 260px; opacity: .25; }
+  .inner { align-items: flex-start !important; padding: 0 !important; padding-top: 0 !important; }
+  .pill { font-size: .7rem; padding: 6px 12px; }
+  .hero .title { max-width: none; margin-top: 14px; font-size: clamp(2rem, 9vw, 2.6rem); text-align: left; }
+  .lede { margin-top: 12px; font-size: .95rem; line-height: 1.55; }
+  .actions { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); width: 100%; gap: 10px; margin-top: 20px; justify-content: stretch !important; }
+  .actions > * { width: 100%; justify-content: center; min-height: 48px !important; padding: 10px 14px !important; font-size: 15px !important; white-space: nowrap; }
+  .dockWrap { position: relative; bottom: auto; margin-top: 18px; }
+  .dock { width: 100%; border-radius: 16px; padding: 6px; }
+}
+
+/* ── mobile v2: art fills the whole banner BEHIND the text ── */
+@media (max-width: 760px) {
+  .hero, .noDock { min-height: min(88svh, 720px) !important; justify-content: flex-end !important; padding: calc(var(--pm-head, 72px) + 20px) 0 26px !important; }
+  .media, .mediaVisual { position: absolute !important; inset: 0 !important; z-index: -4 !important; width: 100% !important; height: 100% !important; margin: 0 !important;
+    border: 0 !important; border-radius: 0 !important; box-shadow: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
+  /* readable text: art bright at the top, darkening towards the copy */
+  .shade { background: linear-gradient(180deg, #05040d55 0%, #05040d33 25%, #05040dcc 58%, #05040d 82%) !important; }
+  .waves { display: none; }
+  .inner { position: relative; z-index: 1; }
+  .hero .title { text-shadow: 0 2px 24px #000c; }
+  .lede { color: #e4e0ff !important; text-shadow: 0 1px 12px #000; }
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import AuthForm from '@/components/AuthForm';
 
@@ -13,6 +13,8 @@ export default function StudentAuthDialog({ mode, onChange, onClose }: {
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const registering = mode === 'register';
+  const [next, setNext] = useState('');
+  useEffect(() => { setNext(window.location.pathname + window.location.hash); }, []);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -41,7 +43,7 @@ export default function StudentAuthDialog({ mode, onChange, onClose }: {
             <X size={20} />
           </button>
           <h2 id="student-auth-title">{registering ? 'Create your student account' : 'Student login'}</h2>
-          <AuthForm key={mode} registerMode={registering} />
+          <AuthForm key={mode} registerMode={registering} next={next} />
           <div className="lg-foot">
             <span>{registering ? 'Already have an account?' : 'New to the student portal?'}</span>
             <button type="button" className="pm-link" onClick={() => onChange(registering ? 'login' : 'register')}>

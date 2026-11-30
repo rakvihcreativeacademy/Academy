@@ -1,0 +1,133 @@
+/* Admin panel in the site's futuristic neon look: black/navy + violet #8B5CFF / blue #3AD6FF. */
+.admin-area.admin-area {
+  --a-bg: #05040d; --a-side: #08061a; --a-panel: #0d0a1f; --a-panel2: #13102a; --a-raise: #1a1636;
+  --a-line: rgba(139, 92, 255, .12); --a-line2: rgba(139, 92, 255, .22); --a-line3: rgba(139, 92, 255, .34);
+  --a-text: #f1eeff; --a-soft: #d8d3f5; --a-mute: #a7a3c2; --a-dim: #7d78a0;
+  --a-sun: #8b5cff; --a-olive: #7b39fc; --a-olive-l: #3ad6ff; --a-green: #4ade80; --a-red: #ff7a8a;
+  --a-card: 0 1px 0 rgba(255,255,255,.04) inset, 0 20px 40px -24px rgba(0,0,0,.8), 0 0 40px -28px #7b39fc90;
+  --bg: #05040d; --bg2: #0d0a1f; --surface: #0d0a1f;
+  --rk-action-yellow: #8b5cff; --rk-action-yellow-hover: #a07bff;
+  background:
+    radial-gradient(50% 45% at 90% 0%, #2a167055 0%, transparent 60%),
+    radial-gradient(45% 45% at 0% 100%, #0b3a5a44 0%, transparent 60%),
+    #05040d fixed !important;
+  color: #f1eeff;
+}
+/* primary buttons → gradient with white text */
+:root .admin-area :is(.button, .btn-primary, button[type='submit'], .adm-btn, .pm-btn):not(.ghost):not(.secondary):not([class*='ghost']) {
+  background: linear-gradient(90deg, #7b39fc, #3a8bff) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+  box-shadow: 0 10px 28px -12px #7b39fcc0 !important;
+}
+:root .admin-area :is(input, select, textarea):focus { border-color: #3ad6ff !important; box-shadow: 0 0 0 3px #3ad6ff26 !important; outline: none; }
+:root .admin-area ::selection { background: #7b39fc; color: #fff; }
+
+/* admin sign-in page */
+:root .admin-area .al2-submit:not(#_) { background: linear-gradient(90deg, #7b39fc, #3a8bff) !important; color: #fff !important; box-shadow: 0 0 0 1px #ffffff1f inset, 0 14px 40px -12px #7b39fcc0 !important; }
+:root .admin-area .al2-submit:not(#_) .arr { background: #ffffff26 !important; color: #fff !important; }
+:root .admin-area .al2-bg img { filter: hue-rotate(205deg) saturate(1.2) brightness(.75); }
+:root .admin-area .al2-orb.a { background: radial-gradient(closest-side, #7b39fc66, transparent) !important; }
+:root .admin-area .al2-orb.b { background: radial-gradient(closest-side, #3a8bff55, transparent) !important; }
+
+/* new neon logo in the admin header + sidebar */
+:root .admin-area .al2-brand .al2-logo { width: auto; height: 34px; }
+:root .admin-area .al2-brand { align-items: center; gap: 12px; }
+:root .admin-area .al2-brand small { margin: 0; padding-left: 12px; border-left: 1px solid #8b5cff44; }
+:root .admin-area .al2-seal img { object-fit: contain; }
+:root .admin-area .workspace-brand { display: grid !important; gap: 10px; justify-items: start; }
+:root .admin-area .workspace-brand .wb-logo { width: 170px; height: auto; }
+:root .admin-area .workspace-brand .wb-name small { display: inline-block; margin: 0; padding: 4px 10px; border: 1px solid #8b5cff55; border-radius: 999px; background: #7b39fc1f; color: #c4b0ff; }
+:root .admin-area :is(.adm-denied, .adm-role-note) { margin: 0 0 18px; padding: 12px 16px; border-radius: 14px; font-size: .92rem; }
+:root .admin-area .adm-denied { background: #ff4d6d14; border: 1px solid #ff4d6d55; color: #ffb3c1; }
+:root .admin-area .adm-role-note { background: #7b39fc14; border: 1px solid #8b5cff44; color: #d8d3f5; }
+
+/* ── website content editor ── */
+/* header in a glass box */
+:root .admin-area .cms-toolbar:not(#_) {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
+  padding: 22px 24px !important; margin-bottom: 22px;
+  border: 1px solid rgba(139,92,255,.28) !important; border-radius: 22px;
+  background: linear-gradient(145deg, rgba(123,57,252,.14), rgba(58,139,255,.05)), #0d0a1f !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 40px -24px #7b39fcb0;
+}
+:root .admin-area .cms-toolbar > div:last-child { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* toolbar + board buttons: always fully visible (no hover-only reveal) */
+:root .admin-area :is(.cms-toolbar, .cms-course-board-foot, .cms-editor) .button:not(#_) {
+  opacity: 1 !important; visibility: visible !important;
+  min-height: 42px; padding: 10px 18px; border-radius: 12px; font-weight: 600;
+  background: linear-gradient(90deg, #7b39fc, #3a8bff) !important; color: #fff !important; -webkit-text-fill-color: #fff !important;
+  border: 1px solid transparent !important;
+}
+:root .admin-area :is(.cms-toolbar, .cms-editor) .button.secondary:not(#_) {
+  background: #1a1636 !important; border: 1px solid #8b5cff88 !important; color: #f1eeff !important; -webkit-text-fill-color: #f1eeff !important; box-shadow: none !important;
+}
+:root .admin-area :is(.cms-toolbar, .cms-editor) .button.secondary:not(#_):hover { background: #251f4a !important; border-color: #3ad6ff !important; }
+:root .admin-area :is(.cms-toolbar, .cms-editor) .button:not(#_):disabled { opacity: .5 !important; }
+:root .admin-area .cms-toolbar a:not(.button):not(#_) { display: inline-flex; align-items: center; min-height: 42px; padding: 0 14px; border: 1px solid #8b5cff44; border-radius: 12px; color: #9aefff !important; }
+
+/* course board: one filter on the right */
+:root .admin-area .cms-course-board-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+:root .admin-area .cms-filter { display: inline-flex; align-items: center; gap: 4px; padding: 5px; border: 1px solid rgba(139,92,255,.3); border-radius: 14px; background: #0a0818; box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+:root .admin-area .cms-filter-label { padding: 0 8px 0 6px; color: #8f8aaf; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+:root .admin-area .cms-filter-btn:not(#_) { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 6px 12px; border: 0; border-radius: 10px; background: transparent; color: #c9c4e6; font: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; transition: background .2s, color .2s; }
+:root .admin-area .cms-filter-btn b { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: #ffffff12; color: #fff; font-size: .74rem; text-align: center; }
+:root .admin-area .cms-filter-btn:hover { background: #ffffff0a; color: #fff; }
+:root .admin-area .cms-filter-btn.on:not(#_) { background: linear-gradient(90deg, #7b39fc, #3a8bff); color: #fff; box-shadow: 0 6px 18px -8px #7b39fcc0; }
+:root .admin-area .cms-filter-btn.on b { background: #ffffff30; }
+:root .admin-area .cms-filter-btn.is-live i { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+:root .admin-area .cms-filter-btn.is-live.on:not(#_) { background: #16a34a; box-shadow: 0 6px 18px -8px #22c55ec0; }
+:root .admin-area .cms-filter-btn.is-live.on i { background: #fff; box-shadow: none; }
+:root .admin-area .cms-filter-btn.is-off.on:not(#_) { background: #3a3550; }
+:root .admin-area .cms-filter-empty { margin: 0; padding: 20px; border: 1px dashed #8b5cff44; border-radius: 14px; color: #a7a3c2; text-align: center; }
+:root .admin-area .cms-course-board { border: 1px solid rgba(139,92,255,.24) !important; border-radius: 22px !important; background: #0d0a1f !important; }
+
+/* ── course board: left half = text, right half = controls (always visible) ── */
+:root .admin-area .cms-course-board-head:not(#_) { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 18px; }
+:root .admin-area .cms-course-board-head .cms-filter { justify-self: end; width: 100%; max-width: 520px; justify-content: space-between; }
+:root .admin-area .cms-course-board-head .cms-filter-btn { flex: 1; justify-content: center; }
+:root .admin-area .cms-course-row:not(#_) { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 16px; }
+:root .admin-area .cms-course-actions:not(#_) { justify-self: end; display: flex; align-items: center; gap: 10px; }
+/* Live / Upcoming segmented buttons */
+:root .admin-area .cms-seg:not(#_) { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid rgba(139,92,255,.35); border-radius: 999px; background: #0a0818; }
+:root .admin-area .cms-seg button:not(#_) { opacity: 1 !important; min-height: 32px; padding: 6px 14px; border: 1px solid rgba(255,255,255,.14) !important; border-radius: 999px; background: #1a1636 !important; color: #e9e6ff !important; -webkit-text-fill-color: #e9e6ff !important; }
+:root .admin-area .cms-seg button:not(#_):hover:not(:disabled) { border-color: #8b5cff !important; color: #fff !important; }
+:root .admin-area .cms-seg button.on.live:not(#_) { background: #16a34a !important; border-color: #22c55e !important; color: #fff !important; -webkit-text-fill-color: #fff !important; box-shadow: 0 0 14px -4px #22c55ec0 !important; }
+:root .admin-area .cms-seg button.on.upcoming:not(#_) { background: linear-gradient(90deg, #7b39fc, #3a8bff) !important; border-color: transparent !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+/* On / Off switch */
+:root .admin-area .cms-switch:not(#_) { background: #1a1636 !important; border-color: rgba(139,92,255,.4) !important; color: #e9e6ff !important; opacity: 1 !important; }
+:root .admin-area .cms-switch.on:not(#_) { border-color: #3ad6ff !important; }
+@media (max-width: 900px) {
+  :root .admin-area :is(.cms-course-board-head, .cms-course-row):not(#_) { grid-template-columns: minmax(0, 1fr); }
+  :root .admin-area :is(.cms-course-actions, .cms-course-board-head .cms-filter):not(#_) { justify-self: stretch; max-width: none; }
+}
+
+/* ── Course Registrations: title left, search + filters on one line on the right ── */
+:root .admin-area .adm-mini-bar:not(#_) { display: flex !important; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 14px 18px; overflow: visible; }
+:root .admin-area .adm-mini-title { flex: none; white-space: nowrap; }
+:root .admin-area .adm-mini-title strong { color: #fff !important; }
+:root .admin-area .adm-mini-controls:not(#_) { display: flex !important; flex-wrap: nowrap; align-items: center; gap: 8px; margin-left: auto; }
+:root .admin-area .adm-mini-search:not(#_) { flex: none; width: 240px; height: 38px; border-color: #8b5cff55 !important; background: #0a0818 !important; }
+:root .admin-area .adm-mini-search:focus-within { border-color: #3ad6ff !important; }
+:root .admin-area .adm-mini-controls select:not(#_) {
+  flex: none; width: auto !important; min-width: 0; max-width: 190px; height: 38px; min-height: 38px;
+  padding: 0 34px 0 14px !important; border: 1px solid #8b5cff55 !important; border-radius: 999px !important;
+  background-color: #0a0818 !important; color: #fff !important; font-size: .84rem !important;
+}
+:root .admin-area .adm-mini-reset:not(#_) { flex: none; width: 38px; height: 38px; }
+@media (max-width: 1100px) {
+  :root .admin-area .adm-mini-controls:not(#_) { flex-wrap: wrap; margin-left: 0; width: 100%; }
+  :root .admin-area .adm-mini-search:not(#_) { flex: 1 1 200px; width: auto; }
+}
+
+/* course filter text: white */
+:root .admin-area .cms-filter-btn:not(#_), :root .admin-area .cms-filter-label { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+
+/* ── every admin page heading in a glass box ── */
+:root .admin-area :is(.overview-heading, .admin-head, .workspace-heading):not(#_) {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
+  padding: 24px 26px !important; margin-bottom: 24px !important;
+  border: 1px solid rgba(139,92,255,.28) !important; border-radius: 22px;
+  background: radial-gradient(60% 140% at 100% 0%, #3a1f8a55, transparent 60%), linear-gradient(145deg, rgba(123,57,252,.12), rgba(58,139,255,.04)), #0d0a1f !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 40px -24px #7b39fcb0;
+}

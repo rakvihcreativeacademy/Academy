@@ -5,6 +5,9 @@ import {
 } from 'lucide-react';
 import { fontVars, heroFontVars } from '@/lib/fonts';
 import Link from '@/components/SiteLink';
+import HomeCoursesCta from '@/components/p/HomeCoursesCta';
+import { configured } from '@/lib/supabase/config';
+import { createClient } from '@/lib/supabase/server';
 import CourseRail, { type RailCourse } from '@/components/p/CourseRail';
 import { getPageContent } from '@/lib/cms/server';
 import { isCourseEnabled, resolveCourseStatus } from '@/lib/cms/schema';
@@ -75,6 +78,11 @@ const editingSkills = [
 
 export default async function Home() {
   const [catalogue, offering] = await Promise.all([getPageContent('courses'), getVideoEditingOffering()]);
+  // the full course list on the home page is only for signed-in students
+  let signedIn = false;
+  if (configured) {
+    try { const db = await createClient(); signedIn = Boolean((await db.auth.getUser()).data.user); } catch { signedIn = false; }
+  }
   const course = catalogue.sections.flatMap(section => section.items)
     .find(item => item.slug === offering.slug && isCourseEnabled(item));
   const canJoin = Boolean(course && resolveCourseStatus(course) === 'live' && offering.is_live && offering.enrollments_enabled);
@@ -147,6 +155,7 @@ export default async function Home() {
         </div>
       </section>
 
+      {signedIn && <>
       {/* ── Courses: horizontal neon poster rail ───────────────── */}
       <section className={`${styles.sec} ${styles.coursesSec}`} aria-labelledby="courses-title" data-media>
         <div className="pm-wrap">
@@ -156,6 +165,8 @@ export default async function Home() {
           <CourseRail courses={scrollCourses} />
         </div>
       </section>
+      </>}
+      {!signedIn && <HomeCoursesCta count={scrollCourses.length} />}
 
       {/* ── 45-days Video Editing course (middle of the page) ─── */}
       <section id="course-plan" className={`${styles.sec} ${styles.secB}`} aria-labelledby="course-title" data-media>

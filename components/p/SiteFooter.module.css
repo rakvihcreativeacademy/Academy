@@ -82,7 +82,7 @@
 .brand img { display: block; max-width: 100%; }
 .originalLogo { width: 128px; padding: 8px; }
 .originalLogo img { width: 100%; height: auto; }
-.digitalLogo { width: 146px; padding: 6px; overflow: hidden; }
+.digitalLogo { width: 200px; padding: 6px; overflow: hidden; }
 
 .social { display: flex; gap: 8px; margin-top: 16px; }
 .social a {
@@ -145,3 +145,8 @@
 @media (prefers-reduced-motion: reduce) {
   .foot * { transition: none !important; }
 }
+
+/* buttons always on one line */
+.ctaBtns { flex-wrap: nowrap !important; }
+.ctaBtns > * { white-space: nowrap; flex: 0 0 auto !important; }
+@media (max-width: 560px) { .ctaBtns > * { flex: 1 1 0 !important; padding-inline: 12px; font-size: .9rem; } }

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 512" role="img" aria-labelledby="title description">
+  <title id="title">RAKVIH DIGITAL</title>
+  <desc id="description">The RAKVIH DIGITAL wordmark with the original cyan, blue, and violet film frame R icon.</desc>
+  <defs>
+    <clipPath id="original-r-mark">
+      <rect width="420" height="512" />
+    </clipPath>
+    <linearGradient id="rakvih-spectrum" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#18dfff" />
+      <stop offset=".42" stop-color="#1068ff" />
+      <stop offset="1" stop-color="#ac18ff" />
+    </linearGradient>
+    <linearGradient id="digital-spectrum" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#62eaff" />
+      <stop offset="1" stop-color="#ae7dff" />
+    </linearGradient>
+  </defs>
+  <image href="/brand/rakvih-digital-original-neon.png" width="1536" height="512" preserveAspectRatio="none" clip-path="url(#original-r-mark)" />
+  <text x="448" y="246" fill="url(#rakvih-spectrum)" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="147" font-weight="900" letter-spacing="-3" paint-order="stroke fill" stroke="#0b50cb" stroke-width="2">RAKVIH</text>
+  <text x="459" y="338" fill="url(#digital-spectrum)" font-family="Arial, Helvetica, sans-serif" font-size="43" font-weight="800" letter-spacing="28">DIGITAL</text>
+</svg>

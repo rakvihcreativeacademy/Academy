@@ -4,6 +4,8 @@ import { createAdminClient } from '@/lib/supabase/admin-server';
 import { createPublicClient } from '@/lib/supabase/public';
 import { contentSchema, type PageKey } from './schema';
 import { defaultContent } from './defaults';
+import { redirect } from 'next/navigation';
+import { canAccess, isSection, type AdminAccess, type AdminRole, type AdminSection } from '@/lib/admin-access';
 export async function getPageContent(key: PageKey) {
   if (!configured) return defaultContent[key];
   try {
@@ -16,12 +18,45 @@ export async function getPageContent(key: PageKey) {
     return defaultContent[key];
   }
 }
-export async function requireAdmin() {
+type AdminDb = Awaited<ReturnType<typeof createAdminClient>>;
+
+/** Role + sections for a signed-in admin. Before 008_sub_admins.sql is run every admin counts as an owner. */
+export async function getAdminAccess(db: AdminDb, userId: string): Promise<AdminAccess> {
+  const { data, error } = await db.from('admins').select('role, permissions').eq('user_id', userId).maybeSingle();
+  if (error || !data || !('role' in data)) return { role: 'owner', permissions: [] };
+  const role: AdminRole = data.role === 'sub_admin' ? 'sub_admin' : 'owner';
+  const permissions = ((data.permissions as string[] | null) ?? []).filter(isSection);
+  return { role, permissions };
+}
+
+/**
+ * Signed-in admin check for server actions and pages.
+ * Pass a section (or any of several) to also require access to it; owners always pass.
+ */
+export async function requireAdmin(section?: AdminSection | AdminSection[]) {
   if (!configured) throw new Error('Add Supabase credentials to .env.local first.');
   const db = await createAdminClient();
   const {data:{user}} = await db.auth.getUser();
   if (!user) throw new Error('Please sign in with your admin account.');
   const {data,error} = await db.rpc('is_admin');
   if (error || !data) throw new Error('Admin access is required.');
-  return { db, user };
+  const access = await getAdminAccess(db, user.id);
+  if (section && !canAccess(access, section)) throw new Error('You do not have access to this section. Ask the main admin to give you access.');
+  return { db, user, access };
+}
+
+/** Only the main admin (owner) — e.g. managing sub-admins or the database setup page. */
+export async function requireOwner() {
+  const admin = await requireAdmin();
+  if (admin.access.role !== 'owner') throw new Error('Only the main admin can do this.');
+  return admin;
+}
+
+/** For admin pages: signed out -> login; no access -> dashboard with a notice. */
+export async function requirePageAccess(section: AdminSection | AdminSection[] | 'owner', next = '/admin') {
+  let admin;
+  try { admin = await requireAdmin(); } catch { redirect('/admin/login?next=' + encodeURIComponent(next)); }
+  const ok = section === 'owner' ? admin.access.role === 'owner' : canAccess(admin.access, section);
+  if (!ok) redirect('/admin?denied=1');
+  return admin;
 }

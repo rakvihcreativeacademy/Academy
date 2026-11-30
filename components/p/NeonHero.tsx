@@ -10,15 +10,19 @@ export type HeroJump = { id: string; label: string };
  * full-bleed neon photo, giant outlined watermark word, centred headline, and a frosted-glass
  * "jump to" dock floating over the bottom edge (replaces the old tab strip).
  */
-export default function NeonHero({ word, pill, title, italic, lede, image, jumps = [], children }: {
-  word: string; pill: string; title: string; italic?: string; lede?: string; image: string;
+export default function NeonHero({ word, pill, title, italic, lede, image, visual, noWaves = false, jumps = [], children }: {
+  /** hide the drifting background wave lines */
+  noWaves?: boolean;
+  word: string; pill: string; title: string; italic?: string; lede?: string; image?: string;
+  /** custom code-drawn visual shown instead of the photo */
+  visual?: ReactNode;
   jumps?: HeroJump[]; children?: ReactNode;
 }) {
   return (
-    <section className={`${styles.hero} ${heroFontVars}`} data-hero data-dark data-media>
-      <div className={styles.media} aria-hidden="true"><img src={image} alt="" fetchPriority="high" decoding="async" /></div>
+    <section className={`${styles.hero} ${jumps.length ? '' : styles.noDock} ${heroFontVars}`} data-hero data-dark data-media>
+      <div className={`${styles.media} ${visual ? styles.mediaVisual : ''}`} aria-hidden="true">{visual ?? (image && <img src={image} alt="" fetchPriority="high" decoding="async" />)}</div>
       <span className={styles.shade} aria-hidden="true" />
-      <span className={styles.waves} aria-hidden="true" />
+      {!noWaves && <span className={styles.waves} aria-hidden="true" />}
 
       <div className={`pm-wrap ${styles.inner}`}>
         <span className={styles.pill}><i /> {pill}</span>

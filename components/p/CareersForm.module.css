@@ -1,4 +1,4 @@
-.sec { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(56px, 7vw, 100px); background: radial-gradient(45% 55% at 85% 30%, #3a1f8a40, transparent 65%), radial-gradient(40% 50% at 0% 80%, #0b3a5a40, transparent 65%), #05040d; color: #f1eeff; scroll-margin-top: var(--pm-head, 84px); font-family: var(--f-body, var(--font-sans-src)), system-ui, sans-serif; }
+.sec { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(20px, 2.6vw, 36px) clamp(48px, 6vw, 84px); background: radial-gradient(45% 55% at 85% 30%, #3a1f8a40, transparent 65%), radial-gradient(40% 50% at 0% 80%, #0b3a5a40, transparent 65%), #05040d; color: #f1eeff; scroll-margin-top: var(--pm-head, 84px); font-family: var(--f-body, var(--font-sans-src)), system-ui, sans-serif; }
 .grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
 .pill { display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px; border: 1px solid #8b5cff70; border-radius: 999px; background: rgba(60, 40, 130, .35); font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .pill i { width: 7px; height: 7px; border-radius: 50%; background: #3ad6ff; box-shadow: 0 0 10px #3ad6ff; }
@@ -22,3 +22,4 @@
 .submit:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px #ffffff30 inset, 0 18px 50px -10px #3ad6ffb0; }
 .note { margin: -4px 0 0; color: #7d78a0; font-size: .8rem; text-align: center; }
 @media (max-width: 860px) { .grid, .row { grid-template-columns: minmax(0, 1fr); } }
+.sent { margin: 0; padding: 10px 14px; border-radius: 12px; background: #22c55e14; border: 1px solid #22c55e55; color: #86efac; font-size: .9rem; }

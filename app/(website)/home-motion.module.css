@@ -900,3 +900,12 @@ main > .sec:nth-of-type(even)::after { bottom: -140px; left: -120px; background:
 .simpleList li { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.08); color: #e9e6ff; font-size: .98rem; font-weight: 500; }
 .simpleList li:last-child { border-bottom: 0; }
 .simpleList li::before { content: '✓'; display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #7b39fc, #3a8bff); color: #fff; font-size: .72rem; font-weight: 700; }
+
+/* ── tighter vertical rhythm between home sections ── */
+.home .sec, .home .coursesSec { padding-block: clamp(24px, 3vw, 44px) !important; }
+.home .coursesSec { padding-top: clamp(16px, 2vw, 28px) !important; }
+.home .head { margin-bottom: clamp(18px, 2.2vw, 28px) !important; }
+.home .headGlow .eyebrow { margin-bottom: 12px; }
+.home .railTrackX { padding-bottom: 8px; }
+.home .railBar { margin-top: 10px; }
+.home .sec, .home .coursesSec { padding-block: clamp(14px, 1.6vw, 24px) !important; }

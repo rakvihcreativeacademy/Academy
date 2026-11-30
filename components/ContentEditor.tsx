@@ -21,6 +21,7 @@ export default function ContentEditor({records,connected,initialPage='courses',e
   const [uploadCount,setUploadCount]=useState(0);
   const onUploadBusy=(value:boolean)=>setUploadCount(count=>Math.max(0,count+(value?1:-1)));
   const [status,setStatus]=useState('');
+  const [courseFilter,setCourseFilter]=useState<'all'|'live'|'upcoming'|'off'>('all');
   const doc=drafts[key];
   useEffect(()=>{if(!Object.values(dirty).some(Boolean))return;const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[dirty]);
   function change(fn:(d:PageContent)=>void){setDrafts(prev=>{const next=structuredClone(prev);fn(next[key]);return next;});setDirty(d=>({...d,[key]:true}));setStatus('Unsaved changes');}
@@ -36,6 +37,7 @@ export default function ContentEditor({records,connected,initialPage='courses',e
   const liveCount = courseEntries.filter(c => c.enabled && c.courseStatus === 'live').length;
   const upcomingCount = courseEntries.filter(c => c.enabled && c.courseStatus === 'upcoming').length;
   const offCount = courseEntries.filter(c => !c.enabled).length;
+  const shownCourses = courseEntries.filter(c => courseFilter === 'all' ? true : courseFilter === 'off' ? !c.enabled : c.enabled && c.courseStatus === courseFilter);
 
   return <div className={embedded?"cms-layout cms-embedded":"cms-layout"}>{!embedded&&<aside className="cms-sidebar"><p className="v-eyebrow">WEBSITE MANAGER</p><h1>Make it<br /><em>your own.</em></h1><nav aria-label="Content pages">{pageKeys.map(k=><button key={k} type="button" className={key===k?'active':''} onClick={()=>{setKey(k);setStatus('');}}>{names[k]}{dirty[k]?' •':''}</button>)}</nav><Link href="/admin">← Enquiries & projects</Link><Link href="/admin/projects/new">+ Add student work</Link><p>Drafts stay private. Publish when your page is ready.</p></aside>}<div className="cms-editor"><header className="cms-toolbar"><div><span className="v-eyebrow">WEBSITE CONTENT</span><h1>{names[key]}</h1><p role="status">{uploadCount?'Uploading image…':status||'Add content and photos, save a draft, then publish to your website.'}</p></div><div><Link href={'/'+key} target="_blank" rel="noopener noreferrer">View page ↗</Link><button className="button secondary" disabled={busy||uploadCount>0||!connected} onClick={()=>save(false)}>Save draft</button><button className="button" disabled={busy||uploadCount>0||!connected} onClick={()=>save(true)}>{busy?'Saving…':'Publish page'}</button></div></header>{!connected&&<p className="notice">Setup preview: add credentials to .env.local and run supabase/SETUP_ALL.sql to enable saving and uploads. You can explore the editor now.</p>}
     <fieldset disabled={busy}>
@@ -46,14 +48,18 @@ export default function ContentEditor({records,connected,initialPage='courses',e
             <h2>Course Status &amp; Visibility</h2>
             <p>Choose which courses are <strong>Live</strong> (featured on the home page &amp; open for applications), <strong>Upcoming</strong>, or turned <strong>Off</strong> (hidden from the site).</p>
           </div>
-          <div className="cms-course-stats">
-            <span className="cms-pill-stat is-live"><i></i>{liveCount} Live</span>
-            <span className="cms-pill-stat is-upcoming">{upcomingCount} Upcoming</span>
-            <span className="cms-pill-stat is-off">{offCount} Off</span>
+          <div className="cms-filter" role="group" aria-label="Filter courses">
+            <span className="cms-filter-label">Show</span>
+            {([['all', 'All', courseEntries.length], ['live', 'Live', liveCount], ['upcoming', 'Upcoming', upcomingCount], ['off', 'Off', offCount]] as const).map(([k, label, n]) => (
+              <button key={k} type="button" aria-pressed={courseFilter === k} className={'cms-filter-btn is-' + k + (courseFilter === k ? ' on' : '')} onClick={() => setCourseFilter(k)}>
+                {k === 'live' && <i aria-hidden="true" />}{label}<b>{n}</b>
+              </button>
+            ))}
           </div>
         </div>
         <div className="cms-course-list">
-          {courseEntries.map(({ si, ii, item, courseStatus, enabled }) => (
+          {shownCourses.length === 0 && <p className="cms-filter-empty">No courses in this view.</p>}
+          {shownCourses.map(({ si, ii, item, courseStatus, enabled }) => (
             <div key={`${si}-${ii}`} className={'cms-course-row' + (!enabled ? ' is-off' : courseStatus === 'live' ? ' is-live' : '')}>
               <div className="cms-course-info">
                 {item.image && <img src={item.image} alt="" />}

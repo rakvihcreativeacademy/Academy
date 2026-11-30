@@ -1,0 +1,33 @@
+/** Admin sections a sub-admin can be given. Keys must match supabase/008_sub_admins.sql. */
+export const ADMIN_SECTIONS = [
+  { key: 'courses', label: 'Courses', hint: 'Courses page, curriculum and the course fee' },
+  { key: 'registrations', label: 'Course Registrations', hint: 'Enrolments, payments and Aadhaar documents' },
+  { key: 'students', label: 'Students', hint: 'Approved students and their details' },
+  { key: 'video-feeds', label: 'Video Feeds', hint: 'Videos shown on the website' },
+  { key: 'podcast-studio', label: 'Podcast Studio', hint: 'Podcast Studio page' },
+  { key: 'production', label: 'Production', hint: 'Production page' },
+  { key: 'student-work', label: 'Student Work', hint: 'Student projects and the showcase page' },
+  { key: 'careers', label: 'Careers', hint: 'Careers page' },
+  { key: 'enquiries', label: 'Enquiries', hint: 'Admission, studio and production enquiries' },
+] as const;
+
+export type AdminSection = typeof ADMIN_SECTIONS[number]['key'];
+export type AdminRole = 'owner' | 'sub_admin';
+export type AdminAccess = { role: AdminRole; permissions: AdminSection[] };
+
+export const SECTION_KEYS = ADMIN_SECTIONS.map(s => s.key) as AdminSection[];
+
+export function isSection(v: string): v is AdminSection {
+  return (SECTION_KEYS as string[]).includes(v);
+}
+
+/** Website page key (site_content) -> admin section. */
+export function sectionForContent(page: string): AdminSection | null {
+  const key = page === 'projects' ? 'student-work' : page;
+  return isSection(key) ? key : null;
+}
+
+export function canAccess(access: AdminAccess, section: AdminSection | AdminSection[]) {
+  if (access.role === 'owner') return true;
+  return (Array.isArray(section) ? section : [section]).some(s => access.permissions.includes(s));
+}

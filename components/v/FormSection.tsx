@@ -60,7 +60,6 @@ export default function FormSection({
         <div className="pm-form-card" data-v>
           <header>
             <div><p className="pm-label"><span className="pm-dot" /> Direct enquiry</p><h3>{formTitle}</h3></div>
-            <img src="/brand/rakvih-mark-128.png" alt="" />
           </header>
           <EnquiryForm type={type} course={course} allowTypeSwitch={allowTypeSwitch} courseOptions={courseOptions} fromUrl={fromUrl} />
           <p className="pm-fine">Beginners welcome — no creative experience needed.</p>

@@ -1,5 +1,6 @@
 import { ArrowDown } from 'lucide-react';
 import NeonHero from '@/components/p/NeonHero';
+import NeonLoader from '@/components/p/NeonLoader';
 import CareersForm from '@/components/p/CareersForm';
 import { getPageContent } from '@/lib/cms/server';
 
@@ -18,7 +19,7 @@ export default async function Page() {
         title={b.title}
         italic={b.italic}
         lede={b.description}
-        image="/images/banners/neon-careers.jpg"
+        visual={<NeonLoader variant="growth" />}
       >
         <a className="pm-btn" href="#careers-contact">{b.button_label || 'Start your journey'} <ArrowDown size={15} /></a>
       </NeonHero>

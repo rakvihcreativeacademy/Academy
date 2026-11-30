@@ -7,11 +7,19 @@ import { courseImages } from '@/lib/course-images';
 import { fontVars, heroFontVars } from '@/lib/fonts';
 import styles from './upcoming.module.css';
 import NeonHero from '@/components/p/NeonHero';
+import NeonLoader from '@/components/p/NeonLoader';
+import CourseGate from '@/components/p/CourseGate';
+import { configured } from '@/lib/supabase/config';
+import { createClient } from '@/lib/supabase/server';
 
 export const metadata = { title: 'Upcoming Courses' };
-export const revalidate = 300;
+export const dynamic = 'force-dynamic'; // content depends on whether the visitor is signed in
 
 export default async function UpcomingPage() {
+  let signedIn = false;
+  if (configured) {
+    try { const db = await createClient(); signedIn = Boolean((await db.auth.getUser()).data.user); } catch { signedIn = false; }
+  }
   const { sections } = await getPageContent('courses');
   const all = sections.flatMap(section => section.items).filter(isCourseEnabled);
   const courses = all.filter(course => resolveCourseStatus(course) === 'upcoming');
@@ -26,13 +34,14 @@ export default async function UpcomingPage() {
         title="What's coming"
         italic="next at RAKVIH"
         lede="New programmes in camera, photography, film, motion, sound, content and AI. Tap Notify me on any course and we'll tell you the moment admissions open."
-        image="/images/banners/neon-upcoming.jpg"
-        jumps={courses.map((c, i) => ({ id: c.slug || `upcoming-${i}`, label: c.title.replace(/^Professional\s+/i, '') }))}
+        visual={<NeonLoader variant="tiles" />}
+        jumps={!signedIn ? [] : courses.map((c, i) => ({ id: c.slug || `upcoming-${i}`, label: c.title.replace(/^Professional\s+/i, '') }))}
       >
         <a className={styles.btn} href="#courses">See upcoming courses <ArrowUpRight size={18} /></a>
         {live && <Link className={styles.ghost} href={`/courses${live.slug ? `#${live.slug}` : ''}`}>Join our live course</Link>}
       </NeonHero>
 
+      {!signedIn ? <CourseGate what="upcoming courses" count={courses.length} /> : <>
       {/* course cards */}
       <section id="courses" className={styles.list}>
         <div className="pm-wrap">
@@ -74,6 +83,7 @@ export default async function UpcomingPage() {
           </div>
         </div>
       </section>
+      </>}
     </main>
   );
 }

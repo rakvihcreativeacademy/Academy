@@ -22,6 +22,12 @@ const registrationSchema = schema.extend({
   message: 'Passwords do not match',
 });
 
+/** Where a student may be sent after signing in or registering. */
+function studentNext(form: FormData) {
+  const next = String(form.get('next') ?? '');
+  return /^\/(dashboard|courses|upcoming)(\/|#|$)/.test(next) ? next : '/dashboard';
+}
+
 export async function registerStudent(form: FormData) {
   if (!configured) return { error: 'The student portal is not connected yet.' };
 
@@ -43,7 +49,7 @@ export async function registerStudent(form: FormData) {
     return { error: error.message };
   }
 
-  if (data.session) redirect('/dashboard');
+  if (data.session) redirect(studentNext(form));
   return { message: 'Check your inbox for a confirmation link, then sign in.' };
 }
 
@@ -82,7 +88,7 @@ export async function authenticate(form: FormData) {
 
   const next = String(form.get('next') || '');
   if (isAdminLogin) redirect(/^\/admin(?:\/|$)/.test(next) ? next : '/admin');
-  redirect(/^\/(dashboard|courses)(\/|#|$)/.test(next) ? next : '/dashboard');
+  redirect(studentNext(form));
 }
 
 export async function signOut() {

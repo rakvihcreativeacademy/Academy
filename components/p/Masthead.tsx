@@ -60,6 +60,12 @@ export default function Masthead() {
     setOpen(false);
     setAuthMode(mode);
   };
+  // other components (e.g. the course gate) can open the popup: window.dispatchEvent(new CustomEvent('rk:open-auth', { detail: 'register' }))
+  useEffect(() => {
+    const onOpen = (e: Event) => openAuth((e as CustomEvent).detail === 'login' ? 'login' : 'register');
+    window.addEventListener('rk:open-auth', onOpen);
+    return () => window.removeEventListener('rk:open-auth', onOpen);
+  });
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [student, setStudent] = useState<LoggedInStudent | null>(null);
   const [signingOut, setSigningOut] = useState(false);

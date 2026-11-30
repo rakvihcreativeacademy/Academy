@@ -4,6 +4,7 @@ import SmoothScroll from '@/components/p/SmoothScroll';
 import LiveCoursePopup from '@/components/p/LiveCoursePopup';
 import SiteFooter from '@/components/p/SiteFooter';
 import CursorTrail from '@/components/p/CursorTrail';
+import VisitTracker from '@/components/p/VisitTracker';
 import { fontVars } from '@/lib/fonts';
 import { site, whatsappLink } from '@/lib/site';
 
@@ -14,6 +15,7 @@ export default function WebsiteLayout({ children }: { children: React.ReactNode 
   return <div className={`pm-site ${fontVars}`}>
     <Motion />
     <CursorTrail />
+    <VisitTracker />
     <SmoothScroll />
     <LiveCoursePopup />
     <Masthead />

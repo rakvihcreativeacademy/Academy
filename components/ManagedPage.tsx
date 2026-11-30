@@ -19,6 +19,9 @@ import ChapterNav, { type Chapter } from '@/components/p/ChapterNav';
 import ShootEdit from '@/components/p/ShootEdit';
 import PodcastConsole from '@/components/p/PodcastConsole';
 import NeonHero from '@/components/p/NeonHero';
+import NeonLoader from '@/components/p/NeonLoader';
+import CourseGate from '@/components/p/CourseGate';
+import NeonScene, { type SceneVariant } from '@/components/p/NeonScene';
 
 const labels = { courses: 'Courses', 'podcast-studio': 'Podcast Studio', production: 'Production', projects: 'Student Work', careers: 'Careers' };
 const legacyBannerImages: Partial<Record<PageKey, string[]>> = {
@@ -28,9 +31,9 @@ const legacyBannerImages: Partial<Record<PageKey, string[]>> = {
 };
 const tones = ['pm-paper', 'pm-dark', 'pm-paper2'];
 /** Pages that use the new neon banner + glass jump dock instead of Banner + ChapterNav. */
-const neonHero: Partial<Record<PageKey, { word: string; image: string }>> = {
-  courses: { word: 'Courses', image: '/images/banners/neon-courses.jpg' },
-  'podcast-studio': { word: 'Studio', image: '/images/banners/neon-podcast.jpg' },
+const neonHero: Partial<Record<PageKey, { word: string; image: string; scene?: SceneVariant }>> = {
+  courses: { word: 'Courses', image: '/images/banners/neon-courses.jpg', scene: 'flowBlue' },
+  'podcast-studio': { word: 'Studio', image: '/images/banners/neon-podcast.jpg', scene: 'flowViolet' },
   careers: { word: 'Careers', image: '/images/banners/neon-careers.jpg' },
   projects: { word: 'Work', image: '/images/banners/editing-podcast-workstation.jpg' },
 };
@@ -84,7 +87,9 @@ export default async function ManagedPage({ page }: { page: PageKey }) {
         italic={b.italic}
         lede={b.description}
         image={neonHero[page]!.image}
-        jumps={chapters}
+        visual={page === 'podcast-studio' ? <NeonLoader variant="waveform" /> : neonHero[page]!.scene ? <NeonScene variant={neonHero[page]!.scene!} /> : undefined}
+        jumps={page === 'courses' && !isLoggedIn ? [] : chapters}
+        noWaves={page === 'podcast-studio'}
       >
         {b.button_label && b.button_link && <Link className="pm-btn" href={b.button_link}>{b.button_label}<ArrowUpRight size={15} /></Link>}
         {page === 'podcast-studio' && <Link className="pm-btn ghost on-dark" href="/admissions?type=studio#apply">Enquire About Packages</Link>}
@@ -100,7 +105,9 @@ export default async function ManagedPage({ page }: { page: PageKey }) {
 
     {page === 'production' && <ShootEdit label="On set" variant="production" />}
 
-    {page === 'courses' ? <CourseListing sections={doc.sections} videoEditingOffering={videoEditingOffering} isLoggedIn={isLoggedIn} /> : doc.sections.map((section, si) => {
+    {page === 'courses' ? (isLoggedIn
+      ? <CourseListing sections={doc.sections} videoEditingOffering={videoEditingOffering} isLoggedIn={isLoggedIn} />
+      : <CourseGate what="courses" count={chapters.length} />) : doc.sections.map((section, si) => {
       const tone = tones[si % tones.length];
       const dark = tone === 'pm-dark';
       const sectionItems = page === 'production' ? section.items.map(item => ({ ...item, image: productionItemImage(item.title, item.image) })) : section.items;

@@ -29,7 +29,9 @@ async function setup(){
     user=data.user;
   }
   if(!user)throw new Error('No admin account returned.');
-  const {error}=await db.from('admins').upsert({user_id:user.id},{onConflict:'user_id'});
+  // the setup command always creates/keeps an OWNER (full access, can manage sub-admins)
+  let {error}=await db.from('admins').upsert({user_id:user.id,role:'owner',email},{onConflict:'user_id'});
+  if(error) ({error}=await db.from('admins').upsert({user_id:user.id},{onConflict:'user_id'})); // before 008_sub_admins.sql
   if(error)throw new Error('Account exists, but admin membership failed. Run SETUP_ALL.sql and retry this command.');
   console.log(`Admin account ready: ${email}`);
   console.log('Login: http://localhost:3000/admin/login');

@@ -1,6 +1,5 @@
-import { redirect } from 'next/navigation';
 import AdminVideoFeeds from '@/components/AdminVideoFeeds';
-import { requireAdmin } from '@/lib/cms/server';
+import { requirePageAccess } from '@/lib/cms/server';
 import { configured } from '@/lib/supabase/config';
 import { DEFAULT_VIDEO_FEED_SETTINGS, type VideoFeedItem, type VideoFeedSettings } from '@/lib/video-feeds';
 
@@ -18,12 +17,7 @@ export default async function AdminVideoFeedsPage() {
     );
   }
 
-  let admin;
-  try {
-    admin = await requireAdmin();
-  } catch {
-    redirect('/admin/login?next=/admin/video-feeds');
-  }
+  const admin = await requirePageAccess('video-feeds', '/admin/video-feeds');
 
   const [settingsRes, itemsRes] = await Promise.all([
     admin.db.from('video_feed_settings').select('section_enabled, youtube_enabled, instagram_enabled, section_title, section_subtitle').eq('id', 1).maybeSingle(),

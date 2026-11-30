@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from '@/components/SiteLink';
 import { ArrowUpRight } from 'lucide-react';
 import NeonHero from '@/components/p/NeonHero';
+import NeonScene from '@/components/p/NeonScene';
 import Words from '@/components/v/Words';
 import { mission, site } from '@/lib/site';
 
@@ -11,11 +12,11 @@ export default function About() {
   return <main className="pm-page">
     <NeonHero
       word="About"
-      pill="About RAKVIH Digital"
-      title="Empowering the next generation of"
-      italic="creative professionals."
-      lede={`${site.name} is a division of RAKVIH Solutions Pvt. Ltd., built around technology, creativity and practical learning, making professional creative and media skills accessible to aspiring creators.`}
-      image="/images/banners/creative-suite-devices.jpg"
+      pill="Learn. Create. Innovate. Grow."
+      title="Empowering Talent."
+      italic="Building Digital Futures."
+      lede="A specialised digital education, creative training and skill development brand of RAKVIH SOLUTIONS PRIVATE LIMITED, and part of RAKVIH Foundation."
+      visual={<NeonScene variant="flowSpiral" />}
     >
       <Link href="/contact" className="pm-btn">Talk to us <ArrowUpRight size={15} /></Link>
     </NeonHero>
@@ -28,11 +29,30 @@ export default function About() {
         </figure>
         <div className="pm-stack">
           <div data-v>
-            <p className="pm-label rule" style={{ marginBottom: 28 }}>(01) — <b>Who we are</b></p>
-            <h2 className="pm-h2" style={{ fontSize: 'clamp(30px,3.4vw,54px)' }}><Words text="We believe creativity becomes a profession when it is supported by the right" /> <em><Words text="knowledge, practical experience and technology." start={14} /></em></h2>
+            <p className="pm-label rule" style={{ marginBottom: 28 }}>(01) — <b>About us</b></p>
+            <h2 className="pm-h2" style={{ fontSize: 'clamp(30px,3.4vw,54px)' }}><Words text="Empowering Talent." /> <em><Words text="Building Digital Futures." start={2} /></em></h2>
           </div>
-          <p className="pm-lede">{site.name} is a division of RAKVIH Solutions Pvt. Ltd., based in {site.location}. We bring creative education, a premium podcast studio, media production and digital technology together under one brand.</p>
-          <p className="pm-lede">Our aim is simple: give creators, businesses and individuals a place where ideas are supported by the right people, facilities and technology.</p>
+          <p className="pm-lede">RAKVIH Digital is a specialised digital education, creative training and skill development brand of RAKVIH SOLUTIONS PRIVATE LIMITED and part of RAKVIH Foundation, dedicated to empowering individuals with practical knowledge and professional skills across various digital platforms.</p>
+          <p className="pm-lede">We provide industry-oriented training programmes designed for students, freshers, working professionals, aspiring content creators, freelancers and entrepreneurs who wish to build successful careers in the rapidly evolving digital industry.</p>
+          <p className="pm-lede">Our training approach combines theoretical knowledge, practical learning, hands-on experience and industry exposure, enabling individuals to transform their passion into professional opportunities.</p>
+        </div>
+      </div>
+    </section>
+
+    <section className="pm-sec pm-paper2">
+      <div className="pm-wrap pm-vm">
+        <div className="pm-stack" data-v>
+          <p className="pm-label rule">(02) — <b>Our Parent Company</b></p>
+          <h2 className="pm-h2" style={{ fontSize: 'clamp(28px,3.2vw,48px)' }}>RAKVIH SOLUTIONS <em>PRIVATE LIMITED</em></h2>
+          <p className="pm-lede">RAKVIH Digital operates as a specialised sub-brand of RAKVIH SOLUTIONS PRIVATE LIMITED, bringing together corporate expertise, technology, professional training and industry-oriented learning.</p>
+          <p className="pm-lede">Our objective is to develop a skilled workforce capable of meeting the growing demands of the digital and creative industries.</p>
+        </div>
+        <div className="pm-stack" data-v>
+          <p className="pm-label rule">(03) — <b>Our Social Responsibility</b></p>
+          <h2 className="pm-h2" style={{ fontSize: 'clamp(28px,3.2vw,48px)' }}>Part of <em>RAKVIH Foundation</em></h2>
+          <p className="pm-lede">As part of RAKVIH Foundation, we believe education and skill development are powerful instruments for social transformation.</p>
+          <p className="pm-lede">We are committed to promoting digital literacy, youth empowerment, accessible education, career development and entrepreneurship opportunities.</p>
+          <p className="pm-lede">Through our initiatives, we aim to support aspiring individuals from diverse backgrounds in developing professional skills, becoming self-reliant and building sustainable futures.</p>
         </div>
       </div>
     </section>
@@ -40,7 +60,7 @@ export default function About() {
     <section className="pm-sec pm-dark" data-dark>
       <div className="pm-wrap pm-vm">
         <div className="pm-stack" data-v>
-          <p className="pm-label rule">(03) — <b>Our vision</b></p>
+          <p className="pm-label rule">(04) — <b>Our vision</b></p>
           <h2 className="pm-h2" style={{ fontSize: 'clamp(34px,3.8vw,60px)' }}>To become a trusted destination for creative media education, professional production and <em>digital content innovation.</em></h2>
         </div>
         <div className="pm-stack">
@@ -52,8 +72,8 @@ export default function About() {
 
     <section className="pm-sec pm-dark2" data-dark>
       <div className="pm-wrap pm-cta-band" data-v>
-        <p className="pm-label on-dark"><span className="pm-dot" /> Get in touch</p>
-        <h2 className="pm-h2">Let&rsquo;s create something <em>together.</em></h2>
+        <p className="pm-label on-dark"><span className="pm-dot" /> A sub-brand of RAKVIH SOLUTIONS PRIVATE LIMITED | Part of RAKVIH Foundation</p>
+        <h2 className="pm-h2">Empowering Individuals Through Digital Education, <em>Creativity and Innovation.</em></h2>
         <div className="pm-row on-dark"><Link href="/contact" className="pm-btn">Contact us <ArrowUpRight size={15} /></Link></div>
       </div>
     </section>

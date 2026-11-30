@@ -23,8 +23,8 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
 
     <header className="al2-bar">
       <a href="/" className="al2-brand" aria-label="RAKVIH Digital website">
-        <img src="/brand/rakvih-mark-128.png" alt="" width={36} height={36} />
-        <span><b>Rakvih <i>Digital</i></b><small>Admin console</small></span>
+        <img className="al2-logo" src="/brand/rakvih-digital-neon.png" alt="RAKVIH Digital" width={1439} height={360} />
+        <span><small>Admin console</small></span>
       </a>
       <div className="al2-status">
         <span className="al2-live"><i />{configured ? 'Systems online' : 'Setup required'}</span>
@@ -46,7 +46,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
         <i className="al2-af tl" /><i className="al2-af tr" /><i className="al2-af bl" /><i className="al2-af br" />
         <div className="al2-card" aria-labelledby="al2-h">
           <div className="al2-card-head">
-            <span className="al2-seal"><img src="/brand/rakvih-mark-128.png" alt="RAKVIH" width={34} height={34} /></span>
+            <span className="al2-seal"><img src="/brand/rakvih-r-neon.png" alt="RAKVIH" width={34} height={34} /></span>
             <div>
               <p className="al2-kicker dim"><i /> Authorised access</p>
               <h2 id="al2-h">Admin sign in</h2>

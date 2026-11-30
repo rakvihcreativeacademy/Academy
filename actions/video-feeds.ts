@@ -23,7 +23,7 @@ const itemSchema = z.object({
 export async function saveVideoFeedSettings(input: VideoFeedSettings) {
   try {
     const parsed = settingsSchema.parse(input);
-    const { db, user } = await requireAdmin();
+    const { db, user } = await requireAdmin('video-feeds');
     const { error } = await db
       .from('video_feed_settings')
       .upsert({ id: 1, ...parsed, updated_by: user.id }, { onConflict: 'id' });
@@ -51,7 +51,7 @@ export async function createVideoFeed(input: {
     const urlError = validateVideoUrl(parsed.platform, parsed.url);
     if (urlError) return { ok: false as const, error: urlError };
 
-    const { db, user } = await requireAdmin();
+    const { db, user } = await requireAdmin('video-feeds');
     const { data, error } = await db
       .from('video_feeds')
       .insert({
@@ -93,7 +93,7 @@ export async function updateVideoFeed(
     const urlError = validateVideoUrl(parsed.platform, parsed.url);
     if (urlError) return { ok: false as const, error: urlError };
 
-    const { db } = await requireAdmin();
+    const { db } = await requireAdmin('video-feeds');
     const { data, error } = await db
       .from('video_feeds')
       .update({
@@ -123,7 +123,7 @@ export async function toggleVideoFeed(id: string, enabled: boolean) {
   try {
     z.string().uuid().parse(id);
     z.boolean().parse(enabled);
-    const { db } = await requireAdmin();
+    const { db } = await requireAdmin('video-feeds');
     const { error } = await db.from('video_feeds').update({ enabled }).eq('id', id);
     if (error) throw new Error(error.message);
     revalidatePath('/');
@@ -140,7 +140,7 @@ export async function toggleVideoFeed(id: string, enabled: boolean) {
 export async function deleteVideoFeed(id: string) {
   try {
     z.string().uuid().parse(id);
-    const { db } = await requireAdmin();
+    const { db } = await requireAdmin('video-feeds');
     const { error } = await db.from('video_feeds').delete().eq('id', id);
     if (error) throw new Error(error.message);
     revalidatePath('/');

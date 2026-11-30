@@ -2,12 +2,14 @@
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/cms/server';
+import type { AdminSection } from '@/lib/admin-access';
 import { createServiceClient } from '@/lib/supabase/service';
 
 type Result = { ok: true } | { ok: false; error: string };
 
-async function adminDb() {
-  return requireAdmin();
+/** Registrations and Students both work with course_payments; fee settings also belong to Courses. */
+async function adminDb(section: AdminSection | AdminSection[] = ['registrations', 'students']) {
+  return requireAdmin(section);
 }
 
 const OfferingSchema = z.object({
@@ -28,7 +30,7 @@ export async function saveVideoEditingOffering(input: {
   const parsed = OfferingSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message || 'Invalid course settings.' };
   try {
-    const { db, user } = await adminDb();
+    const { db, user } = await adminDb(['courses', 'registrations']);
     const { error } = await db.from('course_offerings').upsert(
       {
         slug: 'video-editing',
@@ -74,7 +76,7 @@ export async function updateCoursePayment(paymentId: string, patch: { status?: s
 export async function deleteCoursePayment(paymentId: string): Promise<Result> {
   if (!idSchema.safeParse(paymentId).success) return { ok: false, error: 'Invalid registration ID.' };
   try {
-    const { db } = await adminDb();
+    const { db } = await adminDb('registrations');
     const { error } = await db.from('course_payments').delete().eq('id', paymentId);
     if (error) return { ok: false, error: 'Could not delete registration record.' };
     revalidatePath('/admin/payments');

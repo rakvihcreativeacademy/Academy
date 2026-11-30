@@ -269,23 +269,11 @@ html body:has(.pm-site) .scroll-progress { background: linear-gradient(90deg, #7
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 1390 / 450;
-  container-type: inline-size;
+  aspect-ratio: 1439 / 360;
 }
-.pm-head .pm-brand .rk-digital-wordmark { width: clamp(118px, 12vw, 174px); }
+.pm-head .pm-brand .rk-digital-wordmark { width: clamp(140px, 13vw, 196px); }
 .pm-site .rk-digital-wordmark > img {
   display: block;
   width: 100%;
   height: auto;
-  clip-path: polygon(0 0, 100% 0, 100% 66%, 30% 66%, 30% 100%, 0 100%);
-}
-.rk-digital-wordmark > span {
-  position: absolute;
-  inset: 67% 4% auto 32%;
-  color: #b4eaff;
-  font: 750 8cqw/1 var(--font-sans-src), system-ui, sans-serif;
-  letter-spacing: .31em;
-  text-align: center;
-  text-indent: .31em;
-  text-shadow: 0 0 8px #735dff96;
 }
