@@ -29,3 +29,12 @@ test('unrelated legacy stock is replaced and intentional admin images are preser
 test('all podcast artwork is available in the public assets',()=>{for(const image of Object.values(podcastArtwork))assert.ok(fs.existsSync(path.join(root,'public',image)),image);});
 test('podcast facilities and audience each have unique images',()=>{for(const titles of [studioFacilities,studioAudience]){const images=titles.map(podcastImage);assert.equal(new Set(images).size,titles.length);}});
 test('old reused podcast stock is upgraded to the title-specific replacement',()=>{assert.equal(podcastItemImage('Corporate companies','/images/podcast/business-session.webp'),podcastArtwork.corporate);assert.equal(podcastItemImage('Video podcast production','/images/podcast/multi-camera.webp'),podcastArtwork.production);});
+const {PODCAST_PACKAGES,STUDIO_FACILITY_PILLARS,STUDIO_AUDIENCES,RECORDING_FORMATS,DURATION_OPTIONS}=load(path.join(root,'lib/podcast-studio.ts'));
+test('podcast studio defines two packages and rich content-oriented sections',()=>{
+  assert.equal(PODCAST_PACKAGES.length,2);
+  assert.ok(PODCAST_PACKAGES.every(pkg=>pkg.priceInr>0&&pkg.features.length>=5));
+  assert.ok(PODCAST_PACKAGES.every(pkg=>RECORDING_FORMATS.includes(pkg.defaultFormat)));
+  assert.ok(PODCAST_PACKAGES.every(pkg=>DURATION_OPTIONS.includes(pkg.defaultDuration)));
+  assert.ok(STUDIO_FACILITY_PILLARS.length>=5);
+  assert.ok(STUDIO_AUDIENCES.length>=6);
+});

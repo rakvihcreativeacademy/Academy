@@ -92,12 +92,12 @@ export default async function ManagedPage({ page }: { page: PageKey }) {
         noWaves={page === 'podcast-studio'}
       >
         {b.button_label && b.button_link && <Link className="pm-btn" href={b.button_link}>{b.button_label}<ArrowUpRight size={15} /></Link>}
-        {page === 'podcast-studio' && <Link className="pm-btn ghost on-dark" href="/admissions?type=studio#apply">Enquire About Packages</Link>}
+        {page === 'podcast-studio' && <Link className="pm-btn ghost on-dark" href="#packages">Explore Packages</Link>}
       </NeonHero>
     ) : <>
     <Banner crumb={labels[page]} eyebrow={b.eyebrow} title={b.title} italic={b.italic} lede={b.description} image={bannerImage} imageAlt={replaceBanner ? '' : b.image_alt} band={doc.sections[0]?.items.map(i => i.title)}>
         {b.button_label && b.button_link && <Link className="pm-btn" href={b.button_link}>{b.button_label}<ArrowUpRight size={15} /></Link>}
-        {page === 'podcast-studio' && <Link className="pm-btn ghost on-dark" href="/admissions?type=studio#apply">Enquire About Packages</Link>}
+        {page === 'podcast-studio' && <Link className="pm-btn ghost on-dark" href="#packages">Explore Packages</Link>}
       </Banner>
   
       <ChapterNav items={chapters} title={page === 'courses' ? 'Programmes' : labels[page]} />

@@ -1,5 +1,65 @@
-import ManagedPage from '@/components/ManagedPage';
-export const metadata={title:'Podcast Studio'};
+import { ArrowUpRight } from 'lucide-react';
+import Link from '@/components/SiteLink';
+import NeonHero, { type HeroJump } from '@/components/p/NeonHero';
+import NeonLoader from '@/components/p/NeonLoader';
+import PodcastStudioExperience from '@/components/p/PodcastStudioExperience';
+import { getPageContent } from '@/lib/cms/server';
+import { fontVars, heroFontVars } from '@/lib/fonts';
+
+export const metadata = {
+  title: 'Podcast Studio',
+  description:
+    'Book RAKVIH Digital’s acoustically treated Podcast Studio in Bengaluru — 4K multi-camera recording, broadcast microphones, transparent packages and end-to-end production.',
+};
+
 // Cached and refreshed on publish (revalidatePath) or every 5 minutes.
-export const revalidate=300;
-export default function Page(){return <ManagedPage page="podcast-studio"/>;}
+export const revalidate = 300;
+
+const jumps: HeroJump[] = [
+  { id: 'facilities', label: 'Studio Setup' },
+  { id: 'who-can-book', label: 'Who Can Book' },
+  { id: 'packages', label: '2 Packages' },
+  { id: 'enquire', label: 'Book a Slot' },
+];
+
+export default async function PodcastStudioPage() {
+  const doc = await getPageContent('podcast-studio');
+  const b = doc.banner;
+  const s1 = doc.sections[0];
+  const s2 = doc.sections[1];
+
+  return (
+    <main className={`pm-page ${fontVars} ${heroFontVars}`}>
+      <NeonHero
+        word="Studio"
+        pill={b.eyebrow || 'Premium podcast studio'}
+        title={b.title || 'Your voice deserves a'}
+        italic={b.italic || 'professional platform.'}
+        lede={
+          b.description ||
+          'Discover our premium podcast and video recording space in Bengaluru — designed for creators, entrepreneurs, educators, influencers and brands.'
+        }
+        visual={<NeonLoader variant="waveform" />}
+        jumps={jumps}
+        noWaves
+      >
+        <Link className="pm-btn" href="#enquire">
+          {b.button_label || 'Book the Studio'}
+          <ArrowUpRight size={15} />
+        </Link>
+        <Link className="pm-btn ghost on-dark" href="#packages">
+          Explore 2 Packages
+        </Link>
+      </NeonHero>
+
+      <PodcastStudioExperience
+        facilitiesEyebrow={s1?.eyebrow || undefined}
+        facilitiesTitle={s1?.title || undefined}
+        facilitiesDescription={s1?.description || undefined}
+        audienceEyebrow={s2?.eyebrow || undefined}
+        audienceTitle={s2?.title || undefined}
+        audienceDescription={s2?.description || undefined}
+      />
+    </main>
+  );
+}

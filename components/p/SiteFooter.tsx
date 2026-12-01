@@ -69,7 +69,7 @@ export default function SiteFooter() {
             <a href={`tel:+${site.whatsapp}`}><Phone size={16} /> Call us</a>
             {site.email && <a href={`mailto:${site.email}`}><Mail size={16} /> {site.email}</a>}
             <p><MapPin size={16} /> {site.location}</p>
-            <Link href="/admissions" className={styles.apply}>Apply for admission <ArrowUpRight size={16} /></Link>
+            <Link href="/contact#enquire" className={styles.apply}>Contact us <ArrowUpRight size={16} /></Link>
           </div>
         </div>
 

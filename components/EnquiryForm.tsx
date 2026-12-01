@@ -13,12 +13,12 @@ const optionsFor: Record<EnquiryType, string[]> = {
       : `${c.title} (Upcoming)`,
   ),
   studio: [
-    'Podcast studio rental (Hourly / Half-days / Full-days)',
+    'Studio Session — Record & Go (₹3,999 / 2 hrs)',
+    'Complete Episode Production — Shoot + Edit (₹9,999 / episode)',
     'Audio podcast recording',
     'Multi-camera video podcast recording',
     'Podcast editing, mixing & mastering',
-    'Corporate / interview podcast production',
-    'Complete end-to-end podcast package',
+    'Corporate / interview podcast production (Half-day / Full-day)',
   ],
   production: [
     'Corporate & brand promotional videos',

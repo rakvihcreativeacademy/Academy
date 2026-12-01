@@ -37,7 +37,7 @@ export default function VideoEditingCheckout({
 
   return createPortal(
     <div
-      className="pm-pay-backdrop pm-site"
+      className="pm-pay-backdrop pm-site home-plan-checkout"
       role="dialog"
       aria-modal="true"
       aria-label="Course enrollment and payment"

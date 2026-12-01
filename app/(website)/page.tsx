@@ -6,6 +6,7 @@ import {
 import { fontVars, heroFontVars } from '@/lib/fonts';
 import Link from '@/components/SiteLink';
 import HomeCoursesCta from '@/components/p/HomeCoursesCta';
+import HomePlanJoinButton from '@/components/p/HomePlanJoinButton';
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 import CourseRail, { type RailCourse } from '@/components/p/CourseRail';
@@ -61,6 +62,13 @@ const included = [
   { icon: Award, text: 'RAKVIH course-completion certificate' },
 ];
 
+const advancedEditingTopics = [
+  'Advanced timeline, multicam & proxy workflows',
+  'Cinematic colour grading and shot matching',
+  'Motion graphics, titles & visual effects',
+  'Professional audio mixing and delivery',
+];
+
 const faqs = [
   { q: 'What software will I learn?', a: 'The course is built around Adobe Premiere Pro, covering editing, colour correction and grading, and sound editing.' },
   { q: 'What is the live project?', a: 'You will edit a real project from raw footage to final export, with your trainer guiding and reviewing your work at each stage.' },
@@ -87,8 +95,6 @@ export default async function Home() {
     .find(item => item.slug === offering.slug && isCourseEnabled(item));
   const canJoin = Boolean(course && resolveCourseStatus(course) === 'live' && offering.is_live && offering.enrollments_enabled);
   const detailsHref = course ? '/courses#video-editing' : '/upcoming';
-  const joinHref = canJoin ? '/admissions#apply' : '/contact?type=admission#enquire';
-  const joinLabel = canJoin ? 'Join the next batch' : 'Ask about the next batch';
   const fee = formatInr(offering.price_inr);
   const allCourses = catalogue.sections.flatMap(section => section.items).filter(isCourseEnabled);
   const scrollCourses: RailCourse[] = allCourses.map(item => {
@@ -101,8 +107,6 @@ export default async function Home() {
       upcoming,
     };
   });
-
-  const upcomingNames = scrollCourses.filter(c => c.upcoming).map(c => c.name);
 
   return (
     <main className={`${styles.home} ${fontVars} ${heroFontVars}`} data-home-page>
@@ -122,7 +126,9 @@ export default async function Home() {
               Learn to cut, colour grade and mix sound in Adobe Premiere Pro. Edit a live project with trainer support and earn a certificate on completion.
             </p>
             <div className={styles.heroBtns}>
-              <Link className={styles.heroPrimary} href={joinHref}>{canJoin ? 'Join now' : 'Ask about training'} <ArrowUpRight size={18} /></Link>
+              {canJoin
+                ? <HomePlanJoinButton offering={offering} className={styles.heroPrimary} />
+                : <Link className={styles.heroPrimary} href="/contact?type=admission#enquire">Ask about training <ArrowUpRight size={18} /></Link>}
               <Link className={styles.heroSecondary} href={detailsHref}>Explore the course</Link>
             </div>
             <ul className={styles.heroStats}>
@@ -206,15 +212,17 @@ export default async function Home() {
                 <li>Live project with trainer assistance</li>
                 <li>RAKVIH course-completion certificate</li>
               </ul>
-              <Link className={styles.btnSun} href={joinHref}>{joinLabel} <ArrowUpRight size={18} /></Link>
+              {canJoin
+                ? <HomePlanJoinButton offering={offering} className={styles.btnSun} />
+                : <Link className={styles.btnSun} href="/contact?type=admission#enquire">Enquire about this course <ArrowUpRight size={18} /></Link>}
             </article>
             <article className={`${styles.planCard} ${styles.reveal}`} data-v style={{ '--i': 1 } as CSSProperties}>
               <span className={styles.planTagSoon}>Upcoming</span>
-              <h3>Upcoming Program</h3>
-              <p className={styles.planText}>Our next courses, launching soon. Reserve your place to hear about dates first.</p>
+              <h3>Advanced Professional Video Editing</h3>
+              <p className={styles.planText}>60-day advanced program to build professional editing, finishing and delivery workflows.</p>
               <div className={styles.planPrice}><strong>₹59,999</strong><span>course fee</span></div>
               <ul className={styles.simpleList}>
-                {upcomingNames.slice(0, 4).map(n => <li key={n}>{n}</li>)}
+                {advancedEditingTopics.map(topic => <li key={topic}>{topic}</li>)}
               </ul>
               <Link className={styles.planGhost} href="/upcoming">See upcoming dates <ArrowUpRight size={18} /></Link>
             </article>
