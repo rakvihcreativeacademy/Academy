@@ -4,7 +4,7 @@ export const ADMIN_SECTIONS = [
   { key: 'registrations', label: 'Course Registrations', hint: 'Enrolments, payments and Aadhaar documents' },
   { key: 'students', label: 'Students', hint: 'Approved students and their details' },
   { key: 'video-feeds', label: 'Video Feeds', hint: 'Videos shown on the website' },
-  { key: 'podcast-studio', label: 'Podcast Studio', hint: 'Podcast Studio page' },
+  { key: 'podcast-studio', label: 'Podcast Studio', hint: 'Podcast Studio page & bookings' },
   { key: 'production', label: 'Production', hint: 'Production page' },
   { key: 'student-work', label: 'Student Work', hint: 'Student projects and the showcase page' },
   { key: 'careers', label: 'Careers', hint: 'Careers page' },

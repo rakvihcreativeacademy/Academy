@@ -37,4 +37,5 @@ test('podcast studio defines two packages and rich content-oriented sections',()
   assert.ok(PODCAST_PACKAGES.every(pkg=>DURATION_OPTIONS.includes(pkg.defaultDuration)));
   assert.ok(STUDIO_FACILITY_PILLARS.length>=5);
   assert.ok(STUDIO_AUDIENCES.length>=6);
+  for(const aud of STUDIO_AUDIENCES)assert.ok(fs.existsSync(path.join(root,'public',aud.image)),aud.image);
 });

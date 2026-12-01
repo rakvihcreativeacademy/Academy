@@ -42,6 +42,7 @@ export type StudioAudienceCard = {
   title: string;
   tag: string;
   description: string;
+  image: string;
   fit: string[];
   recommendedPackage: PackageId;
 };
@@ -157,6 +158,7 @@ export const STUDIO_AUDIENCES: StudioAudienceCard[] = [
     tag: 'Weekly & Season Shows',
     description:
       'Launch a new podcast or elevate an existing show with multi-camera 4K visuals, crisp dialogue and effortless batch recording.',
+    image: '/images/podcast/interview-session.webp',
     fit: ['1–4 Speakers', '4K Multi-Cam', 'YouTube Ready'],
     recommendedPackage: 'complete-production',
   },
@@ -169,6 +171,7 @@ export const STUDIO_AUDIENCES: StudioAudienceCard[] = [
     tag: 'Thought Leadership',
     description:
       'Record founder stories, industry conversations and authority-building video clips without managing cameras, lights or editing teams.',
+    image: '/images/podcast/business-session.webp',
     fit: ['Founder Series', 'Full Episode + Reels', 'Turnkey Delivery'],
     recommendedPackage: 'complete-production',
   },
@@ -181,6 +184,7 @@ export const STUDIO_AUDIENCES: StudioAudienceCard[] = [
     tag: 'Executive Media',
     description:
       'Produce leadership interviews, partner roundtables, internal announcements and branded B2B audio-video series in a controlled set.',
+    image: '/images/podcast/corporate-companies.webp',
     fit: ['Brand Lighting', 'Panel Discussions', 'On-Site Tech'],
     recommendedPackage: 'complete-production',
   },
@@ -193,6 +197,7 @@ export const STUDIO_AUDIENCES: StudioAudienceCard[] = [
     tag: 'Courses & Institutions',
     description:
       'Ideal for educators, mentors and institutions recording lesson modules, Q&A explainers, expert panels and student conversations.',
+    image: '/images/podcast/educational-institutions.webp',
     fit: ['Teleprompter Option', 'Batch Sessions', 'Clear Audio'],
     recommendedPackage: 'starter-session',
   },
@@ -205,6 +210,7 @@ export const STUDIO_AUDIENCES: StudioAudienceCard[] = [
     tag: 'Social & Reels',
     description:
       'Shoot high-retention talk segments, guest collaborations and punchy vertical clips in a polished studio setting that stands out.',
+    image: '/images/podcast/youtubers-influencers.webp',
     fit: ['9:16 Vertical Framing', 'Captioned Shorts', 'Fast Turnaround'],
     recommendedPackage: 'complete-production',
   },
@@ -217,6 +223,7 @@ export const STUDIO_AUDIENCES: StudioAudienceCard[] = [
     tag: 'Client Shoots',
     description:
       'Bring your clients or guests into a ready-to-roll Bengaluru studio with reliable audio/video stems and flexible half-day or full-day slots.',
+    image: '/images/podcast/marketing-agencies.webp',
     fit: ['Multitrack Stems', 'Same-Day Raw Offload', 'Half / Full Day'],
     recommendedPackage: 'starter-session',
   },

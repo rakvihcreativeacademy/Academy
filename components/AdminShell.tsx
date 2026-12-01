@@ -12,6 +12,7 @@ const nav:{label:string;href:string;icon:typeof LayoutDashboard;section?:AdminSe
  {label:'Course Registrations',href:'/admin/payments',icon:CreditCard,section:'registrations'},
  {label:'Website Registrations',href:'/admin/students',icon:Users,section:'students'},
  {label:'Video Feeds',href:'/admin/video-feeds',icon:PlaySquare,section:'video-feeds'},
+ {label:'Podcast Bookings',href:'/admin/podcast-bookings',icon:Mic,section:'podcast-studio'},
  {label:'Career Enquiries',href:'/admin/career-enquiries',icon:Inbox,section:'careers'},
  {label:'Enquiries',href:'/admin/enquiries',icon:Inbox,section:'enquiries'},
  {label:'Team & access',href:'/admin/team',icon:ShieldCheck,owner:true},

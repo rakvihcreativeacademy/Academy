@@ -26,7 +26,7 @@ import {
   Users,
   Video,
 } from 'lucide-react';
-import { submitEnquiry } from '@/actions/enquiries';
+import { submitPodcastBooking } from '@/actions/podcast-bookings';
 import {
   APPLICANT_ROLES,
   DURATION_OPTIONS,
@@ -187,34 +187,22 @@ export default function PodcastStudioExperience({
       return;
     }
 
-    const interest = `${selectedPackage.name} (${formatPackageInr(selectedPackage.priceInr)})`.slice(0, 150);
-    const preferred = `${preferredDate} · ${timeSlot} · ${duration}`.slice(0, 120);
-
-    const summaryLines = [
-      `Package Selected: ${selectedPackage.name} (${formatPackageInr(selectedPackage.priceInr)} ${selectedPackage.billingLabel})`,
-      `Booking As: ${applicantRole}`,
-      showName.trim() ? `Show / Brand Name: ${showName.trim()}` : '',
-      `Recording Format: ${format}`,
-      `Speakers / Mics Needed: ${speakers}`,
-      `Duration: ${duration}`,
-      `Preferred Schedule: ${preferredDate} (${timeSlot})`,
-      addons.length > 0 ? `Setup & Deliverables: ${addons.join(', ')}` : '',
-      notes.trim() ? `Additional Notes: ${notes.trim()}` : '',
-    ].filter(Boolean);
-
-    const formattedMessage = summaryLines.join('\n').slice(0, 3000);
-
     setBusy(true);
     try {
-      const res = await submitEnquiry({
-        type: 'studio',
+      const res = await submitPodcastBooking({
+        packageId: selectedPackage.id,
         name: cleanName,
-        email: cleanEmail,
         phone: cleanPhone,
-        interest,
-        preferred,
-        learning_mode: '',
-        message: formattedMessage,
+        email: cleanEmail,
+        applicantRole,
+        showName: showName.trim(),
+        recordingFormat: format,
+        speakersCount: speakers,
+        slotDuration: duration,
+        preferredDate,
+        preferredTime: timeSlot,
+        addons,
+        notes: notes.trim(),
       });
 
       if (!res.ok) {
@@ -368,6 +356,10 @@ export default function PodcastStudioExperience({
                 className={styles.audienceCard}
                 style={{ '--idx': index } as CSSProperties}
               >
+                <span className={styles.audienceBg} aria-hidden="true">
+                  <img src={aud.image} alt="" loading="lazy" decoding="async" />
+                </span>
+
                 <div className={styles.audienceTop}>
                   <span className={styles.audiencePass}>PASS · {aud.number}</span>
                   <span className={styles.eqMini} aria-hidden="true">
@@ -379,32 +371,34 @@ export default function PodcastStudioExperience({
                   </span>
                 </div>
 
-                <div className={styles.audienceIdentity}>
-                  <span className={styles.audienceIcon} aria-hidden="true">
-                    <AudienceIcon name={aud.icon} />
-                  </span>
-                  <div>
-                    <span className={styles.audienceTag}>{aud.tag}</span>
-                    <h3>{aud.title}</h3>
+                <div className={styles.audienceContent}>
+                  <div className={styles.audienceIdentity}>
+                    <span className={styles.audienceIcon} aria-hidden="true">
+                      <AudienceIcon name={aud.icon} />
+                    </span>
+                    <div>
+                      <span className={styles.audienceTag}>{aud.tag}</span>
+                      <h3>{aud.title}</h3>
+                    </div>
                   </div>
+
+                  <p className={styles.audienceDesc}>{aud.description}</p>
+
+                  <ul className={styles.fitTags} aria-label={`Recommended setup for ${aud.title}`}>
+                    {aud.fit.map(tag => (
+                      <li key={tag}>{tag}</li>
+                    ))}
+                  </ul>
+
+                  <button
+                    type="button"
+                    className={styles.audienceCta}
+                    onClick={() => selectAudienceAndJump(aud)}
+                  >
+                    <span>Apply as {aud.roleLabel.split('/')[0].trim()}</span>
+                    <ArrowDownRight size={16} aria-hidden="true" />
+                  </button>
                 </div>
-
-                <p className={styles.audienceDesc}>{aud.description}</p>
-
-                <ul className={styles.fitTags} aria-label={`Recommended setup for ${aud.title}`}>
-                  {aud.fit.map(tag => (
-                    <li key={tag}>{tag}</li>
-                  ))}
-                </ul>
-
-                <button
-                  type="button"
-                  className={styles.audienceCta}
-                  onClick={() => selectAudienceAndJump(aud)}
-                >
-                  <span>Apply as {aud.roleLabel.split('/')[0].trim()}</span>
-                  <ArrowDownRight size={16} aria-hidden="true" />
-                </button>
               </article>
             ))}
           </div>
