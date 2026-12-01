@@ -5,39 +5,18 @@ import { z } from 'zod';
 import { configured } from '@/lib/supabase/config';
 import { createServiceClient } from '@/lib/supabase/service';
 import { requireAdmin } from '@/lib/cms/server';
+import { PODCAST_PACKAGES, podcastBookingSchema } from '@/lib/podcast-studio';
 import {
-  APPLICANT_ROLES,
-  DURATION_OPTIONS,
-  PODCAST_PACKAGES,
-  RECORDING_FORMATS,
-  SETUP_ADDONS,
-  SPEAKER_COUNTS,
-  TIME_SLOTS,
-} from '@/lib/podcast-studio';
+  BOOKED_SLOT_CONFLICT_MESSAGE,
+  isPodcastSlotBooked,
+  isSlotUniqueViolation,
+} from '@/lib/podcast-slots';
 
-const bookingSchema = z.object({
-  packageId: z.enum(['starter-session', 'complete-production']),
-  name: z.string().trim().min(2, 'Please enter your full name.').max(120),
-  phone: z.string().trim().regex(/^[+()0-9 -]{8,20}$/, 'Please enter a valid mobile / WhatsApp number.'),
-  email: z.email('Please enter a valid email address.').max(254),
-  applicantRole: z.enum(APPLICANT_ROLES),
-  showName: z.string().trim().max(120).default(''),
-  recordingFormat: z.enum(RECORDING_FORMATS),
-  speakersCount: z.enum(SPEAKER_COUNTS),
-  slotDuration: z.enum(DURATION_OPTIONS),
-  preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Please pick a valid recording date.'),
-  preferredTime: z.enum(TIME_SLOTS),
-  addons: z.array(z.enum(SETUP_ADDONS)).max(10).default([]),
-  notes: z.string().trim().max(1500).default(''),
-});
-
-export type PodcastBookingInput = z.infer<typeof bookingSchema>;
-
-/** Public: validate and save a Podcast Studio booking directly to `public.podcast_bookings`. */
+/** Public fallback action: validate and save a Podcast Studio booking without online checkout. */
 export async function submitPodcastBooking(
   input: unknown,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const parsed = bookingSchema.safeParse(input);
+  const parsed = podcastBookingSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? 'Please review the booking form.' };
   }
@@ -52,6 +31,9 @@ export async function submitPodcastBooking(
 
   try {
     const db = createServiceClient();
+    if (await isPodcastSlotBooked(db, parsed.data.preferredDate, parsed.data.preferredTime)) {
+      return { ok: false, error: BOOKED_SLOT_CONFLICT_MESSAGE };
+    }
     const { error } = await db.from('podcast_bookings').insert({
       package_id: pkg.id,
       package_name: pkg.name,
@@ -89,12 +71,13 @@ const idSchema = z.uuid();
 
 export async function updatePodcastBooking(
   bookingId: string,
-  patch: { status?: string; admin_notes?: string },
+  patch: { status?: string; admin_notes?: string; payment_status?: string },
 ): Promise<ActionResult> {
   const parsed = z
     .object({
       status: z.enum(['new', 'contacted', 'confirmed', 'completed', 'cancelled']).optional(),
       admin_notes: z.string().max(2000).optional(),
+      payment_status: z.enum(['unpaid', 'created', 'paid', 'failed', 'refunded']).optional(),
     })
     .safeParse(patch);
 
@@ -108,7 +91,12 @@ export async function updatePodcastBooking(
       .from('podcast_bookings')
       .update({ ...parsed.data, updated_at: new Date().toISOString() })
       .eq('id', bookingId);
-    if (error) return { ok: false, error: 'Could not save booking update.' };
+    if (error) {
+      if (isSlotUniqueViolation(error)) {
+        return { ok: false, error: 'Another active booking already holds that date and time slot.' };
+      }
+      return { ok: false, error: 'Could not save booking update.' };
+    }
     revalidatePath('/admin/podcast-bookings');
     return { ok: true };
   } catch (e) {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import {
   ArrowDownRight,
@@ -10,23 +10,28 @@ import {
   Calendar,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   GraduationCap,
   Loader2,
+  Lock,
   MapPin,
   Megaphone,
   MessageCircle,
   Mic2,
   Phone,
+  QrCode,
   Scissors,
-  Send,
+  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Sun,
   Users,
   Video,
 } from 'lucide-react';
-import { submitPodcastBooking } from '@/actions/podcast-bookings';
+import BookingAuthGate from '@/components/BookingAuthGate';
+import ScanAndPayPanel, { type ScanAndPaySubmission } from '@/components/ScanAndPayPanel';
 import {
   APPLICANT_ROLES,
   DURATION_OPTIONS,
@@ -36,7 +41,6 @@ import {
   SPEAKER_COUNTS,
   STUDIO_AUDIENCES,
   STUDIO_FACILITY_PILLARS,
-  STUDIO_HIGHLIGHTS,
   STUDIO_SESSION_FLOW,
   TIME_SLOTS,
   formatPackageInr,
@@ -44,6 +48,8 @@ import {
   type PackageId,
   type StudioAudienceCard,
 } from '@/lib/podcast-studio';
+import { configured } from '@/lib/supabase/config';
+import { createClient } from '@/lib/supabase/client';
 import { site, whatsappLink } from '@/lib/site';
 import styles from './PodcastStudioExperience.module.css';
 
@@ -89,14 +95,22 @@ type BookingConfirmation = {
   format: string;
   speakers: string;
   preferred: string;
+  orderId: string;
+  paymentId: string;
   whatsappText: string;
 };
+
+function splitSlotLabel(slot: string) {
+  const m = slot.match(/^([^(]+)\(([^)]+)\)$/);
+  if (m) return { title: m[1].trim(), windowText: m[2].trim() };
+  return { title: 'Weekend / Flexible', windowText: 'Flexible studio hours' };
+}
 
 export default function PodcastStudioExperience({
   facilitiesEyebrow = 'Our studio facilities',
   facilitiesTitle = 'Everything you need to record like a pro.',
   facilitiesDescription = 'Whether you are starting your first podcast or producing professional business content, walk in to an acoustically treated space with broadcast audio, 4K multi-camera video, studio lighting and technical support ready.',
-  audienceEyebrow = 'Who can apply',
+  audienceEyebrow = 'Our community',
   audienceTitle = 'Who can book our studio?',
   audienceDescription = 'Designed for every voice and story — from first-time podcasters and solo educators to founders, creators and corporate teams.',
 }: {
@@ -107,6 +121,9 @@ export default function PodcastStudioExperience({
   audienceTitle?: string;
   audienceDescription?: string;
 }) {
+  const [authChecked, setAuthChecked] = useState(!configured);
+  const [isSignedIn, setIsSignedIn] = useState(!configured);
+
   const [selectedPkgId, setSelectedPkgId] = useState<PackageId>('complete-production');
   const [applicantRole, setApplicantRole] = useState<string>(APPLICANT_ROLES[0]);
   const [showName, setShowName] = useState('');
@@ -120,11 +137,18 @@ export default function PodcastStudioExperience({
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [notes, setNotes] = useState('');
+  const [step, setStep] = useState<'form' | 'pay'>('form');
   const [busy, setBusy] = useState(false);
+  const [stageText, setStageText] = useState('');
   const [error, setError] = useState('');
   const [confirmed, setConfirmed] = useState<BookingConfirmation | null>(null);
   const [formPulse, setFormPulse] = useState(false);
   const [todayIso, setTodayIso] = useState('');
+  const [bookedSlots, setBookedSlots] = useState<string[]>([]);
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [slotsError, setSlotsError] = useState('');
+  const [activeFacility, setActiveFacility] = useState(0);
+  const [facilityPaused, setFacilityPaused] = useState(false);
 
   const formRef = useRef<HTMLElement>(null);
 
@@ -132,10 +156,115 @@ export default function PodcastStudioExperience({
     setTodayIso(new Date().toISOString().slice(0, 10));
   }, []);
 
+  useEffect(() => {
+    if (facilityPaused) return;
+    const total = STUDIO_FACILITY_PILLARS.length;
+    const timer = window.setInterval(() => {
+      setActiveFacility(prev => (prev + 1) % total);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [facilityPaused]);
+
+  useEffect(() => {
+    if (!configured) return;
+    let active = true;
+    const supabase = createClient();
+
+    const applyUser = (user: { email?: string | null; user_metadata?: Record<string, unknown> } | null) => {
+      if (!active) return;
+      setIsSignedIn(Boolean(user));
+      setAuthChecked(true);
+      if (user) {
+        if (user.email) setEmail(prev => prev || user.email || '');
+        const metaName =
+          typeof user.user_metadata?.full_name === 'string' ? user.user_metadata.full_name.trim() : '';
+        const metaPhone =
+          typeof user.user_metadata?.phone === 'string' ? user.user_metadata.phone.trim() : '';
+        if (metaName) setName(prev => prev || metaName);
+        if (metaPhone) setPhone(prev => prev || metaPhone);
+      }
+    };
+
+    supabase.auth
+      .getSession()
+      .then(({ data: { session } }) => applyUser(session?.user ?? null))
+      .catch(() => {
+        if (active) {
+          setIsSignedIn(false);
+          setAuthChecked(true);
+        }
+      });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      applyUser(session?.user ?? null);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const loadSlotsForDate = useCallback(async (date: string, signal?: AbortSignal) => {
+    if (!date) {
+      setBookedSlots([]);
+      setSlotsLoading(false);
+      setSlotsError('');
+      return;
+    }
+    setSlotsLoading(true);
+    setSlotsError('');
+    try {
+      const res = await fetch(`/api/podcast-slots?date=${encodeURIComponent(date)}`, {
+        cache: 'no-store',
+        signal,
+      });
+      const data = await res.json();
+      if (signal?.aborted) return;
+      if (!res.ok || !Array.isArray(data?.bookedSlots)) {
+        setSlotsError(data?.error || 'Could not verify live slots right now.');
+        setBookedSlots([]);
+        return;
+      }
+      const taken: string[] = data.bookedSlots;
+      setBookedSlots(taken);
+      setTimeSlot(prev => {
+        if (prev && !taken.includes(prev)) return prev;
+        return TIME_SLOTS.find(slot => !taken.includes(slot)) ?? '';
+      });
+    } catch (err) {
+      if ((err as { name?: string })?.name === 'AbortError' || signal?.aborted) return;
+      setSlotsError('Could not verify live slots right now.');
+      setBookedSlots([]);
+    } finally {
+      if (!signal?.aborted) setSlotsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!preferredDate) {
+      setBookedSlots([]);
+      setSlotsLoading(false);
+      setSlotsError('');
+      return;
+    }
+    const ctrl = new AbortController();
+    void loadSlotsForDate(preferredDate, ctrl.signal);
+    return () => ctrl.abort();
+  }, [preferredDate, loadSlotsForDate]);
+
   const selectedPackage = useMemo(
     () => PODCAST_PACKAGES.find(p => p.id === selectedPkgId) ?? PODCAST_PACKAGES[1],
     [selectedPkgId],
   );
+
+  const freeSlotsCount = useMemo(
+    () => TIME_SLOTS.filter(slot => !bookedSlots.includes(slot)).length,
+    [bookedSlots],
+  );
+  const allSlotsBooked = Boolean(preferredDate) && !slotsLoading && freeSlotsCount === 0;
 
   function applyPackage(pkgId: PackageId, scrollToForm = false) {
     const pkg = PODCAST_PACKAGES.find(p => p.id === pkgId);
@@ -145,6 +274,7 @@ export default function PodcastStudioExperience({
     setDuration(pkg.defaultDuration);
     setAddons(pkg.defaultAddons);
     setConfirmed(null);
+    setStep('form');
     setError('');
     if (scrollToForm) {
       setFormPulse(true);
@@ -186,35 +316,73 @@ export default function PodcastStudioExperience({
       setError('Please pick your preferred recording date.');
       return;
     }
+    if (slotsLoading) {
+      setError('Checking slot availability for that date — please wait a moment.');
+      return;
+    }
+    if (!timeSlot || bookedSlots.includes(timeSlot)) {
+      setError('That time slot is already booked on this date. Please choose a free slot.');
+      return;
+    }
+
+    setStep('pay');
+  }
+
+  async function onConfirmPayment({ paymentUtr, paymentProofPath, paymentProofName }: ScanAndPaySubmission) {
+    setError('');
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    const cleanPhone = phone.trim().replace(/\s+/g, ' ');
 
     setBusy(true);
+    setStageText('Submitting booking & payment…');
     try {
-      const res = await submitPodcastBooking({
-        packageId: selectedPackage.id,
-        name: cleanName,
-        phone: cleanPhone,
-        email: cleanEmail,
-        applicantRole,
-        showName: showName.trim(),
-        recordingFormat: format,
-        speakersCount: speakers,
-        slotDuration: duration,
-        preferredDate,
-        preferredTime: timeSlot,
-        addons,
-        notes: notes.trim(),
+      const res = await fetch('/api/payments/podcast-submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          packageId: selectedPackage.id,
+          name: cleanName,
+          phone: cleanPhone,
+          email: cleanEmail,
+          applicantRole,
+          showName: showName.trim(),
+          recordingFormat: format,
+          speakersCount: speakers,
+          slotDuration: duration,
+          preferredDate,
+          preferredTime: timeSlot,
+          addons,
+          notes: notes.trim(),
+          paymentUtr,
+          paymentProofPath,
+          paymentProofName,
+        }),
       });
-
-      if (!res.ok) {
-        setError(res.error);
-        toast.error(res.error);
+      const data = await res.json();
+      if (!res.ok || !data?.ok) {
+        const msg = data?.error || 'Could not submit your studio booking. Please review your details.';
+        if (res.status === 409 || data?.code === 'SLOT_BOOKED') {
+          void loadSlotsForDate(preferredDate);
+          setStep('form');
+        }
+        setError(msg);
+        toast.error(msg);
+        setBusy(false);
+        setStageText('');
         return;
       }
 
+      void loadSlotsForDate(preferredDate);
+
+      const refId = data.booking?.referenceId || '';
+      const utrValue = data.booking?.paymentUtr || paymentUtr || paymentProofName;
       const whatsappText = [
-        `Hello ${site.name}, I just submitted a Podcast Studio booking request:`,
+        `Hello ${site.name}, I just submitted a Podcast Studio booking and payment proof:`,
         `Name: ${cleanName}`,
         `Package: ${selectedPackage.name} (${formatPackageInr(selectedPackage.priceInr)})`,
+        ...(data.booking?.paymentUtr || paymentUtr ? [`UTR / Transaction ID: ${data.booking?.paymentUtr || paymentUtr}`] : []),
+        `Payment Proof: ${paymentProofName}`,
         `Format: ${format} · ${speakers}`,
         `Preferred Slot: ${preferredDate} (${timeSlot})`,
       ].join('\n');
@@ -227,93 +395,50 @@ export default function PodcastStudioExperience({
         format,
         speakers,
         preferred: `${preferredDate} · ${timeSlot}`,
+        orderId: refId,
+        paymentId: utrValue,
         whatsappText,
       });
-      toast.success('Podcast studio application received! Our team will confirm your slot shortly.');
+      setStep('form');
+      toast.success('Payment submitted! Our team will review shortly and contact you.');
     } catch {
-      const msg = 'Something went wrong while submitting your studio application. Please try again.';
+      const msg = 'Something went wrong while saving your studio booking. Please try again.';
       setError(msg);
       toast.error(msg);
     } finally {
       setBusy(false);
+      setStageText('');
     }
   }
 
   return (
     <>
-      {/* ── SECTION 01: Content-Oriented Facilities (Zero Images) ── */}
-      <section className={styles.sec} id="facilities" aria-labelledby="facilities-heading">
+      {/* ── SECTION 01 (After Banner): Studio Workflow ── */}
+      <section className={styles.sec} id="workflow" aria-label="How a studio session works">
         <div className={`pm-wrap ${styles.inner}`}>
-          <header className={styles.sectionHead}>
-            <div className={styles.headMain}>
-              <span className={styles.eyebrow}>
-                <i aria-hidden="true" /> (01) — {facilitiesEyebrow}
-              </span>
-              <h2 id="facilities-heading" className={styles.h2}>
-                {facilitiesTitle.includes('record like a pro') ? (
-                  <>
-                    Everything you need to <em>record like a pro.</em>
-                  </>
-                ) : (
-                  facilitiesTitle
-                )}
-              </h2>
-            </div>
-            <p className={styles.lede}>{facilitiesDescription}</p>
-          </header>
-
-          {/* Studio quick-spec metrics */}
-          <div className={styles.specsBar} aria-label="Studio core capabilities">
-            {STUDIO_HIGHLIGHTS.map(item => (
-              <div key={item.label} className={styles.specTile}>
-                <strong>{item.value}</strong>
-                <div>
-                  <span>{item.label}</span>
-                  <small>{item.detail}</small>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* 6 content-oriented facility & production modules (no images) */}
-          <div className={styles.facilityGrid}>
-            {STUDIO_FACILITY_PILLARS.map(item => (
-              <article key={item.id} className={styles.facilityCard}>
-                <div className={styles.facilityTop}>
-                  <span className={styles.facilityIcon} aria-hidden="true">
-                    <FacilityIcon name={item.icon} />
-                  </span>
-                  <span className={styles.facilityTag}>{item.tag}</span>
-                  <span className={styles.facilityNum}>{item.number}</span>
-                </div>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-                <ul className={styles.specList}>
-                  {item.specs.map(spec => (
-                    <li key={spec}>
-                      <Check size={14} aria-hidden="true" />
-                      <span>{spec}</span>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-
-          {/* 4-step studio session flow */}
-          <div className={styles.flowStrip} aria-label="How a studio session works">
+          <div className={styles.flowStrip} style={{ marginTop: 0 }}>
             <div className={styles.flowHead}>
-              <span className={styles.flowKicker}>Studio workflow</span>
+              <span className={styles.flowKicker}>
+                <i aria-hidden="true" /> Studio workflow
+              </span>
               <strong>Walk in with your topic. Leave with broadcast-ready media.</strong>
             </div>
             <ol className={styles.flowSteps}>
-              {STUDIO_SESSION_FLOW.map(s => (
-                <li key={s.step}>
-                  <span>{s.step}</span>
-                  <div>
+              {STUDIO_SESSION_FLOW.map((s, idx) => (
+                <li key={s.step} className={styles.flowCard}>
+                  <div className={styles.flowCardTop}>
+                    <span className={styles.flowStepPill}>Step {s.step}</span>
+                    <span className={styles.flowStepGhost} aria-hidden="true">
+                      {s.step}
+                    </span>
+                  </div>
+                  <div className={styles.flowCardBody}>
                     <b>{s.title}</b>
                     <small>{s.detail}</small>
                   </div>
+                  {idx < STUDIO_SESSION_FLOW.length - 1 && (
+                    <span className={styles.flowArrow} aria-hidden="true" />
+                  )}
                 </li>
               ))}
             </ol>
@@ -321,96 +446,12 @@ export default function PodcastStudioExperience({
         </div>
       </section>
 
-      {/* ── SECTION 02: Who Can Apply / Book (Attractive Interactive Cards, Zero Stock Avatars) ── */}
-      <section className={`${styles.sec} ${styles.secAlt}`} id="who-can-book" aria-labelledby="audience-heading">
-        <div className={`pm-wrap ${styles.inner}`}>
-          <header className={styles.sectionHead}>
-            <div className={styles.headMain}>
-              <span className={styles.eyebrow}>
-                <i aria-hidden="true" /> (02) — {audienceEyebrow}
-              </span>
-              <h2 id="audience-heading" className={styles.h2}>
-                {/book our studio/i.test(audienceTitle) ? (
-                  <>
-                    Who can <em>book our studio?</em>
-                  </>
-                ) : (
-                  audienceTitle
-                )}
-              </h2>
-            </div>
-            <div className={styles.headSide}>
-              <p className={styles.lede}>{audienceDescription}</p>
-              <div className={styles.welcomePills}>
-                <span>Beginners &amp; first-time hosts welcome</span>
-                <span>No personal equipment required</span>
-                <span>Dedicated technician included</span>
-              </div>
-            </div>
-          </header>
-
-          <div className={styles.audienceGrid}>
-            {STUDIO_AUDIENCES.map((aud, index) => (
-              <article
-                key={aud.id}
-                className={styles.audienceCard}
-                style={{ '--idx': index } as CSSProperties}
-              >
-                <span className={styles.audienceBg} aria-hidden="true">
-                  <img src={aud.image} alt="" loading="lazy" decoding="async" />
-                </span>
-
-                <div className={styles.audienceTop}>
-                  <span className={styles.audiencePass}>PASS · {aud.number}</span>
-                  <span className={styles.eqMini} aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                </div>
-
-                <div className={styles.audienceContent}>
-                  <div className={styles.audienceIdentity}>
-                    <span className={styles.audienceIcon} aria-hidden="true">
-                      <AudienceIcon name={aud.icon} />
-                    </span>
-                    <div>
-                      <span className={styles.audienceTag}>{aud.tag}</span>
-                      <h3>{aud.title}</h3>
-                    </div>
-                  </div>
-
-                  <p className={styles.audienceDesc}>{aud.description}</p>
-
-                  <ul className={styles.fitTags} aria-label={`Recommended setup for ${aud.title}`}>
-                    {aud.fit.map(tag => (
-                      <li key={tag}>{tag}</li>
-                    ))}
-                  </ul>
-
-                  <button
-                    type="button"
-                    className={styles.audienceCta}
-                    onClick={() => selectAudienceAndJump(aud)}
-                  >
-                    <span>Apply as {aud.roleLabel.split('/')[0].trim()}</span>
-                    <ArrowDownRight size={16} aria-hidden="true" />
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── SECTION 03: Two Podcast Studio Packages ── */}
-      <section className={styles.sec} id="packages" aria-labelledby="packages-heading">
+      {/* ── SECTION 02: Two Podcast Studio Packages ── */}
+      <section className={`${styles.sec} ${styles.secAlt}`} id="packages" aria-labelledby="packages-heading">
         <div className={`pm-wrap ${styles.inner}`}>
           <header className={styles.packagesHeader}>
             <span className={styles.eyebrow}>
-              <i aria-hidden="true" /> (03) — Studio Packages
+              <i aria-hidden="true" /> Studio Packages
             </span>
             <h2 id="packages-heading" className={styles.h2}>
               Two clear packages. <em>Choose what fits.</em>
@@ -483,13 +524,206 @@ export default function PodcastStudioExperience({
           <div className={styles.packageFootnote}>
             <Clock size={16} aria-hidden="true" />
             <p>
-              <strong>Flexible durations &amp; custom retainers:</strong> Need audio-only recording, a half-day (4 hrs), full-day (8 hrs), or a monthly multi-episode season? Pick your preferred slot duration in the application form below and our team will share a custom quote.
+              <strong>Flexible durations &amp; custom retainers:</strong> Need audio-only recording, a half-day (4 hrs), full-day (8 hrs), or a monthly multi-episode season? Pick your preferred slot duration in the booking form below and our team will share a custom quote.
             </p>
           </div>
         </div>
       </section>
 
-      {/* ── SECTION 04: Podcast Studio Booking & Application Form ── */}
+      {/* ── SECTION 03: (01) — Our Studio Facilities (Concise 6 Cards, No Top Spec Bar) ── */}
+      <section className={styles.sec} id="facilities" aria-labelledby="facilities-heading">
+        <div className={`pm-wrap ${styles.inner}`}>
+          <header className={styles.sectionHead}>
+            <div className={styles.headMain}>
+              <span className={styles.eyebrow}>
+                <i aria-hidden="true" /> (01) — {facilitiesEyebrow}
+              </span>
+              <h2 id="facilities-heading" className={styles.h2}>
+                {facilitiesTitle.includes('record like a pro') ? (
+                  <>
+                    Everything you need to <em>record like a pro.</em>
+                  </>
+                ) : (
+                  facilitiesTitle
+                )}
+              </h2>
+            </div>
+            <p className={styles.lede}>{facilitiesDescription}</p>
+          </header>
+
+          {/* Auto-rotating 6-card spotlight carousel (advances from right every 3s) */}
+          <div
+            className={styles.facilityCarousel}
+            onMouseEnter={() => setFacilityPaused(true)}
+            onMouseLeave={() => setFacilityPaused(false)}
+            onFocusCapture={() => setFacilityPaused(true)}
+            onBlurCapture={() => setFacilityPaused(false)}
+          >
+            <div className={styles.facilityStage}>
+              {STUDIO_FACILITY_PILLARS.map((item, idx) => {
+                const total = STUDIO_FACILITY_PILLARS.length;
+                const diff = (idx - activeFacility + total) % total;
+                const pos =
+                  diff === 0
+                    ? 'active'
+                    : diff === 1
+                      ? 'next'
+                      : diff === total - 1
+                        ? 'prev'
+                        : diff === 2
+                          ? 'farNext'
+                          : 'farPrev';
+                return (
+                  <article
+                    key={item.id}
+                    className={`${styles.facilityCard} ${styles.facilitySlide} ${styles[`slide_${pos}`]}`}
+                    aria-hidden={pos !== 'active'}
+                    onClick={() => {
+                      if (pos !== 'active') setActiveFacility(idx);
+                    }}
+                  >
+                    <div className={styles.facilityTop}>
+                      <span className={styles.facilityIcon} aria-hidden="true">
+                        <FacilityIcon name={item.icon} />
+                      </span>
+                      <span className={styles.facilityTag}>{item.tag}</span>
+                      <span className={styles.facilityNum}>{item.number}</span>
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+                    <ul className={styles.specList}>
+                      {item.specs.map(spec => (
+                        <li key={spec}>
+                          <Check size={14} aria-hidden="true" />
+                          <span>{spec}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {pos === 'active' && (
+                      <span
+                        key={`${activeFacility}-${facilityPaused ? 'p' : 'r'}`}
+                        className={`${styles.slideProgress} ${facilityPaused ? styles.slideProgressPaused : ''}`}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+
+            <div className={styles.carouselControls}>
+              <button
+                type="button"
+                className={styles.carouselArrow}
+                aria-label="Previous studio facility"
+                onClick={() =>
+                  setActiveFacility(prev => (prev - 1 + STUDIO_FACILITY_PILLARS.length) % STUDIO_FACILITY_PILLARS.length)
+                }
+              >
+                <ChevronLeft size={18} />
+              </button>
+
+              <div className={styles.carouselDots} role="tablist" aria-label="Studio facilities">
+                {STUDIO_FACILITY_PILLARS.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={idx === activeFacility}
+                    aria-label={`${item.number} ${item.title}`}
+                    className={`${styles.carouselDot} ${idx === activeFacility ? styles.carouselDotActive : ''}`}
+                    onClick={() => setActiveFacility(idx)}
+                  >
+                    <span>{item.number}</span>
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                className={styles.carouselArrow}
+                aria-label="Next studio facility"
+                onClick={() => setActiveFacility(prev => (prev + 1) % STUDIO_FACILITY_PILLARS.length)}
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── SECTION 04: (02) — Our Community / Who Can Book Our Studio (No Descriptions, No PASS Badges) ── */}
+      <section className={`${styles.sec} ${styles.secAlt}`} id="who-can-book" aria-labelledby="audience-heading">
+        <div className={`pm-wrap ${styles.inner}`}>
+          <header className={styles.sectionHead}>
+            <div className={styles.headMain}>
+              <span className={styles.eyebrow}>
+                <i aria-hidden="true" /> (02) — {audienceEyebrow}
+              </span>
+              <h2 id="audience-heading" className={styles.h2}>
+                {/book our studio/i.test(audienceTitle) ? (
+                  <>
+                    Who can <em>book our studio?</em>
+                  </>
+                ) : (
+                  audienceTitle
+                )}
+              </h2>
+            </div>
+            <div className={styles.headSide}>
+              <p className={styles.lede}>{audienceDescription}</p>
+              <div className={styles.welcomePills}>
+                <span>Beginners &amp; first-time hosts welcome</span>
+                <span>No personal equipment required</span>
+                <span>Dedicated technician included</span>
+              </div>
+            </div>
+          </header>
+
+          <div className={styles.audienceGrid}>
+            {STUDIO_AUDIENCES.slice(0, 4).map((aud, index) => (
+              <article
+                key={aud.id}
+                className={styles.audienceCard}
+                style={{ '--idx': index } as CSSProperties}
+              >
+                <span className={styles.audienceBg} aria-hidden="true">
+                  <img src={aud.image} alt="" loading="lazy" decoding="async" />
+                </span>
+
+                <div className={styles.audienceContent}>
+                  <div className={styles.audienceIdentity}>
+                    <span className={styles.audienceIcon} aria-hidden="true">
+                      <AudienceIcon name={aud.icon} />
+                    </span>
+                    <div>
+                      <span className={styles.audienceTag}>{aud.tag}</span>
+                      <h3>{aud.title}</h3>
+                    </div>
+                  </div>
+
+                  <ul className={styles.fitTags} aria-label={`Recommended setup for ${aud.title}`}>
+                    {aud.fit.map(tag => (
+                      <li key={tag}>{tag}</li>
+                    ))}
+                  </ul>
+
+                  <button
+                    type="button"
+                    className={styles.audienceCta}
+                    onClick={() => selectAudienceAndJump(aud)}
+                  >
+                    <span>Apply as {aud.roleLabel.split('/')[0].trim()}</span>
+                    <ArrowDownRight size={16} aria-hidden="true" />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── SECTION 05: Podcast Studio Booking & Application Form ── */}
       <section
         ref={formRef}
         className={`${styles.sec} ${styles.secForm}`}
@@ -500,13 +734,13 @@ export default function PodcastStudioExperience({
           {/* Left column: Booking guide + Live selected package summary */}
           <div className={styles.bookingCopy}>
             <span className={styles.eyebrow}>
-              <i aria-hidden="true" /> (04) — Apply &amp; Book
+              <i aria-hidden="true" /> Apply &amp; Book
             </span>
             <h2 id="booking-heading" className={styles.h2}>
               Reserve your <em>recording slot.</em>
             </h2>
             <p className={styles.lede}>
-              Tell us your package, speaker count, recording format and preferred timing. Your studio application goes straight to the {site.name} studio team.
+              Tell us your package, speaker count, recording format and preferred timing. Your studio booking goes straight to the {site.name} studio team.
             </p>
 
             {/* Live Selected Package Preview */}
@@ -537,8 +771,8 @@ export default function PodcastStudioExperience({
               <li>
                 <span>03</span>
                 <div>
-                  <b>Get slot confirmation from our team</b>
-                  <small>We verify calendar availability and confirm setup details over phone or WhatsApp.</small>
+                  <b>Scan &amp; pay and upload proof</b>
+                  <small>Scan our UPI QR code, upload your payment screenshot, and our team will review shortly and confirm via call or WhatsApp.</small>
                 </div>
               </li>
             </ol>
@@ -565,25 +799,41 @@ export default function PodcastStudioExperience({
             </div>
           </div>
 
-          {/* Right column: Dedicated Podcast Application Form */}
+          {/* Right column: Dedicated Podcast Application Form (Login Required) */}
           <div className={`${styles.formCard} ${formPulse ? styles.formPulse : ''}`}>
-            {confirmed ? (
+            {!authChecked ? (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '40px 16px' }}>
+                <Loader2 size={18} className={styles.spin} />
+                <span>Checking your account…</span>
+              </div>
+            ) : !isSignedIn ? (
+              <BookingAuthGate
+                heading="Sign in to book the Podcast Studio"
+                description="Please log in or create an account first to select your recording slot and complete Scan & Pay."
+              />
+            ) : confirmed ? (
               <div className={styles.successBox} role="status" aria-live="polite">
                 <div className={styles.successIcon}>
                   <CheckCircle2 size={32} />
                 </div>
-                <span className={styles.successTag}>Studio application received</span>
-                <h3>We&rsquo;ve got your request, {confirmed.name}!</h3>
+                <span className={styles.successTag}>Payment submitted · Under review</span>
+                <h3>Booking received, {confirmed.name}!</h3>
                 <p>
-                  Our Bengaluru studio coordinator will review your slot request and reach out shortly to confirm your session.
+                  Thank you! Your payment proof and studio booking have been submitted.{' '}
+                  <strong>Our team will review your payment shortly and reach out via call or WhatsApp</strong> to
+                  confirm your slot.
                 </p>
 
                 <dl className={styles.receiptGrid}>
                   <div>
-                    <dt>Package</dt>
+                    <dt>Package &amp; amount</dt>
                     <dd>
                       {confirmed.packageName} ({formatPackageInr(confirmed.packagePrice)})
                     </dd>
+                  </div>
+                  <div>
+                    <dt>UTR / Payment proof</dt>
+                    <dd>{confirmed.paymentId}</dd>
                   </div>
                   <div>
                     <dt>Applicant profile</dt>
@@ -598,6 +848,10 @@ export default function PodcastStudioExperience({
                   <div>
                     <dt>Preferred slot</dt>
                     <dd>{confirmed.preferred}</dd>
+                  </div>
+                  <div>
+                    <dt>Reference ID</dt>
+                    <dd>{confirmed.orderId}</dd>
                   </div>
                 </dl>
 
@@ -618,12 +872,28 @@ export default function PodcastStudioExperience({
                     onClick={() => {
                       setConfirmed(null);
                       setNotes('');
+                      if (preferredDate) void loadSlotsForDate(preferredDate);
                     }}
                   >
-                    Submit another request
+                    Book another studio slot
                   </button>
                 </div>
               </div>
+            ) : step === 'pay' ? (
+              <ScanAndPayPanel
+                title={`Podcast Studio — ${selectedPackage.name}`}
+                subtitle={`${preferredDate} · ${timeSlot}`}
+                amountLabel={formatPackageInr(selectedPackage.priceInr)}
+                submitLabel="Confirm Booking & Submit Payment"
+                busy={busy}
+                stageText={stageText}
+                error={error}
+                onBack={() => {
+                  setError('');
+                  setStep('form');
+                }}
+                onConfirm={onConfirmPayment}
+              />
             ) : (
               <form className={styles.form} onSubmit={onSubmit} noValidate>
                 <div className={styles.formHeader}>
@@ -764,7 +1034,7 @@ export default function PodcastStudioExperience({
                     </label>
                   </div>
 
-                  <div className={styles.rowThree}>
+                  <div className={styles.row}>
                     <label>
                       Slot duration *
                       <select name="duration" value={duration} onChange={e => setDuration(e.target.value)}>
@@ -789,16 +1059,70 @@ export default function PodcastStudioExperience({
                         />
                       </span>
                     </label>
-                    <label>
-                      Preferred time window *
-                      <select name="timeSlot" value={timeSlot} onChange={e => setTimeSlot(e.target.value)}>
-                        {TIME_SLOTS.map(slot => (
-                          <option key={slot} value={slot}>
-                            {slot}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                  </div>
+
+                  <div className={styles.slotPickerWrap}>
+                    <div className={styles.slotPickerHead}>
+                      <span className={styles.addonsLabel}>Preferred time slot *</span>
+                      <span
+                        className={`${styles.slotSummary} ${
+                          slotsLoading
+                            ? styles.slotSummaryBusy
+                            : allSlotsBooked
+                              ? styles.slotSummaryFull
+                              : ''
+                        }`}
+                      >
+                        {!preferredDate
+                          ? 'Pick a date above to see live Booked vs Free slots'
+                          : slotsLoading
+                            ? 'Checking live slot availability…'
+                            : slotsError
+                              ? slotsError
+                              : allSlotsBooked
+                                ? 'All slots booked on this date — pick another date'
+                                : `${freeSlotsCount} of ${TIME_SLOTS.length} slots free`}
+                      </span>
+                    </div>
+
+                    <div className={styles.slotGrid} role="radiogroup" aria-label="Preferred time slot">
+                      {TIME_SLOTS.map(slot => {
+                        const isBooked = Boolean(preferredDate) && bookedSlots.includes(slot);
+                        const isSelected = timeSlot === slot && !isBooked;
+                        const { title, windowText } = splitSlotLabel(slot);
+                        return (
+                          <button
+                            key={slot}
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            disabled={isBooked || slotsLoading}
+                            className={`${styles.slotCard} ${isSelected ? styles.slotCardActive : ''} ${
+                              isBooked ? styles.slotCardBooked : ''
+                            }`}
+                            onClick={() => {
+                              setTimeSlot(slot);
+                              setError('');
+                            }}
+                          >
+                            <span className={styles.slotCardText}>
+                              <strong>{title}</strong>
+                              <small>{windowText}</small>
+                            </span>
+                            {isBooked ? (
+                              <span className={styles.slotBadgeBooked}>
+                                <Lock size={11} aria-hidden="true" />
+                                Booked
+                              </span>
+                            ) : preferredDate ? (
+                              <span className={styles.slotBadgeFree}>Free</span>
+                            ) : (
+                              <span className={styles.slotBadgeIdle}>Pick date</span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   <div className={styles.addonsWrap}>
@@ -841,24 +1165,29 @@ export default function PodcastStudioExperience({
                   </p>
                 )}
 
-                <button type="submit" disabled={busy} className={styles.submit}>
+                <button
+                  type="submit"
+                  disabled={busy || (Boolean(preferredDate) && (slotsLoading || allSlotsBooked))}
+                  className={styles.submit}
+                >
                   {busy ? (
                     <>
                       <Loader2 size={18} className={styles.spin} />
-                      <span>Submitting studio application…</span>
+                      <span>{stageText || 'Processing…'}</span>
                     </>
                   ) : (
                     <>
-                      <Send size={17} />
+                      <QrCode size={17} />
                       <span>
-                        Apply for {selectedPackage.name} · {formatPackageInr(selectedPackage.priceInr)}
+                        Proceed to Scan &amp; Pay {formatPackageInr(selectedPackage.priceInr)}
                       </span>
                     </>
                   )}
                 </button>
 
                 <p className={styles.note}>
-                  Your booking request is sent straight to the {site.name} team — we confirm slot availability before any payment.
+                  <ShieldCheck size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 6 }} />
+                  Direct Scan &amp; Pay via UPI · Saved directly to {site.name} Studio Bookings.
                 </p>
               </form>
             )}

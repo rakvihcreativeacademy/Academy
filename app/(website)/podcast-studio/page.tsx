@@ -16,9 +16,10 @@ export const metadata = {
 export const revalidate = 300;
 
 const jumps: HeroJump[] = [
+  { id: 'workflow', label: 'Studio Workflow' },
+  { id: 'packages', label: '2 Packages' },
   { id: 'facilities', label: 'Studio Setup' },
   { id: 'who-can-book', label: 'Who Can Book' },
-  { id: 'packages', label: '2 Packages' },
   { id: 'enquire', label: 'Book a Slot' },
 ];
 

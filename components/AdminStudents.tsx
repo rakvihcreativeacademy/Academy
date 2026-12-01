@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { formatAadhaar, formatInr, type CoursePayment } from '@/lib/payments';
 import { getAadhaarSignedUrl } from '@/actions/payments';
+import { getPaymentProofSignedUrl } from '@/actions/payment-settings';
 
 type Scope = 'approved' | 'all' | 'pending';
 
@@ -91,6 +92,18 @@ export default function AdminStudents({
     }
   };
 
+  const openPaymentProof = async (proofPath: string) => {
+    setOpeningDoc(true);
+    setDocError('');
+    const res = await getPaymentProofSignedUrl(proofPath);
+    setOpeningDoc(false);
+    if (res.ok) {
+      window.open(res.url, '_blank', 'noopener,noreferrer');
+    } else {
+      setDocError(res.error);
+    }
+  };
+
   return (
     <main className="admin-overview">
       <header className="overview-heading">
@@ -122,7 +135,7 @@ export default function AdminStudents({
         <article>
           <div><span>Paid registrations</span><CheckCircle2 size={17} /></div>
           <strong>{paidCount}</strong>
-          <p>Verified Razorpay payments</p>
+          <p>Verified UPI / bank payments</p>
         </article>
         <article>
           <div><span>Total records</span><Users size={17} /></div>
@@ -329,9 +342,21 @@ export default function AdminStudents({
                   <div><dt>Batch mode</dt><dd>{selected.learning_mode || '—'}</dd></div>
                   <div><dt>Fee amount</dt><dd>{formatInr(Math.round(selected.amount_paise / 100))}</dd></div>
                   <div><dt>Applied on</dt><dd>{new Date(selected.created_at).toLocaleString('en-IN')}</dd></div>
-                  <div><dt>Razorpay Order ID</dt><dd className="mono">{selected.razorpay_order_id}</dd></div>
-                  <div><dt>Payment ID</dt><dd className="mono">{selected.razorpay_payment_id || 'Pending'}</dd></div>
+                  <div><dt>Reference ID</dt><dd className="mono">{selected.razorpay_order_id || '—'}</dd></div>
+                  <div><dt>UTR / Transaction ID</dt><dd className="mono">{selected.payment_utr || selected.razorpay_payment_id || 'Pending'}</dd></div>
                 </dl>
+                {selected.payment_proof_path && (
+                  <div style={{ marginTop: 10 }}>
+                    <button
+                      type="button"
+                      className="button secondary small"
+                      disabled={openingDoc}
+                      onClick={() => openPaymentProof(selected.payment_proof_path!)}
+                    >
+                      <FileText size={14} /> {openingDoc ? 'Opening…' : `View Payment Proof${selected.payment_proof_name ? ` (${selected.payment_proof_name})` : ''}`}
+                    </button>
+                  </div>
+                )}
               </section>
 
               <section className="adm-detail-card">

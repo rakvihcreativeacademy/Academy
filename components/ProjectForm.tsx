@@ -10,7 +10,7 @@ import { projectSchema, type ProjectInput } from '@/lib/validation';
 import { saveProject } from '@/actions/projects';
 import { createClient } from '@/lib/supabase/client';
 import { createAdminBrowserClient } from '@/lib/supabase/admin-client';
-export default function ProjectForm({project,onSaved,returnTo="/dashboard"}:{project?:Project;onSaved?:()=>void;returnTo?:string}){
+export default function ProjectForm({project,onSaved,returnTo="/"}:{project?:Project;onSaved?:()=>void;returnTo?:string}){
  const [value,setValue]=useState<ProjectInput>({title:project?.title||'',tagline:project?.tagline||'',description:project?.description||'',category:project?.category||categories[0],website_url:project?.website_url||'',logo_url:project?.logo_url||'',status:project?.status||'draft'});const [errors,setErrors]=useState<Record<string,string>>({});const [pending,start]=useTransition();const [uploading,setUploading]=useState(false);const router=useRouter();
  function field(key:keyof ProjectInput,v:string){setValue(s=>({...s,[key]:v}));setErrors(s=>({...s,[key]:''}));}
  const adminMode=returnTo.startsWith('/admin');

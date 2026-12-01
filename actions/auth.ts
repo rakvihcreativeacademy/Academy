@@ -22,10 +22,20 @@ const registrationSchema = schema.extend({
   message: 'Passwords do not match',
 });
 
-/** Where a student may be sent after signing in or registering. */
+/** Where a user may be sent after signing in or registering (never /dashboard or /admin). */
 function studentNext(form: FormData) {
-  const next = String(form.get('next') ?? '');
-  return /^\/(dashboard|courses|upcoming)(\/|#|$)/.test(next) ? next : '/dashboard';
+  const next = String(form.get('next') ?? '').trim();
+  if (
+    next.startsWith('/') &&
+    !next.startsWith('//') &&
+    !next.startsWith('/admin') &&
+    !next.startsWith('/dashboard') &&
+    !next.startsWith('/login') &&
+    !next.startsWith('/register')
+  ) {
+    return next;
+  }
+  return '/';
 }
 
 export async function registerStudent(form: FormData) {

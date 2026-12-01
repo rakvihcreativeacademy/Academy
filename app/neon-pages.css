@@ -121,9 +121,16 @@ html.neon body:has(.pm-site) {
   box-shadow: 0 0 0 1px #ffffff1f inset, 0 14px 40px -10px #7b39fcc0 !important;
 }
 :root.neon .pm-site :is(.ap-page, .pm-enq) form :is(.button, button[type='submit']):not(#_):not(#_) * { color: #fff !important; }
-/* Keep the homepage enrollment dialog on its violet-and-blue brand palette. */
+/* Keep the homepage enrollment dialog on its violet-and-blue brand palette with full contrast. */
 .home-plan-checkout {
+  --pm-text: #f5f5f7;
+  --pm-bone: #f5f5f7;
+  --pm-mute: #b4afd0;
+  --pm-mute-d: #b4afd0;
+  --pm-line: rgba(139, 92, 255, .28);
+  --pm-paper: #0c0a18;
   background: rgba(5, 4, 11, .82);
+  color: #f5f5f7;
 }
 .home-plan-checkout .pm-pay-modal {
   background: #0c0a18;
@@ -139,25 +146,50 @@ html.neon body:has(.pm-site) {
   color: #fff;
 }
 .home-plan-checkout .pm-enroll-summary {
-  background: rgba(139, 92, 255, .1);
-  border-color: rgba(139, 92, 255, .35);
+  background: rgba(139, 92, 255, .12);
+  border-color: rgba(139, 92, 255, .38);
+}
+.home-plan-checkout .pm-enroll-summary strong,
+.home-plan-checkout .pm-enroll-fee b,
+.home-plan-checkout .pm-pay-price strong,
+.home-plan-checkout .pm-pay-success h3,
+.home-plan-checkout .pm-pay-receipt dd {
+  color: #ffffff;
+}
+.home-plan-checkout .pm-enroll-summary .cs-pill.is-live {
+  background: rgba(37, 211, 102, .16);
+  border-color: rgba(37, 211, 102, .55);
+  color: #7ef2a6;
+}
+.home-plan-checkout .pm-enroll-summary .cs-pill.is-live i {
+  background: #25d366;
 }
 .home-plan-checkout .pm-enroll-group {
   border-color: rgba(139, 92, 255, .24);
 }
 .home-plan-checkout .pm-enroll-group legend {
-  color: #a98bff;
+  color: #c4b0ff;
 }
 .home-plan-checkout .pm-pay-form label,
 .home-plan-checkout .pm-enroll-summary small,
 .home-plan-checkout .pm-enroll-fee span,
-.home-plan-checkout .pm-pay-trust {
-  color: #a7a3c2;
+.home-plan-checkout .pm-pay-trust,
+.home-plan-checkout .pm-pay-receipt dt,
+.home-plan-checkout .pm-small {
+  color: #b4afd0;
 }
 .home-plan-checkout .pm-pay-form :is(input, select, textarea) {
   background: #080612;
   color: #f5f5f7;
-  border-color: rgba(139, 92, 255, .32);
+  border-color: rgba(139, 92, 255, .34);
+  color-scheme: dark;
+}
+.home-plan-checkout .pm-pay-form select option {
+  background: #0c0a18;
+  color: #f5f5f7;
+}
+.home-plan-checkout .pm-pay-form ::placeholder {
+  color: #847ea3;
 }
 .home-plan-checkout .pm-pay-form :is(input, select, textarea):focus {
   border-color: #3ad6ff;

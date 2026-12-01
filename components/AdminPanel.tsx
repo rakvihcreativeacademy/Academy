@@ -4,7 +4,7 @@ import Link from '@/components/SiteLink';
 import { toast } from 'sonner';
 import {
   Inbox, Sparkles, CalendarDays, GraduationCap, Mic, Clapperboard, FolderOpen, Search, Download, Phone, Mail,
-  MessageCircle, Trash2, ChevronDown, ExternalLink, LogOut, LayoutDashboard,
+  MessageCircle, Trash2, ChevronDown, ExternalLink, LogOut,
 } from 'lucide-react';
 import type { Project } from '@/lib/types';
 import { enquiryTypes, whatsappLink, site, type EnquiryType } from '@/lib/site';
@@ -85,7 +85,6 @@ export default function AdminPanel({ email, enquiries, projects, signOut, initia
       <nav>
         <button className={tab === 'enquiries' ? 'active' : ''} onClick={() => setTab('enquiries')}><Inbox size={18} /> Enquiries <b>{rows.filter(r => r.status === 'new').length || ''}</b></button>
         <button className={tab === 'projects' ? 'active' : ''} onClick={() => setTab('projects')}><FolderOpen size={18} /> Student projects</button>
-        <Link href="/dashboard"><LayoutDashboard size={18} /> My projects</Link>
         <Link href="/" target="_blank"><ExternalLink size={18} /> View website</Link>
       </nav>
       <div className="admin-user"><span>{email}</span><form action={signOut}><button title="Sign out"><LogOut size={16} /> Sign out</button></form></div>

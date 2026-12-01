@@ -664,3 +664,33 @@ create policy "Admins delete podcast bookings" on public.podcast_bookings for de
   using ((select public.admin_can('podcast-studio')));
 
 commit;
+
+
+-- ═══ 012_podcast_booking_payments.sql ═══
+begin;
+
+alter table public.podcast_bookings add column if not exists amount_paise integer check (amount_paise > 0);
+alter table public.podcast_bookings add column if not exists currency text not null default 'INR' check (currency = 'INR');
+alter table public.podcast_bookings add column if not exists razorpay_order_id text unique;
+alter table public.podcast_bookings add column if not exists razorpay_payment_id text unique;
+alter table public.podcast_bookings add column if not exists razorpay_signature text;
+alter table public.podcast_bookings add column if not exists payment_status text not null default 'unpaid'
+  check (payment_status in ('unpaid', 'created', 'paid', 'failed', 'refunded'));
+alter table public.podcast_bookings add column if not exists paid_at timestamptz;
+
+create index if not exists podcast_bookings_payment_idx
+  on public.podcast_bookings (payment_status, created_at desc);
+
+grant update (status, admin_notes, payment_status, updated_at) on public.podcast_bookings to authenticated;
+
+commit;
+
+
+-- ═══ 013_podcast_slot_locking.sql ═══
+begin;
+
+create unique index if not exists podcast_bookings_active_slot_idx
+  on public.podcast_bookings (preferred_date, preferred_time)
+  where status <> 'cancelled' and (payment_status = 'paid' or status in ('confirmed', 'completed'));
+
+commit;

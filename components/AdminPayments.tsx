@@ -3,17 +3,19 @@ import { useMemo, useState } from 'react';
 import {
   CheckCircle2, CreditCard, IndianRupee, Search, Trash2, Save, Clock,
   AlertCircle, XCircle, RotateCcw, Eye, EyeOff, FileText,
-  KeyRound, ShieldCheck, Copy, Check, UserCheck, UserX, RefreshCw, SlidersHorizontal, X,
+  ShieldCheck, UserCheck, UserX, SlidersHorizontal, X, Phone, MessageCircle,
 } from 'lucide-react';
 import { formatAadhaar, formatInr, type CourseOffering, type CoursePayment } from '@/lib/payments';
+import { whatsappLink } from '@/lib/site';
 import {
   saveVideoEditingOffering,
   updateCoursePayment,
   deleteCoursePayment,
   getAadhaarSignedUrl,
-  approveAndCreateStudentAccount,
+  approveCourseRegistration,
   rejectCourseRegistration,
 } from '@/actions/payments';
+import { getPaymentProofSignedUrl } from '@/actions/payment-settings';
 
 type ApprovalFilter = 'all' | 'pending' | 'approved' | 'rejected';
 type PaymentFilter = 'all' | CoursePayment['status'];
@@ -27,16 +29,11 @@ const PAYMENT_META: Record<CoursePayment['status'], { label: string; cls: string
 
 const APPROVAL_META: Record<CoursePayment['approval_status'], { label: string; cls: string }> = {
   pending: { label: 'Pending Review', cls: 'amber' },
-  approved: { label: 'Approved · Login Active', cls: 'green' },
+  approved: { label: 'Approved', cls: 'green' },
   rejected: { label: 'Rejected', cls: 'red' },
 };
 
-function generateStrongPassword() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
-  let out = 'Rk!';
-  for (let i = 0; i < 9; i++) out += chars[Math.floor(Math.random() * chars.length)];
-  return out;
-}
+const waNumber = (phone: string) => phone.replace(/\D/g, '').replace(/^(?!91)(\d{10})$/, '91$1');
 
 export default function AdminPayments({
   initialOffering,
@@ -64,9 +61,7 @@ export default function AdminPayments({
   const [notesDraft, setNotesDraft] = useState<Record<string, string>>(
     Object.fromEntries(initialPayments.map(p => [p.id, p.notes ?? ''])),
   );
-  const [passwordDraft, setPasswordDraft] = useState<Record<string, string>>({});
-  const [feedback, setFeedback] = useState<Record<string, { ok: boolean; text: string; creds?: string }>>({});
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<Record<string, { ok: boolean; text: string }>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const paidPayments = useMemo(() => payments.filter(p => p.status === 'paid'), [payments]);
@@ -89,7 +84,7 @@ export default function AdminPayments({
       if (!q) return true;
       return [
         p.student_name, p.student_email, p.student_phone, p.city ?? '', p.aadhaar_number ?? '',
-        p.razorpay_order_id, p.razorpay_payment_id ?? '', p.learning_mode ?? '', p.course_title,
+        p.razorpay_order_id ?? '', p.payment_utr ?? '', p.razorpay_payment_id ?? '', p.learning_mode ?? '', p.course_title,
       ].join(' ').toLowerCase().includes(q);
     });
   }, [payments, approvalFilter, paymentFilter, modeFilter, q]);
@@ -146,14 +141,20 @@ export default function AdminPayments({
     }
   };
 
-  const onApprove = async (p: CoursePayment) => {
-    const pw = (passwordDraft[p.id] ?? '').trim();
-    if (pw.length < 8) {
-      setFeedback(prev => ({ ...prev, [p.id]: { ok: false, text: 'Enter a password of at least 8 characters (or click Generate).' } }));
-      return;
+  const onViewPaymentProof = async (id: string, proofPath: string) => {
+    setBusyId(id);
+    const res = await getPaymentProofSignedUrl(proofPath);
+    setBusyId(null);
+    if (res.ok) {
+      window.open(res.url, '_blank', 'noopener,noreferrer');
+    } else {
+      setFeedback(prev => ({ ...prev, [id]: { ok: false, text: res.error } }));
     }
+  };
+
+  const onApprove = async (p: CoursePayment) => {
     setBusyId(p.id);
-    const res = await approveAndCreateStudentAccount(p.id, pw);
+    const res = await approveCourseRegistration(p.id, notesDraft[p.id]);
     setBusyId(null);
     if (!res.ok) {
       setFeedback(prev => ({ ...prev, [p.id]: { ok: false, text: res.error } }));
@@ -161,18 +162,14 @@ export default function AdminPayments({
     }
     setPayments(prev => prev.map(item => (
       item.id === p.id
-        ? { ...item, approval_status: 'approved', student_user_id: res.userId, approved_at: new Date().toISOString() }
+        ? { ...item, status: 'paid', approval_status: 'approved', approved_at: new Date().toISOString() }
         : item
     )));
-    const creds = `Portal Login: ${window.location.origin}/login\nEmail: ${res.email}\nPassword: ${pw}`;
     setFeedback(prev => ({
       ...prev,
       [p.id]: {
         ok: true,
-        text: res.updatedExisting
-          ? `Approved! Updated password for existing student account (${res.email}).`
-          : `Approved! Student account created for ${res.email}. Share the credentials below.`,
-        creds,
+        text: `Approved & marked Payment Done for ${p.student_name}. You can now call or WhatsApp them directly.`,
       },
     }));
   };
@@ -198,25 +195,19 @@ export default function AdminPayments({
     if (res.ok) setPayments(prev => prev.filter(p => p.id !== id));
   };
 
-  const copyCreds = async (id: string, text: string) => {
-    await navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
-  };
-
   return <main className="admin-overview">
     <header className="overview-heading">
       <div>
         <span className="overview-breadcrumb">WORKSPACE / COURSE REGISTRATIONS</span>
         <h1>Course Registrations</h1>
-        <p>Filter applications cleanly, inspect Aadhaar KYC, verify payments, and approve students to create their portal login.</p>
+        <p>Inspect payment proof and Aadhaar KYC, approve verified registrations, and call or WhatsApp students directly.</p>
       </div>
     </header>
 
     {setupNeeded && (
       <div className="notice" style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
         <AlertCircle size={17} />
-        <span>Run <strong>supabase/004_payments.sql</strong> and <strong>supabase/005_enrollment_kyc.sql</strong> in Supabase SQL Editor.</span>
+        <span>Run <strong>supabase/004_payments.sql</strong>, <strong>005_enrollment_kyc.sql</strong>, and <strong>014_upi_qr_payments.sql</strong> in Supabase SQL Editor.</span>
       </div>
     )}
 
@@ -224,7 +215,7 @@ export default function AdminPayments({
       <article>
         <div><span>Payment done</span><CheckCircle2 size={17} /></div>
         <strong>{paidPayments.length}</strong>
-        <p>Verified Razorpay payments</p>
+        <p>Verified UPI / bank payments</p>
       </article>
       <article>
         <div><span>Pending review</span><ShieldCheck size={17} /></div>
@@ -239,18 +230,18 @@ export default function AdminPayments({
       <article>
         <div><span>Active course fee</span><CreditCard size={17} /></div>
         <strong>{formatInr(Number(priceInr) || initialOffering.price_inr)}</strong>
-        <p>{isLive && enrollmentsEnabled ? 'Live · Online checkout on' : 'Checkout paused'}</p>
+        <p>{isLive && enrollmentsEnabled ? 'Live · Online enrollment on' : 'Enrollment paused'}</p>
       </article>
     </div>
 
-    {/* Collapsible Course Fee Settings so registrations stay front & center */}
+    {/* Collapsible Course Fee Settings */}
     <details className="cms-block adm-fee-collapse">
       <summary>
         <span className="adm-fee-summary">
           <SlidersHorizontal size={15} />
-          <span>Fee &amp; Razorpay Checkout Settings — <strong>{formatInr(Number(priceInr) || initialOffering.price_inr)}</strong></span>
+          <span>Fee &amp; Scan &amp; Pay Settings — <strong>{formatInr(Number(priceInr) || initialOffering.price_inr)}</strong></span>
           <span className={'adm-badge ' + (isLive && enrollmentsEnabled ? 'green' : 'amber')}>
-            {isLive && enrollmentsEnabled ? 'Checkout On' : 'Paused'}
+            {isLive && enrollmentsEnabled ? 'Enrollment On' : 'Paused'}
           </span>
         </span>
       </summary>
@@ -271,7 +262,7 @@ export default function AdminPayments({
         </div>
         <div className="adm-fee-foot">
           <label className="cms-checkbox"><input type="checkbox" checked={isLive} onChange={e => setIsLive(e.target.checked)} />Course is Live</label>
-          <label className="cms-checkbox"><input type="checkbox" checked={enrollmentsEnabled} onChange={e => setEnrollmentsEnabled(e.target.checked)} />Enable Razorpay checkout</label>
+          <label className="cms-checkbox"><input type="checkbox" checked={enrollmentsEnabled} onChange={e => setEnrollmentsEnabled(e.target.checked)} />Enable online enrollment</label>
           <button type="submit" className="button small" disabled={savingSettings} style={{ marginLeft: 'auto' }}>
             <Save size={14} /> {savingSettings ? 'Saving…' : 'Save settings'}
           </button>
@@ -280,7 +271,7 @@ export default function AdminPayments({
       </form>
     </details>
 
-    {/* Minimal single-row filter bar + registrations list */}
+    {/* Filter bar + registrations list */}
     <section className="overview-content-panel adm-table-panel">
       <div className="adm-mini-bar">
         <div className="adm-mini-title">
@@ -295,7 +286,7 @@ export default function AdminPayments({
               type="search"
               value={query}
               onChange={e => setQuery(e.target.value)}
-              placeholder="Search student, order ID…"
+              placeholder="Search student, UTR…"
             />
             {query && (
               <button type="button" aria-label="Clear search" onClick={() => setQuery('')}>
@@ -314,7 +305,7 @@ export default function AdminPayments({
           <select aria-label="Payment status" value={paymentFilter} onChange={e => setPaymentFilter(e.target.value as PaymentFilter)}>
             <option value="all">All payments</option>
             <option value="paid">Payment Done</option>
-            <option value="created">Not Paid</option>
+            <option value="created">Not Paid / Verify</option>
             <option value="failed">Failed</option>
             <option value="refunded">Refunded</option>
           </select>
@@ -356,7 +347,7 @@ export default function AdminPayments({
                     <strong>{p.student_name}</strong>
                     <span className={'adm-badge ' + payMeta.cls}>
                       {p.status === 'paid' ? <CheckCircle2 size={12} /> : p.status === 'failed' ? <XCircle size={12} /> : p.status === 'refunded' ? <RotateCcw size={12} /> : <Clock size={12} />}
-                      {payMeta.label}
+                      {p.status === 'created' && (p.payment_proof_path || p.payment_utr || p.razorpay_payment_id) ? 'Proof Submitted · Verify' : payMeta.label}
                     </span>
                     <span className={'adm-badge ' + appMeta.cls}>
                       {appStatus === 'approved' ? <UserCheck size={12} /> : appStatus === 'rejected' ? <UserX size={12} /> : <ShieldCheck size={12} />}
@@ -394,7 +385,7 @@ export default function AdminPayments({
                     <div><dt>Education / Role</dt><dd>{p.education || '—'} · {p.occupation || '—'}</dd></div>
                     <div><dt>Editing experience</dt><dd>{p.experience_level || '—'}</dd></div>
                     <div><dt>Emergency contact</dt><dd>{p.emergency_contact_name ? `${p.emergency_contact_name} (${p.emergency_contact_phone || '—'})` : '—'}</dd></div>
-                    <div><dt>Order / Payment ID</dt><dd className="mono">{p.razorpay_order_id} / {p.razorpay_payment_id || 'Pending'}</dd></div>
+                    <div><dt>Reference / UTR ID</dt><dd className="mono">{p.payment_utr || p.razorpay_payment_id || 'Pending'}{p.razorpay_order_id ? ` (${p.razorpay_order_id})` : ''}</dd></div>
                     {p.goals && <div className="full"><dt>Creative goals</dt><dd>{p.goals}</dd></div>}
                   </dl>
 
@@ -413,29 +404,51 @@ export default function AdminPayments({
                     )}
                   </div>
 
+                  <div className="adm-kyc-box">
+                    <div>
+                      <small>Payment Proof</small>
+                      <strong>{p.payment_utr || p.razorpay_payment_id || 'Screenshot uploaded'}</strong>
+                      {p.payment_proof_name && <span className="adm-kyc-file">({p.payment_proof_name})</span>}
+                    </div>
+                    {p.payment_proof_path ? (
+                      <button type="button" className="button secondary small" disabled={busyId === p.id} onClick={() => onViewPaymentProof(p.id, p.payment_proof_path!)}>
+                        <FileText size={14} /> View Payment Proof
+                      </button>
+                    ) : (
+                      <small>No payment proof uploaded</small>
+                    )}
+                  </div>
+
                   <div className="adm-approve-box">
                     <div className="adm-approve-head">
-                      <strong><KeyRound size={15} /> {appStatus === 'approved' ? 'Student Account Active (Reset Password)' : 'Approve Application & Create Student Login'}</strong>
-                      <span>Login email: <strong>{p.student_email}</strong></span>
+                      <strong><ShieldCheck size={15} /> {appStatus === 'approved' ? 'Registration Approved' : 'Verify Payment & Approve Registration'}</strong>
+                      <span>Check payment proof, approve, then call or WhatsApp the student.</span>
                     </div>
-                    <div className="adm-approve-row">
-                      <input
-                        type="text"
-                        placeholder="Set student login password (min 8 chars)…"
-                        value={passwordDraft[p.id] ?? ''}
-                        onChange={e => setPasswordDraft(prev => ({ ...prev, [p.id]: e.target.value }))}
-                      />
-                      <button type="button" className="button secondary small" onClick={() => setPasswordDraft(prev => ({ ...prev, [p.id]: generateStrongPassword() }))}>
-                        <RefreshCw size={13} /> Generate
-                      </button>
-                      <button type="button" className="button small" disabled={busyId === p.id} onClick={() => onApprove(p)}>
-                        <UserCheck size={14} /> {appStatus === 'approved' ? 'Update Password' : 'Approve & Create'}
-                      </button>
+                    <div className="adm-approve-row" style={{ flexWrap: 'wrap' }}>
+                      {appStatus !== 'approved' && (
+                        <button type="button" className="button small" disabled={busyId === p.id} onClick={() => onApprove(p)}>
+                          <UserCheck size={14} /> Approve Payment &amp; Seat
+                        </button>
+                      )}
                       {appStatus !== 'rejected' && (
                         <button type="button" className="button danger small" disabled={busyId === p.id} onClick={() => onReject(p.id)}>
                           <UserX size={14} /> Reject
                         </button>
                       )}
+                      <a href={`tel:${p.student_phone.replace(/\s/g, '')}`} className="button secondary small">
+                        <Phone size={14} /> Call {p.student_phone}
+                      </a>
+                      <a
+                        href={whatsappLink(
+                          `Hello ${p.student_name}, your registration for ${p.course_title} at RAKVIH Digital has been reviewed and approved!`,
+                          waNumber(p.student_phone),
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="button secondary small"
+                      >
+                        <MessageCircle size={14} /> WhatsApp
+                      </a>
                     </div>
                   </div>
 
@@ -446,14 +459,14 @@ export default function AdminPayments({
                       disabled={busyId === p.id}
                       onChange={e => onStatusChange(p.id, e.target.value as CoursePayment['status'])}
                     >
-                      <option value="created">Not Paid</option>
+                      <option value="created">Not Paid / Pending Verify</option>
                       <option value="paid">Payment Done</option>
                       <option value="failed">Payment Failed</option>
                       <option value="refunded">Refunded</option>
                     </select>
                     <input
                       type="text"
-                      placeholder="Add admin notes (batch slot, KYC remark, etc.)…"
+                      placeholder="Add admin notes (batch slot, call remark, etc.)…"
                       value={notesDraft[p.id] ?? ''}
                       onChange={e => setNotesDraft(prev => ({ ...prev, [p.id]: e.target.value }))}
                     />
@@ -465,14 +478,6 @@ export default function AdminPayments({
                   {fb && (
                     <div className={'adm-fb ' + (fb.ok ? 'ok' : 'err')}>
                       <span>{fb.text}</span>
-                      {fb.creds && (
-                        <div className="adm-creds">
-                          <pre>{fb.creds}</pre>
-                          <button type="button" className="button secondary small" onClick={() => copyCreds(p.id, fb.creds!)}>
-                            {copiedId === p.id ? <><Check size={13} /> Copied</> : <><Copy size={13} /> Copy login</>}
-                          </button>
-                        </div>
-                      )}
                     </div>
                   )}
                 </div>

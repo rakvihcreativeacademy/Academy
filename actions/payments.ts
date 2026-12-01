@@ -100,83 +100,29 @@ export async function getAadhaarSignedUrl(docPath: string): Promise<{ ok: true; 
   }
 }
 
-export async function approveAndCreateStudentAccount(
-  paymentId: string,
-  password: string,
-): Promise<{ ok: true; email: string; userId: string; updatedExisting: boolean } | { ok: false; error: string }> {
+/** Approve a course registration & mark payment verified (no student login/password generation). */
+export async function approveCourseRegistration(paymentId: string, notes?: string): Promise<Result> {
   if (!idSchema.safeParse(paymentId).success) return { ok: false, error: 'Invalid registration ID.' };
-  const cleanPassword = password.trim();
-  if (cleanPassword.length < 8 || cleanPassword.length > 72) {
-    return { ok: false, error: 'Password must be between 8 and 72 characters.' };
-  }
-
   try {
-    const { user: adminUser } = await adminDb();
-    const service = createServiceClient();
-
-    const { data: reg, error: fetchErr } = await service
-      .from('course_payments')
-      .select('id, student_name, student_email, student_phone, course_title')
-      .eq('id', paymentId)
-      .single();
-
-    if (fetchErr || !reg) return { ok: false, error: 'Registration record not found.' };
-
-    const email = reg.student_email.trim().toLowerCase();
-    let studentUserId = '';
-    let updatedExisting = false;
-
-    const { data: created, error: createErr } = await service.auth.admin.createUser({
-      email,
-      password: cleanPassword,
-      email_confirm: true,
-      user_metadata: {
-        full_name: reg.student_name,
-        phone: reg.student_phone,
-        course: reg.course_title,
-      },
-    });
-
-    if (created?.user) {
-      studentUserId = created.user.id;
-    } else if (createErr && /already|exists|registered/i.test(createErr.message)) {
-      const { data: listData, error: listErr } = await service.auth.admin.listUsers({ page: 1, perPage: 1000 });
-      const existing = listData?.users?.find(u => u.email?.toLowerCase() === email);
-      if (listErr || !existing) {
-        return { ok: false, error: 'An account with this email already exists, but could not be updated.' };
-      }
-      const { error: updErr } = await service.auth.admin.updateUserById(existing.id, {
-        password: cleanPassword,
-        email_confirm: true,
-        user_metadata: {
-          ...existing.user_metadata,
-          full_name: reg.student_name,
-          phone: reg.student_phone,
-          course: reg.course_title,
-        },
-      });
-      if (updErr) return { ok: false, error: updErr.message || 'Could not update existing student password.' };
-      studentUserId = existing.id;
-      updatedExisting = true;
-    } else {
-      return { ok: false, error: createErr?.message || 'Could not create student account.' };
-    }
-
-    const { error: saveErr } = await service
-      .from('course_payments')
-      .update({
-        approval_status: 'approved',
-        student_user_id: studentUserId,
-        approved_at: new Date().toISOString(),
-        approved_by: adminUser.id,
-      })
-      .eq('id', paymentId);
-
-    if (saveErr) return { ok: false, error: 'Student account was created, but saving approval status failed. Run 005_enrollment_kyc.sql.' };
-
+    const { db, user: adminUser } = await adminDb();
+    const patch: {
+      status: 'paid';
+      approval_status: 'approved';
+      approved_at: string;
+      approved_by: string;
+      notes?: string;
+    } = {
+      status: 'paid',
+      approval_status: 'approved',
+      approved_at: new Date().toISOString(),
+      approved_by: adminUser.id,
+    };
+    if (notes !== undefined) patch.notes = notes.slice(0, 2000);
+    const { error } = await db.from('course_payments').update(patch).eq('id', paymentId);
+    if (error) return { ok: false, error: 'Could not approve registration.' };
     revalidatePath('/admin/payments');
     revalidatePath('/admin/students');
-    return { ok: true, email, userId: studentUserId, updatedExisting };
+    return { ok: true };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : 'Something went wrong during approval.' };
   }

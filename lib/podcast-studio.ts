@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 export type PackageId = 'starter-session' | 'complete-production';
 
 export type StudioPackage = {
@@ -61,13 +63,8 @@ export const STUDIO_FACILITY_PILLARS: FacilityPillar[] = [
     icon: 'mic',
     title: 'Broadcast Audio & Microphones',
     tag: 'Vocal Clarity',
-    description:
-      'Step up to studio-grade dynamic microphones mounted on clean boom arms with isolated multi-track capture and individual headphone monitoring.',
-    specs: [
-      'Up to 4 dedicated broadcast dynamic mics',
-      'Live closed-back headphone monitoring per seat',
-      'Isolated multitrack WAV audio recording',
-    ],
+    description: 'Studio dynamic mics on clean boom arms with crisp multi-track capture.',
+    specs: ['Up to 4 broadcast dynamic mics', 'Isolated multitrack WAV + headphones'],
   },
   {
     id: 'video',
@@ -75,13 +72,8 @@ export const STUDIO_FACILITY_PILLARS: FacilityPillar[] = [
     icon: 'video',
     title: 'Multi-Camera 4K Video Setup',
     tag: 'Visual Production',
-    description:
-      'Capture engaging conversations from multiple angles so every reaction, insight and handover cuts smoothly for YouTube and vertical reels.',
-    specs: [
-      'Up to 3 synchronized 4K camera angles',
-      '16:9 YouTube & 9:16 Reels-safe framing',
-      'Live monitoring for framing & exposure checks',
-    ],
+    description: 'Multi-angle 4K cameras framed cleanly for YouTube and vertical reels.',
+    specs: ['Up to 3 synchronized 4K cameras', '16:9 YouTube & 9:16 Reels framing'],
   },
   {
     id: 'acoustics',
@@ -89,13 +81,8 @@ export const STUDIO_FACILITY_PILLARS: FacilityPillar[] = [
     icon: 'sun',
     title: 'Acoustic Treatment & Studio Lighting',
     tag: 'Room & Look',
-    description:
-      'Acoustic wall panels keep room echo and outside noise out of your tracks, paired with flattering softbox key lights and custom ambient accents.',
-    specs: [
-      'Echo-controlled acoustic treatment throughout',
-      'Soft broadcast key, fill & rim lighting setup',
-      'Warm or brand-matched RGB mood accents',
-    ],
+    description: 'Echo-controlled room paired with soft broadcast lighting and mood accents.',
+    specs: ['Full acoustic wall treatment', 'Soft key lighting + brand RGB accents'],
   },
   {
     id: 'comfort',
@@ -103,13 +90,8 @@ export const STUDIO_FACILITY_PILLARS: FacilityPillar[] = [
     icon: 'users',
     title: 'Interview & Discussion Seating',
     tag: 'Comfortable Set',
-    description:
-      'A calm, climate-controlled recording environment arranged for solo commentary, two-person interviews or relaxed four-speaker panel discussions.',
-    specs: [
-      'Flexible table or conversational lounge setup',
-      'Air-conditioned, quiet Bengaluru studio room',
-      'Comfortable guest arrival & prep space',
-    ],
+    description: 'Calm, air-conditioned set configured for solo, duo, or 4-speaker panels.',
+    specs: ['Table or lounge seating setup', 'Quiet Bengaluru studio + prep space'],
   },
   {
     id: 'support',
@@ -117,13 +99,8 @@ export const STUDIO_FACILITY_PILLARS: FacilityPillar[] = [
     icon: 'sliders',
     title: 'On-Site Studio Engineer',
     tag: 'Zero Guesswork',
-    description:
-      'Focus completely on your guest and conversation while our studio technician dials in mic gain, lighting balance, camera focus and recording redundancy.',
-    specs: [
-      'Pre-session mic check & lighting calibration',
-      'Continuous level monitoring during recording',
-      'Immediate raw file offload to your SSD or cloud',
-    ],
+    description: 'Our technician handles mic levels, framing, and recording while you talk.',
+    specs: ['Pre-session audio & light check', 'Same-day raw file offload'],
   },
   {
     id: 'post',
@@ -131,13 +108,8 @@ export const STUDIO_FACILITY_PILLARS: FacilityPillar[] = [
     icon: 'scissors',
     title: 'Post-Production, Editing & Mastering',
     tag: 'Ready to Publish',
-    description:
-      'Prefer to leave everything to us? Our post-production team handles multi-cam cutting, colour grading, noise cleanup, mastering and captioned reels.',
-    specs: [
-      'Full multi-cam edit & cinematic colour grade',
-      'Broadcast loudness mixing & noise reduction',
-      'Vertical highlight reels with dynamic captions',
-    ],
+    description: 'Complete multi-cam editing, audio cleanup, colour grade, and social reels.',
+    specs: ['Multi-cam edit & colour grading', 'Audio mastering + captioned reels'],
   },
 ];
 
@@ -337,3 +309,21 @@ export function formatPackageInr(amount: number) {
     maximumFractionDigits: 0,
   }).format(amount);
 }
+
+export const podcastBookingSchema = z.object({
+  packageId: z.enum(['starter-session', 'complete-production']),
+  name: z.string().trim().min(2, 'Please enter your full name.').max(120),
+  phone: z.string().trim().regex(/^[+()0-9 -]{8,20}$/, 'Please enter a valid mobile / WhatsApp number.'),
+  email: z.email('Please enter a valid email address.').max(254),
+  applicantRole: z.enum(APPLICANT_ROLES),
+  showName: z.string().trim().max(120).default(''),
+  recordingFormat: z.enum(RECORDING_FORMATS),
+  speakersCount: z.enum(SPEAKER_COUNTS),
+  slotDuration: z.enum(DURATION_OPTIONS),
+  preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Please pick a valid recording date.'),
+  preferredTime: z.enum(TIME_SLOTS),
+  addons: z.array(z.enum(SETUP_ADDONS)).max(10).default([]),
+  notes: z.string().trim().max(1500).default(''),
+});
+
+export type PodcastBookingInput = z.infer<typeof podcastBookingSchema>;

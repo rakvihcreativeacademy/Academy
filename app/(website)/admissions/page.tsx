@@ -13,7 +13,7 @@ import { site } from '@/lib/site';
 export const metadata: Metadata = { title: 'Apply Now' };
 const stages = [
   { t: 'Complete your enrollment & KYC', d: 'Fill in your student profile and upload your Aadhaar card for verification.' },
-  { t: 'Pay programme fee securely', d: 'Complete payment online through Razorpay via UPI, card, or netbanking.' },
+  { t: 'Scan & pay programme fee', d: 'Scan our UPI QR code or transfer via UPI ID / bank account and enter your transaction ID.' },
   { t: 'Admin review & portal access', d: 'Our admissions team reviews your details, approves your seat, and sets up your student login.' },
 ];
 

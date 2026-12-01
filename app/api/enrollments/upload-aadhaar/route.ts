@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import crypto from 'node:crypto';
+import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
@@ -7,6 +8,11 @@ const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 
 export async function POST(req: Request) {
   try {
+    const authDb = await createClient();
+    const { data: { user } } = await authDb.auth.getUser();
+    if (!user) {
+      return NextResponse.json({ error: 'Please log in or sign up before uploading your Aadhaar document.' }, { status: 401 });
+    }
     const form = await req.formData();
     const file = form.get('file');
     if (!(file instanceof File)) {

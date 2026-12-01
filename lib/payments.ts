@@ -35,8 +35,12 @@ export type CoursePayment = {
   goals: string | null;
   amount_paise: number;
   currency: string;
-  razorpay_order_id: string;
+  razorpay_order_id: string | null;
   razorpay_payment_id: string | null;
+  payment_utr?: string | null;
+  payment_method?: string | null;
+  payment_proof_path?: string | null;
+  payment_proof_name?: string | null;
   status: 'created' | 'paid' | 'failed' | 'refunded';
   approval_status: 'pending' | 'approved' | 'rejected';
   student_user_id: string | null;

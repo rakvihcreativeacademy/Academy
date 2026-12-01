@@ -8,7 +8,6 @@ import {
   CalendarDays,
   GraduationCap,
   House,
-  LayoutDashboard,
   LogIn,
   LogOut,
   MessageCircle,
@@ -257,8 +256,7 @@ export default function Masthead() {
               </div>
             </div>
             <div className="pm-menu-cta">
-              <Link href="/dashboard" className="pm-btn" onClick={() => setOpen(false)}><LayoutDashboard size={15} /> Dashboard</Link>
-              <button type="button" className="pm-btn ghost on-dark pm-menu-login" disabled={signingOut} onClick={handleSignOut}>
+              <button type="button" className="pm-btn ghost on-dark pm-menu-login" style={{ gridColumn: '1 / -1' }} disabled={signingOut} onClick={handleSignOut}>
                 <LogOut size={15} /> {signingOut ? 'Signing out…' : 'Sign Out'}
               </button>
             </div>

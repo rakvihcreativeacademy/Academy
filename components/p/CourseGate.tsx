@@ -49,7 +49,7 @@ export default function CourseGate({ what = 'courses', count, withPopup = true, 
             <ul>
               <li>Full course details and syllabus</li>
               <li>Batch dates and fees</li>
-              <li>Your own student dashboard</li>
+              <li>Quick course registration &amp; studio booking</li>
             </ul>
             <button type="button" className={styles.primary} onClick={() => { setPopup(false); open('register'); }}>Register now <ArrowUpRight size={17} /></button>
             <button type="button" className={styles.link} onClick={() => { setPopup(false); open('login'); }}>Already registered? Log in</button>
