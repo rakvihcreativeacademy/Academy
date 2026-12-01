@@ -23,7 +23,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
 
     <header className="al2-bar">
       <a href="/" className="al2-brand" aria-label="RAKVIH Digital website">
-        <img className="al2-logo" src="/brand/rakvih-digital-neon.png" alt="RAKVIH Digital" width={1439} height={360} />
+        <img className="al2-logo" src="/brand/rakvih-digital-neon.png" alt="RAKVIH Digital" width={1600} height={533} />
         <span><small>Admin console</small></span>
       </a>
       <div className="al2-status">

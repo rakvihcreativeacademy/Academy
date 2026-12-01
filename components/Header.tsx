@@ -52,7 +52,7 @@ export default function Header() {
 
   return <>
     <header className="v-header">
-      <Link href="/" className="v-brand" aria-label={`${site.name} — home`}><img src="/brand/rakvih-logo-wide-360.png" alt="RAKVIH" width={180} height={61} /><span>Creative<br />Academy</span></Link>
+      <Link href="/" className="v-brand" aria-label={`${site.name} — home`}><img src="/brand/rakvih-logo-wide-360.png" alt="RAKVIH Digital" width={180} height={60} /><span>Creative<br />Academy</span></Link>
       <nav className="v-nav" aria-label="Main">{nav.map(l => <Link key={l.href} href={l.href} className={isActive(l.href) ? 'active' : ''} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</Link>)}</nav>
       <div className="v-header-actions"><Link className="v-login" href="/login">Login</Link><Link className="v-apply" href="/admissions">Apply <ArrowUpRight size={14} /></Link><button ref={toggle} type="button" disabled={!pathname} aria-busy={!pathname} className="v-burger" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="academy-mobile-menu" onClick={() => open ? close() : setOpen(true)}>{open ? <X size={18} /> : <Menu size={18} />}</button></div>
     </header>

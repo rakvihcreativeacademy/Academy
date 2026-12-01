@@ -11,7 +11,7 @@ export default function NotFound() {
       <span className={styles.grid} aria-hidden="true" />
 
       <Link href="/" className={styles.logo} aria-label="RAKVIH Digital home">
-        <img src="/brand/rakvih-digital-neon.png" alt="RAKVIH Digital" width={1439} height={360} />
+        <img src="/brand/rakvih-digital-neon.png" alt="RAKVIH Digital" width={1600} height={533} />
       </Link>
 
       <section className={styles.frame} aria-labelledby="nf-title">
