@@ -14,8 +14,10 @@ import {
   ChevronRight,
   Clock,
   GraduationCap,
+  AlertCircle,
   Loader2,
   Lock,
+  LogIn,
   MapPin,
   Megaphone,
   MessageCircle,
@@ -27,10 +29,10 @@ import {
   SlidersHorizontal,
   Sparkles,
   Sun,
+  UserPlus,
   Users,
   Video,
 } from 'lucide-react';
-import BookingAuthGate from '@/components/BookingAuthGate';
 import ScanAndPayPanel, { type ScanAndPaySubmission } from '@/components/ScanAndPayPanel';
 import {
   APPLICANT_ROLES,
@@ -123,6 +125,19 @@ export default function PodcastStudioExperience({
 }) {
   const [authChecked, setAuthChecked] = useState(!configured);
   const [isSignedIn, setIsSignedIn] = useState(!configured);
+  const [authWarning, setAuthWarning] = useState(false);
+
+  const openAuthModal = useCallback((mode: 'login' | 'register') => {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('rk:open-auth', { detail: mode }));
+    }
+  }, []);
+
+  const flagAuthIfNeeded = useCallback(() => {
+    if (authChecked && !isSignedIn) {
+      setAuthWarning(true);
+    }
+  }, [authChecked, isSignedIn]);
 
   const [selectedPkgId, setSelectedPkgId] = useState<PackageId>('complete-production');
   const [applicantRole, setApplicantRole] = useState<string>(APPLICANT_ROLES[0]);
@@ -172,8 +187,10 @@ export default function PodcastStudioExperience({
 
     const applyUser = (user: { email?: string | null; user_metadata?: Record<string, unknown> } | null) => {
       if (!active) return;
-      setIsSignedIn(Boolean(user));
+      const signedIn = Boolean(user);
+      setIsSignedIn(signedIn);
       setAuthChecked(true);
+      if (signedIn) setAuthWarning(false);
       if (user) {
         if (user.email) setEmail(prev => prev || user.email || '');
         const metaName =
@@ -295,6 +312,12 @@ export default function PodcastStudioExperience({
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError('');
+
+    if (!isSignedIn) {
+      setAuthWarning(true);
+      setError('Please log in to book the Podcast Studio. Sign in or create an account before submitting.');
+      return;
+    }
 
     const cleanName = name.trim();
     const cleanEmail = email.trim();
@@ -799,19 +822,9 @@ export default function PodcastStudioExperience({
             </div>
           </div>
 
-          {/* Right column: Dedicated Podcast Application Form (Login Required) */}
+          {/* Right column: Dedicated Podcast Application Form */}
           <div className={`${styles.formCard} ${formPulse ? styles.formPulse : ''}`}>
-            {!authChecked ? (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, padding: '40px 16px' }}>
-                <Loader2 size={18} className={styles.spin} />
-                <span>Checking your account…</span>
-              </div>
-            ) : !isSignedIn ? (
-              <BookingAuthGate
-                heading="Sign in to book the Podcast Studio"
-                description="Please log in or create an account first to select your recording slot and complete Scan & Pay."
-              />
-            ) : confirmed ? (
+            {confirmed ? (
               <div className={styles.successBox} role="status" aria-live="polite">
                 <div className={styles.successIcon}>
                   <CheckCircle2 size={32} />
@@ -895,7 +908,13 @@ export default function PodcastStudioExperience({
                 onConfirm={onConfirmPayment}
               />
             ) : (
-              <form className={styles.form} onSubmit={onSubmit} noValidate>
+              <form
+                className={styles.form}
+                onSubmit={onSubmit}
+                onFocusCapture={flagAuthIfNeeded}
+                onChangeCapture={flagAuthIfNeeded}
+                noValidate
+              >
                 <div className={styles.formHeader}>
                   <div>
                     <span className={styles.formDotLabel}>
@@ -904,6 +923,26 @@ export default function PodcastStudioExperience({
                     <h3>Tell us about your session.</h3>
                   </div>
                 </div>
+
+                {authWarning && !isSignedIn && (
+                  <div className={styles.authAlert} role="alert" aria-live="assertive">
+                    <div className={styles.authAlertHead}>
+                      <AlertCircle size={17} aria-hidden="true" />
+                      <span>Please log in to book the Podcast Studio</span>
+                    </div>
+                    <p className={styles.authAlertBody}>
+                      You need to log in or create an account before submitting your studio booking.
+                    </p>
+                    <div className={styles.authAlertActions}>
+                      <button type="button" className={styles.authAlertBtn} onClick={() => openAuthModal('login')}>
+                        <LogIn size={15} aria-hidden="true" /> Log in
+                      </button>
+                      <button type="button" className={styles.authAlertBtnGhost} onClick={() => openAuthModal('register')}>
+                        <UserPlus size={15} aria-hidden="true" /> Create account
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {/* Package Switcher */}
                 <div className={styles.fieldGroup}>
@@ -1159,6 +1198,23 @@ export default function PodcastStudioExperience({
                   </label>
                 </div>
 
+                {authWarning && !isSignedIn && (
+                  <div className={styles.authAlert} role="alert">
+                    <div className={styles.authAlertHead}>
+                      <AlertCircle size={17} aria-hidden="true" />
+                      <span>Please log in to submit your booking</span>
+                    </div>
+                    <div className={styles.authAlertActions}>
+                      <button type="button" className={styles.authAlertBtn} onClick={() => openAuthModal('login')}>
+                        <LogIn size={15} aria-hidden="true" /> Log in to book
+                      </button>
+                      <button type="button" className={styles.authAlertBtnGhost} onClick={() => openAuthModal('register')}>
+                        <UserPlus size={15} aria-hidden="true" /> Create account
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {error && (
                   <p className={styles.error} role="alert">
                     {error}
@@ -1167,13 +1223,18 @@ export default function PodcastStudioExperience({
 
                 <button
                   type="submit"
-                  disabled={busy || (Boolean(preferredDate) && (slotsLoading || allSlotsBooked))}
+                  disabled={busy || (authChecked && !isSignedIn) || (Boolean(preferredDate) && (slotsLoading || allSlotsBooked))}
                   className={styles.submit}
                 >
                   {busy ? (
                     <>
                       <Loader2 size={18} className={styles.spin} />
                       <span>{stageText || 'Processing…'}</span>
+                    </>
+                  ) : authChecked && !isSignedIn ? (
+                    <>
+                      <Lock size={17} />
+                      <span>Please log in to book</span>
                     </>
                   ) : (
                     <>

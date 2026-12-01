@@ -13,15 +13,62 @@
     #05040d fixed !important;
   color: #f1eeff;
 }
-/* primary buttons → gradient with white text */
-:root .admin-area :is(.button, .btn-primary, button[type='submit'], .adm-btn, .pm-btn):not(.ghost):not(.secondary):not([class*='ghost']) {
+/* primary, secondary, danger & interactive buttons → crisp high-contrast light text */
+:root .admin-area :is(.overview-primary, .rail-launch-cta, .button, .btn-primary, button[type='submit'], .adm-btn, .pm-btn):not(.ghost):not(.secondary):not(.danger):not([class*='ghost']) {
   background: linear-gradient(90deg, #7b39fc, #3a8bff) !important;
-  color: #fff !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
   border-color: transparent !important;
   box-shadow: 0 10px 28px -12px #7b39fcc0 !important;
 }
+:root .admin-area :is(.button.secondary, .button.ghost) {
+  background: #1a1636 !important;
+  color: #f1eeff !important;
+  -webkit-text-fill-color: #f1eeff !important;
+  border: 1px solid rgba(139, 92, 255, .45) !important;
+  box-shadow: none !important;
+}
+:root .admin-area :is(.button.secondary, .button.ghost):hover:not(:disabled) {
+  background: #251f4a !important;
+  border-color: #3ad6ff !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+:root .admin-area .button.danger {
+  background: rgba(255, 77, 109, .16) !important;
+  color: #ffb3c1 !important;
+  -webkit-text-fill-color: #ffb3c1 !important;
+  border: 1px solid rgba(255, 77, 109, .45) !important;
+  box-shadow: none !important;
+}
+:root .admin-area .button.danger:hover:not(:disabled) {
+  background: rgba(255, 77, 109, .28) !important;
+  border-color: #ff7a8a !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+:root .admin-area .filter-pills button.active {
+  background: linear-gradient(90deg, #7b39fc, #3a8bff) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+:root .admin-area .act:hover:not(.wa):not(.danger) {
+  background: #7b39fc !important;
+  border-color: #8b5cff !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+:root .admin-area .adm-eye-btn:hover,
+:root .admin-area .adm-review-btn:hover,
+:root .admin-area .adm-review-btn.active {
+  background: linear-gradient(90deg, #7b39fc, #3a8bff) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+:root .admin-area .al2-seal { color: #ffffff !important; }
 :root .admin-area :is(input, select, textarea):focus { border-color: #3ad6ff !important; box-shadow: 0 0 0 3px #3ad6ff26 !important; outline: none; }
-:root .admin-area ::selection { background: #7b39fc; color: #fff; }
+:root .admin-area ::selection { background: #7b39fc !important; color: #ffffff !important; }
 
 /* admin sign-in page */
 :root .admin-area .al2-submit:not(#_) { background: linear-gradient(90deg, #7b39fc, #3a8bff) !important; color: #fff !important; box-shadow: 0 0 0 1px #ffffff1f inset, 0 14px 40px -12px #7b39fcc0 !important; }

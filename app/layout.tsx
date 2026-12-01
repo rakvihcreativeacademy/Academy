@@ -20,7 +20,11 @@ const sans = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], v
 export const metadata: Metadata = {
   title: { default: `${site.name} — ${site.tagline}`, template: `%s | ${site.name}` },
   description: 'RAKVIH Digital — Your Creativity. Our Technology. Infinite Possibilities. Professional training in video editing, cinematography, photography, filmmaking and content creation, a premium podcast studio, production services and technology solutions in Bengaluru.',
-  icons: { icon: '/brand/rakvih-logo-square.png' },
+  icons: {
+    icon: '/brand/rakvih-mark.png?v=3',
+    shortcut: '/brand/rakvih-mark.png?v=3',
+    apple: '/brand/rakvih-mark.png?v=3',
+  },
 };
 
 

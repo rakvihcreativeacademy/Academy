@@ -426,9 +426,9 @@ export default function PodcastBookings({
                   {(pStatus !== 'paid' || r.status !== 'confirmed') && (
                     <button
                       type="button"
+                      className={own.approveBtn}
                       disabled={pending}
                       onClick={() => approveBooking(r)}
-                      style={{ background: 'rgba(34,197,94,0.18)', borderColor: 'rgba(34,197,94,0.5)', color: '#86efac' }}
                     >
                       <CheckCircle2 size={14} /> Approve Payment
                     </button>
@@ -436,6 +436,7 @@ export default function PodcastBookings({
                   {r.payment_proof_path && (
                     <button
                       type="button"
+                      className={own.proofBtn}
                       disabled={pending}
                       onClick={() => viewPaymentProof(r.payment_proof_path!)}
                     >

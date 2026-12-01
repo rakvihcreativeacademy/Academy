@@ -172,7 +172,7 @@
 
 .facilityStage {
   position: relative;
-  height: 320px;
+  height: 344px;
   perspective: 1200px;
   overflow: hidden;
   border-radius: 26px;
@@ -188,11 +188,11 @@
   overflow: hidden;
   will-change: transform, opacity;
   transition:
-    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.4s ease,
-    box-shadow 0.4s ease,
-    filter 0.55s ease;
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    filter 0.45s ease;
 }
 
 .slide_active {
@@ -207,6 +207,15 @@
   cursor: default;
 }
 
+.facilitySlide.slide_active:hover {
+  transform: translate(-50%, calc(-50% - 6px)) scale(1.015);
+  border-color: rgba(58, 214, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 52px -10px rgba(58, 214, 255, 0.55),
+    0 30px 62px -24px rgba(0, 0, 0, 0.92);
+}
+
 .slide_next {
   z-index: 3;
   opacity: 0.56;
@@ -215,9 +224,10 @@
   cursor: pointer;
 }
 
-.slide_next:hover {
-  opacity: 0.8;
-  border-color: rgba(139, 92, 255, 0.55);
+.facilitySlide.slide_next:hover {
+  opacity: 0.82;
+  transform: translate(calc(-50% + 92%), calc(-50% - 4px)) scale(0.895) rotateY(-8deg);
+  border-color: rgba(139, 92, 255, 0.6);
 }
 
 .slide_prev {
@@ -228,8 +238,10 @@
   cursor: pointer;
 }
 
-.slide_prev:hover {
-  opacity: 0.7;
+.facilitySlide.slide_prev:hover {
+  opacity: 0.72;
+  transform: translate(calc(-50% - 92%), calc(-50% - 4px)) scale(0.895) rotateY(8deg);
+  border-color: rgba(139, 92, 255, 0.55);
 }
 
 .slide_farNext {
@@ -340,7 +352,7 @@
 
 @media (max-width: 780px) {
   .facilityStage {
-    height: 340px;
+    height: 364px;
   }
   .slide_next {
     opacity: 0;
@@ -366,7 +378,7 @@
   transition: transform .35s var(--ease), border-color .35s, box-shadow .35s;
 }
 
-.facilityCard:hover {
+.facilityCard:not(.facilitySlide):hover {
   transform: translateY(-4px);
   border-color: rgba(58, 214, 255, .48);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 28px 60px -30px rgba(123, 57, 252, .45);
@@ -1702,6 +1714,83 @@
   border: 1px solid rgba(255, 77, 109, .45);
   color: #ffc2cd;
   font-size: .88rem;
+}
+
+.authAlert {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(239, 68, 68, .15);
+  border: 1.5px solid rgba(248, 113, 113, .65);
+  color: #fecaca;
+  font-size: .9rem;
+  line-height: 1.45;
+  box-shadow: 0 10px 28px -16px rgba(239, 68, 68, .65);
+}
+
+.authAlertHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #ff9aa9;
+  font-weight: 700;
+}
+
+.authAlertHead svg {
+  flex: none;
+  margin-top: 2px;
+  color: #f87171;
+}
+
+.authAlertBody {
+  margin: 0;
+  color: #fee2e2;
+  font-size: .84rem;
+}
+
+.authAlertActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.authAlertBtn,
+.authAlertBtnGhost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-family: var(--f-display, inherit), sans-serif;
+  font-size: .84rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform .2s, background .2s, border-color .2s;
+}
+
+.authAlertBtn {
+  border: 0;
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.authAlertBtn:hover {
+  background: #dc2626;
+  transform: translateY(-1px);
+}
+
+.authAlertBtnGhost {
+  border: 1px solid rgba(248, 113, 113, .55);
+  background: rgba(239, 68, 68, .14);
+  color: #fee2e2;
+}
+
+.authAlertBtnGhost:hover {
+  background: rgba(239, 68, 68, .26);
+  border-color: #f87171;
 }
 
 .submit {
