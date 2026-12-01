@@ -177,13 +177,18 @@ export default function EnquiryForm({
         </label>
       </div>
 
-      <label>
-        {interestLabel[type]}
-        <select name="interest" key={type + course} defaultValue={selected} required>
-          <option value="">Select what you’re interested in</option>
-          {options.map(c => <option key={c} value={c}>{c}</option>)}
-        </select>
-      </label>
+      {allowTypeSwitch ? (
+        // the category buttons at the top already say what this is about, so no second dropdown
+        <input type="hidden" name="interest" value={course || enquiryTypes[type]} />
+      ) : (
+        <label>
+          {interestLabel[type]}
+          <select name="interest" key={type + course} defaultValue={selected} required>
+            <option value="">Select what you’re interested in</option>
+            {options.map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
+      )}
 
       {(type === 'admission' || type === 'studio') && (
         <div className="form-row">

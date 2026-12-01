@@ -909,3 +909,5 @@ main > .sec:nth-of-type(even)::after { bottom: -140px; left: -120px; background:
 .home .railTrackX { padding-bottom: 8px; }
 .home .railBar { margin-top: 10px; }
 .home .sec, .home .coursesSec { padding-block: clamp(14px, 1.6vw, 24px) !important; }
+/* "Live project" title: white text (the green dot stays) */
+.home .phases li[data-live="true"] h3 { color: #fff !important; -webkit-text-fill-color: #fff !important; background: none !important; }
