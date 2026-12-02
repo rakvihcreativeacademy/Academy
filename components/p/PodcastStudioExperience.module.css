@@ -2421,3 +2421,9 @@
     transform: none !important;
   }
 }
+
+/* booking: left guide stays pinned while only the form scrolls past */
+@media (min-width: 981px) {
+  .bookingCopy { position: sticky; top: calc(var(--pm-head, 84px) + 24px); align-self: start; }
+}
+.secForm { overflow: visible !important; }

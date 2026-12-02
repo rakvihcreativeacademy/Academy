@@ -224,7 +224,7 @@ export default async function Home() {
               <ul className={styles.simpleList}>
                 {advancedEditingTopics.map(topic => <li key={topic}>{topic}</li>)}
               </ul>
-              <Link className={styles.planGhost} href="/upcoming">See upcoming dates <ArrowUpRight size={18} /></Link>
+              <span className={styles.planSoonBtn} aria-disabled="true">See upcoming dates</span>
             </article>
           </div>
         </div>

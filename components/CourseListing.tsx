@@ -340,7 +340,7 @@ export default function CourseListing({
                   {canPay ? (
                     <>
                       <button type="button" className="pm-btn" onClick={() => setCheckoutOpen(true)}>
-                        <CreditCard size={15} /> Enroll &amp; Pay {formatInr(videoEditingOffering.price_inr)}
+                        <CreditCard size={15} /> Enroll now
                       </button>
                       <button type="button" className="pm-btn ghost" onClick={() => setDetailsOpen(true)}>
                         <BookOpen size={15} /> Course Details

@@ -7,6 +7,7 @@ import { courseImages } from '@/lib/course-images';
 import { fontVars, heroFontVars } from '@/lib/fonts';
 import styles from './upcoming.module.css';
 import NeonHero from '@/components/p/NeonHero';
+import NotifyButton from '@/components/p/NotifyButton';
 import NeonLoader from '@/components/p/NeonLoader';
 import CourseGate from '@/components/p/CourseGate';
 import { configured } from '@/lib/supabase/config';
@@ -62,9 +63,7 @@ export default async function UpcomingPage() {
                       <h2>{course.title}</h2>
                       {course.description && <p>{course.description}</p>}
                       {topics.length > 0 && <ul>{topics.map(t => <li key={t}>{t}</li>)}</ul>}
-                      <Link className={styles.notify} href={`/admissions?course=${encodeURIComponent(course.title)}`}>
-                        <BellRing size={16} /> Notify me <ArrowUpRight size={16} />
-                      </Link>
+                      <NotifyButton course={course.title} className={styles.notify} />
                     </div>
                   </article>
                 );

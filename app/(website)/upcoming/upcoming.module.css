@@ -80,3 +80,4 @@
   z-index: -1;
   background: linear-gradient(90deg, #05040deb, #05040db8 54%, #05040d60), linear-gradient(0deg, #05040d, transparent 42%);
 }
+.notify { font: inherit; cursor: pointer; width: 100%; }

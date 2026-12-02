@@ -216,3 +216,22 @@ html.neon body:has(.pm-site) {
   background: rgba(8, 6, 18, .72);
   color: #fff;
 }
+
+/* outline buttons (e.g. "Course Details"): keep text readable on hover */
+html.neon .pm-site .pm-btn.ghost:hover, html.neon .pm-site .pm-btn.ghost:focus-visible { color: #fff !important; border-color: #3ad6ff !important; background: #8b5cff26 !important; box-shadow: 0 0 22px -8px #3ad6ffa0; }
+html.neon .pm-site .pm-btn.ghost:hover::before, html.neon .pm-site .pm-btn.ghost:focus-visible::before { opacity: 0 !important; transform: none !important; }
+html.neon .pm-site .pm-btn.ghost:hover svg { color: #fff !important; }
+
+/* enrollment popup: the two plans, side by side (only the live one is enrolled) */
+.pm-enroll-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.pm-enroll-plan { position: relative; display: grid; align-content: start; gap: 5px; padding: 14px 16px; border-radius: 16px; border: 1px solid #ffffff1f; background: #ffffff06; }
+.pm-enroll-plan > span { justify-self: start; margin-bottom: 4px; }
+.pm-enroll-plan strong { color: #fff; font-size: 1rem; line-height: 1.25; }
+.pm-enroll-plan small { color: #a7a3c2; font-size: .78rem; }
+.pm-enroll-plan b { margin-top: 4px; color: #fff; font-size: 1.45rem; letter-spacing: -.03em; }
+.pm-enroll-plan em { display: inline-flex; align-items: center; gap: 6px; font-style: normal; font-size: .76rem; color: #a7a3c2; }
+.pm-enroll-plan.is-current { border-color: #8b5cff; background: linear-gradient(160deg, #7b39fc26, #3a8bff10); box-shadow: 0 0 30px -14px #7b39fcc0; }
+.pm-enroll-plan.is-current em { color: #9aefff; }
+.pm-enroll-plan.is-soon { opacity: .6; cursor: not-allowed; user-select: none; }
+.pm-enroll-soon { padding: 3px 10px; border: 1px solid #ffffff40; border-radius: 999px; color: #d8d3f5; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+@media (max-width: 560px) { .pm-enroll-plans { grid-template-columns: 1fr; } }

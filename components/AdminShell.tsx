@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import { LayoutDashboard, GraduationCap, Mic, Clapperboard, FolderOpen, Briefcase, Inbox, CreditCard, Users, PlaySquare, ExternalLink, LogOut, Menu, X, ShieldCheck, Activity } from 'lucide-react';
+import { LayoutDashboard, GraduationCap, Mic, Clapperboard, FolderOpen, Briefcase, Inbox, CreditCard, Users, PlaySquare, ExternalLink, LogOut, Menu, X, ShieldCheck, Activity, BellRing } from 'lucide-react';
 import Link from '@/components/SiteLink';
 import {adminSignOut} from '@/actions/auth';
 import {canAccess,canEdit,type AdminAccess,type AdminSection} from '@/lib/admin-access';
@@ -9,6 +9,7 @@ const nav:{label:string;href:string;icon:typeof LayoutDashboard;section?:AdminSe
  {label:'Dashboard',href:'/admin',icon:LayoutDashboard},
  {label:'Visitors',href:'/admin/visitors',icon:Activity},
  {label:'Courses',href:'/admin/content?page=courses',icon:GraduationCap,section:'courses'},
+ {label:'Notify Requests',href:'/admin/notify-requests',icon:BellRing,section:'courses'},
  {label:'Course Registrations',href:'/admin/payments',icon:CreditCard,section:'registrations'},
  {label:'Website Registrations',href:'/admin/students',icon:Users,section:'students'},
  {label:'Video Feeds',href:'/admin/video-feeds',icon:PlaySquare,section:'video-feeds'},

@@ -306,15 +306,20 @@ export default function EnrollmentForm({
 
   return (
     <form className="pm-pay-form pm-enroll-form" onSubmit={startRazorpayPayment}>
-      <div className="pm-enroll-summary">
-        <div>
+      <div className="pm-enroll-plans" aria-label="Course plans">
+        <div className="pm-enroll-plan is-current">
           <span className="cs-pill is-live"><i aria-hidden="true" />Live enrollment</span>
           <strong>{offering.title}</strong>
           <small>{offering.batch_label} · {offering.duration_label}</small>
-        </div>
-        <div className="pm-enroll-fee">
           <b>{formatInr(offering.price_inr)}</b>
-          <span>Programme fee</span>
+          <em><CheckCircle2 size={14} /> You&rsquo;re enrolling in this plan</em>
+        </div>
+        <div className="pm-enroll-plan is-soon" aria-disabled="true">
+          <span className="pm-enroll-soon">Coming soon</span>
+          <strong>Advanced Professional Video Editing</strong>
+          <small>60-day advanced program</small>
+          <b>₹59,999</b>
+          <em>Admissions open soon</em>
         </div>
       </div>
 

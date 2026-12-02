@@ -911,3 +911,6 @@ main > .sec:nth-of-type(even)::after { bottom: -140px; left: -120px; background:
 .home .sec, .home .coursesSec { padding-block: clamp(14px, 1.6vw, 24px) !important; }
 /* "Live project" title: white text (the green dot stays) */
 .home .phases li[data-live="true"] h3 { color: #fff !important; -webkit-text-fill-color: #fff !important; background: none !important; }
+
+/* "See upcoming dates": not clickable — plain outline, no fill or colour */
+.planSoonBtn { align-self: stretch; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 12px 24px; border: 1px solid #ffffff40; border-radius: 999px; background: transparent; color: #fff; font-family: var(--display); font-weight: 600; cursor: not-allowed; user-select: none; }
