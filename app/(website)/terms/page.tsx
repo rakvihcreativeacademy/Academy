@@ -1,10 +1,11 @@
+import { pageMeta } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from '@/components/SiteLink';
 import LegalPage, { type LegalSection } from '@/components/p/LegalPage';
 import { site } from '@/lib/site';
 import { STUDIO_TERMS, TRAINING_TERMS } from '@/lib/terms';
 
-export const metadata: Metadata = { title: 'Terms & Conditions' };
+export const metadata: Metadata = pageMeta({ title: 'Terms & Conditions', path: '/terms', description: 'Terms for RAKVIH Digital training programmes, podcast studio bookings, production services and use of this website.' });
 
 const sections: LegalSection[] = [
   { id: 'about', title: 'About these terms', body: <>

@@ -1,10 +1,11 @@
+import { pageMeta } from '@/lib/seo';
 import { ArrowDown } from 'lucide-react';
 import NeonHero from '@/components/p/NeonHero';
 import NeonLoader from '@/components/p/NeonLoader';
 import CareersForm from '@/components/p/CareersForm';
 import { getPageContent } from '@/lib/cms/server';
 
-export const metadata = { title: 'Careers' };
+export const metadata = pageMeta({ title: 'Career Paths After Our Creative Courses', path: '/careers', description: 'Explore roles in editing, cinematography, photography, film and content creation, and the career support RAKVIH Digital offers students.' });
 // Cached and refreshed on publish (revalidatePath) or every 5 minutes.
 export const revalidate = 300;
 

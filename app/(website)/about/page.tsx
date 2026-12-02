@@ -1,3 +1,4 @@
+import { pageMeta } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from '@/components/SiteLink';
 import { ArrowUpRight } from 'lucide-react';
@@ -6,11 +7,7 @@ import NeonScene from '@/components/p/NeonScene';
 import Words from '@/components/v/Words';
 import { mission, site } from '@/lib/site';
 
-export const metadata: Metadata = {
-  title: 'About us',
-  description:
-    'Your Story. Your Voice. Your Stage. Your Studio. Premium Podcast Studio, Content Creation, Photography, Videography and Digital Production by RAKVIH Digital, a sub-brand of RAKVIH Solutions Private Limited.',
-};
+export const metadata: Metadata = pageMeta({ title: 'About RAKVIH Digital, Creative Education in Bengaluru', path: '/about', description: 'RAKVIH Digital is a creative education and media production brand of RAKVIH Solutions Pvt. Ltd. in Bengaluru. Our mission, vision and approach.' });
 
 export default function About() {
   return <main className="pm-page">

@@ -1,3 +1,4 @@
+import { pageMeta } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { ArrowUpRight, MapPin, Check, Clock, ShieldCheck } from 'lucide-react';
 import Link from '@/components/SiteLink';
@@ -10,7 +11,7 @@ import { courses as staticCourses } from '@/lib/courses';
 import { courseImages } from '@/lib/course-images';
 import { site } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Apply Now' };
+export const metadata: Metadata = pageMeta({ title: 'Video Editing Course Admissions', path: '/admissions', description: 'Enroll in the 45-day Professional Video Editing course in Bengaluru: simple online application, secure payment and a trainer-led live project.' });
 const stages = [
   { t: 'Complete your enrollment & KYC', d: 'Fill in your student profile and upload your Aadhaar card for verification.' },
   { t: 'Scan & pay programme fee', d: 'Scan our UPI QR code or transfer via UPI ID / bank account and enter your transaction ID.' },
@@ -81,7 +82,7 @@ export default async function Admissions() {
           {activeCourses.map(c => {
             const isVideoEditing = c.slug === 'video-editing';
             if (c.live) {
-              return <Link key={c.slug} className="ap-course is-live" data-v href={isVideoEditing ? '#apply' : `/courses#${c.slug}`}>
+              return <Link key={c.slug} className="ap-course is-live" data-v href={isVideoEditing ? '#apply' : `/courses/${c.slug}`}>
                 <span className="ap-course-img"><img src={c.image} alt={c.title} loading="lazy" /></span>
                 <span className="ap-course-copy">
                   <small>{c.symbol} · {c.tag}</small>

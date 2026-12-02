@@ -24,7 +24,7 @@ export default function SiteFooter() {
         <div className={styles.cta}>
           <div>
             <p className={styles.kicker}><span /> Need a hand?</p>
-            <h2>Not sure which course fits you? <em>Ask us.</em></h2>
+            <p className={styles.ctaTitle}>Not sure which course fits you? <em>Ask us.</em></p>
           </div>
           <div className={styles.ctaBtns}>
             <a className={styles.btnWa} href={hello} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} /> Chat on WhatsApp</a>
@@ -64,7 +64,7 @@ export default function SiteFooter() {
 
           <nav aria-label="Courses" className={styles.col}>
             <h3>Courses</h3>
-            {courses.map(c => <Link key={c.slug} href={`/courses#${c.slug}`}>{c.title}</Link>)}
+            {courses.map(c => <Link key={c.slug} href={`/courses/${c.slug}`}>{c.title}</Link>)}
             <Link href="/courses" className={styles.all}>All {courses.length} courses <ArrowUpRight size={14} /></Link>
           </nav>
 

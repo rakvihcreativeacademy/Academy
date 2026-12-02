@@ -20,13 +20,20 @@ export const site = {
   email: 'office@rakvih.in',
   website: 'https://rakvihdigital.in',
   websiteDisplay: 'rakvihdigital.in',
-  social: [ // TODO: placeholder links — replace with the real RAKVIH Digital profiles
-    { label: 'Instagram', href: 'https://www.instagram.com/' },
-    { label: 'Facebook', href: 'https://www.facebook.com/' },
-    { label: 'YouTube', href: 'https://www.youtube.com/' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/' },
+  // TODO: paste the real RAKVIH Digital profile URLs. Empty links stay hidden in the footer and out of
+  // the search-engine data, so nobody is sent to a generic instagram.com home page.
+  social: [
+    { label: 'Instagram', href: '' },
+    { label: 'Facebook', href: '' },
+    { label: 'YouTube', href: '' },
+    { label: 'LinkedIn', href: '' },
   ],
+  legalName: 'RAKVIH Solutions Private Limited',
+  postal: { street: 'VNR Complex, 3rd Cross Road, Near Priyadarshini Hotel, Yeshwanthpur', city: 'Bengaluru', region: 'Karnataka', code: '560022', country: 'IN' },
 };
+
+/** Public site address used for canonical links, sitemap and share previews. Set NEXT_PUBLIC_SITE_URL to override. */
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || site.website).replace(/\/$/, '');
 
 export const nav = [
   { href: '/', label: 'Home' },

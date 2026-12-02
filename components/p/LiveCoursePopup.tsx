@@ -23,6 +23,7 @@ export default function LiveCoursePopup() {
       } catch { /* The in-memory timer still works. */ }
 
       const delay = until - Date.now();
+      if (/^\/courses\/[^/]+/.test(location.pathname)) return; // the course page already shows this course
       if (document.querySelector('[data-course-gate]')) return; // the register-to-view popup is showing instead
       if (delay > 0 || document.querySelector('.pm-student-auth[open]')) {
         timer = window.setTimeout(schedule, delay > 0 ? delay : 500);
@@ -117,7 +118,7 @@ export default function LiveCoursePopup() {
             </ul>
 
             <div className={styles.actions}>
-              <Link href="/courses#video-editing" className={styles.primary} onClick={close}>
+              <Link href="/courses/video-editing" className={styles.primary} onClick={close}>
                 View course <ArrowUpRight size={16} />
               </Link>
             </div>

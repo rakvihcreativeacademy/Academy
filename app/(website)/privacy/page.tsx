@@ -1,9 +1,10 @@
+import { pageMeta } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from '@/components/SiteLink';
 import LegalPage, { type LegalSection } from '@/components/p/LegalPage';
 import { site } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Privacy Policy' };
+export const metadata: Metadata = pageMeta({ title: 'Privacy Policy', path: '/privacy', description: 'How RAKVIH Digital collects, uses and protects your information when you enquire, register, enroll or book the podcast studio.' });
 
 const sections: LegalSection[] = [
   { id: 'who-we-are', title: 'Who we are', body: <>

@@ -1,3 +1,4 @@
+import { pageMeta } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { ArrowUpRight } from 'lucide-react';
 import FormSection from '@/components/v/FormSection';
@@ -6,7 +7,7 @@ import NeonScene from '@/components/p/NeonScene';
 import { getPageContent } from '@/lib/cms/server';
 import { isCourseEnabled } from '@/lib/cms/schema';
 
-export const metadata: Metadata = { title: 'Contact us' };
+export const metadata: Metadata = pageMeta({ title: 'Contact RAKVIH Digital, Bengaluru', path: '/contact', description: 'Ask about courses, book the podcast studio or brief our production team. WhatsApp, call or send an enquiry to RAKVIH Digital in Bengaluru.' });
 
 export default async function Contact() {
   const courseDoc = await getPageContent('courses');

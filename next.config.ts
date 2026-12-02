@@ -6,7 +6,18 @@ const config: NextConfig = {
     formats: ['image/avif', 'image/webp'],
   },
   async headers() {
+    // Preview / staging deployments must never appear in Google next to the live site.
+    const isPreview = Boolean(process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production') || process.env.SITE_ENV === 'staging';
     return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          ...(process.env.NODE_ENV === 'production' ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }] : []),
+          ...(isPreview ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] : []),
+        ],
+      },
       {
         source: '/:folder(images|brand|3d|video)/:path*',
         headers: [

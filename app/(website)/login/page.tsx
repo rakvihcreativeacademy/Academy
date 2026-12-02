@@ -1,3 +1,4 @@
+import { pageMeta } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from '@/components/SiteLink';
 import { ArrowUpRight, LockKeyhole, GraduationCap, LogIn, Mic, ShieldCheck, UserPlus } from 'lucide-react';
@@ -6,7 +7,7 @@ import { redirect } from 'next/navigation';
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 
-export const metadata: Metadata = { title: 'Login' };
+export const metadata: Metadata = pageMeta({ title: 'Login', path: '/login', description: 'Log in to your RAKVIH Digital student account.', noindex: true });
 
 function safeNext(next: string) {
   if (

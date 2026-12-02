@@ -33,8 +33,8 @@
 }
 .kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; color: var(--mute); font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .kicker span { width: 34px; height: 2px; background: var(--grad); }
-.cta h2 { margin: 0; max-width: 22ch; font-size: clamp(1.6rem, 2.8vw, 2.5rem); font-weight: 750; line-height: 1.02; letter-spacing: -.045em; }
-.foot .cta h2 em {
+.cta .ctaTitle { margin: 0; max-width: 22ch; font-size: clamp(1.6rem, 2.8vw, 2.5rem); font-weight: 750; line-height: 1.02; letter-spacing: -.045em; }
+.foot .cta .ctaTitle em {
   padding: 0;
   font-style: normal;
   background: linear-gradient(90deg, #8b5cff, #3ad6ff);

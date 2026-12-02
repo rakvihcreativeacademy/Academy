@@ -1,3 +1,6 @@
+import { breadcrumbSchema, pageMeta, studioSchema } from '@/lib/seo';
+import JsonLd from '@/components/JsonLd';
+import { PODCAST_PACKAGES } from '@/lib/podcast-studio';
 import { ArrowUpRight } from 'lucide-react';
 import Link from '@/components/SiteLink';
 import NeonHero, { type HeroJump } from '@/components/p/NeonHero';
@@ -6,11 +9,7 @@ import PodcastStudioExperience from '@/components/p/PodcastStudioExperience';
 import { getPageContent } from '@/lib/cms/server';
 import { fontVars, heroFontVars } from '@/lib/fonts';
 
-export const metadata = {
-  title: 'Podcast Studio',
-  description:
-    'Book RAKVIH Digital’s acoustically treated Podcast Studio in Bengaluru — 4K multi-camera recording, broadcast microphones, transparent packages and end-to-end production.',
-};
+export const metadata = pageMeta({ title: 'Podcast Studio in Bengaluru', path: '/podcast-studio', description: 'Book an acoustically treated podcast studio in Bengaluru: multi-camera video, pro microphones, transparent packages and full episode production.' });
 
 // Cached and refreshed on publish (revalidatePath) or every 5 minutes.
 export const revalidate = 300;
@@ -32,6 +31,7 @@ export default async function PodcastStudioPage() {
 
   return (
     <main className={`pm-page podcast-studio-page ${fontVars} ${heroFontVars}`}>
+      <JsonLd data={[studioSchema(PODCAST_PACKAGES.map(p => ({ name: p.name, priceInr: p.priceInr, summary: p.summary }))), breadcrumbSchema([{ name: 'Podcast Studio', path: '/podcast-studio' }])]} />
       <NeonHero
         word="Studio"
         pill={b.eyebrow || 'Premium podcast studio'}

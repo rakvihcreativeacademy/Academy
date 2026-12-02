@@ -1,3 +1,4 @@
+import { pageMeta } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { ArrowUpRight, GraduationCap, LogIn, Mic, ShieldCheck, UserPlus } from 'lucide-react';
@@ -6,7 +7,7 @@ import Link from '@/components/SiteLink';
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 
-export const metadata: Metadata = { title: 'Register' };
+export const metadata: Metadata = pageMeta({ title: 'Register', path: '/register', description: 'Create your RAKVIH Digital student account.', noindex: true });
 
 function safeNext(next: string) {
   if (

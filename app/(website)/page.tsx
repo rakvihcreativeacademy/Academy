@@ -1,3 +1,4 @@
+import { pageMeta } from '@/lib/seo';
 import type { CSSProperties } from 'react';
 import {
   ArrowRight, ArrowUpRight, Award, AudioLines, CalendarDays, Clapperboard, Film, MonitorPlay,
@@ -16,6 +17,8 @@ import { formatInr } from '@/lib/payments';
 import { getVideoEditingOffering } from '@/lib/payments-server';
 import EditingImagePreview from './EditingImagePreview';
 import styles from './home-motion.module.css';
+
+export const metadata = pageMeta({ title: 'Video Editing Course in Bengaluru | RAKVIH Digital', absoluteTitle: true, path: '/', description: '45-day Adobe Premiere Pro video editing course in Bengaluru with live project training and a certificate. Also: podcast studio and video production.' });
 
 
 /** Shared section header: yellow pill label, big heading, short description. */
@@ -94,7 +97,7 @@ export default async function Home() {
   const course = catalogue.sections.flatMap(section => section.items)
     .find(item => item.slug === offering.slug && isCourseEnabled(item));
   const canJoin = Boolean(course && resolveCourseStatus(course) === 'live' && offering.is_live && offering.enrollments_enabled);
-  const detailsHref = course ? '/courses#video-editing' : '/upcoming';
+  const detailsHref = course ? '/courses/video-editing' : '/upcoming';
   const fee = formatInr(offering.price_inr);
   const allCourses = catalogue.sections.flatMap(section => section.items).filter(isCourseEnabled);
   const scrollCourses: RailCourse[] = allCourses.map(item => {

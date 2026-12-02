@@ -5,6 +5,9 @@ import LiveCoursePopup from '@/components/p/LiveCoursePopup';
 import SiteFooter from '@/components/p/SiteFooter';
 import CursorTrail from '@/components/p/CursorTrail';
 import VisitTracker from '@/components/p/VisitTracker';
+import Analytics from '@/components/p/Analytics';
+import JsonLd from '@/components/JsonLd';
+import { organizationSchema, websiteSchema } from '@/lib/seo';
 import { fontVars } from '@/lib/fonts';
 import { site, whatsappLink } from '@/lib/site';
 
@@ -16,6 +19,8 @@ export default function WebsiteLayout({ children }: { children: React.ReactNode 
     <Motion />
     <CursorTrail />
     <VisitTracker />
+    <Analytics />
+    <JsonLd data={[organizationSchema(), websiteSchema()]} />
     <SmoothScroll />
     <LiveCoursePopup />
     <Masthead />

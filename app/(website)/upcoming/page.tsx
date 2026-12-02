@@ -1,3 +1,4 @@
+import { pageMeta } from '@/lib/seo';
 import type { CSSProperties } from 'react';
 import { ArrowUpRight, BellRing, CalendarClock, Clapperboard } from 'lucide-react';
 import Link from '@/components/SiteLink';
@@ -13,7 +14,7 @@ import CourseGate from '@/components/p/CourseGate';
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 
-export const metadata = { title: 'Upcoming Courses' };
+export const metadata = pageMeta({ title: 'Upcoming Creative Courses and Batches', path: '/upcoming', description: 'See which RAKVIH Digital courses open next in Bengaluru: camera, photography, film, motion graphics, sound, content and AI. Get notified.' });
 export const dynamic = 'force-dynamic'; // content depends on whether the visitor is signed in
 
 export default async function UpcomingPage() {
@@ -78,7 +79,7 @@ export default async function UpcomingPage() {
             <Clapperboard size={22} aria-hidden="true" />
             <h2>Don&rsquo;t want to wait?</h2>
             <p>Start today with our live Professional Video Editing course: 45 days, live project training and trainer assistance.</p>
-            <Link className={styles.btn} href="/courses#video-editing">View the live course <ArrowUpRight size={18} /></Link>
+            <Link className={styles.btn} href="/courses/video-editing">View the live course <ArrowUpRight size={18} /></Link>
           </div>
         </div>
       </section>
