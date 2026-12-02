@@ -12,7 +12,11 @@
 .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .form label { display: grid; gap: 8px; color: #d8d3f5; font-size: .85rem; font-weight: 600; }
 .form .lbl small { color: #7d78a0; font-size: inherit; font-weight: 400; }
-.form :is(input, select, textarea) { width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid #8b5cff44; border-radius: 14px; background: #0a0818; color: #fff; font: inherit; font-size: .95rem; font-weight: 400; transition: border-color .25s, box-shadow .25s; }
+.form :is(input, select, textarea) { width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid #8b5cff44; border-radius: 14px; background: #0a0818; color: #fff; caret-color: #fff; color-scheme: dark; font: inherit; font-size: .95rem; font-weight: 400; transition: border-color .25s, box-shadow .25s; }
+.form :is(input, select, textarea):-webkit-autofill,
+.form :is(input, select, textarea):-webkit-autofill:hover,
+.form :is(input, select, textarea):-webkit-autofill:focus,
+.form :is(input, select, textarea):-webkit-autofill:active { -webkit-text-fill-color: #fff !important; -webkit-box-shadow: 0 0 0 1000px #0a0818 inset !important; caret-color: #fff; }
 .form textarea { resize: vertical; min-height: 120px; }
 .form :is(input, textarea)::placeholder { color: #7d78a0; }
 .form :is(input, select, textarea):focus { outline: none; border-color: #3ad6ff; box-shadow: 0 0 0 4px #3ad6ff22, 0 0 24px -6px #3ad6ff90; }

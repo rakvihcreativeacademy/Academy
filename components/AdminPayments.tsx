@@ -15,7 +15,6 @@ import {
   approveCourseRegistration,
   rejectCourseRegistration,
 } from '@/actions/payments';
-import { getPaymentProofSignedUrl } from '@/actions/payment-settings';
 
 type ApprovalFilter = 'all' | 'pending' | 'approved' | 'rejected';
 type PaymentFilter = 'all' | CoursePayment['status'];
@@ -141,16 +140,7 @@ export default function AdminPayments({
     }
   };
 
-  const onViewPaymentProof = async (id: string, proofPath: string) => {
-    setBusyId(id);
-    const res = await getPaymentProofSignedUrl(proofPath);
-    setBusyId(null);
-    if (res.ok) {
-      window.open(res.url, '_blank', 'noopener,noreferrer');
-    } else {
-      setFeedback(prev => ({ ...prev, [id]: { ok: false, text: res.error } }));
-    }
-  };
+
 
   const onApprove = async (p: CoursePayment) => {
     setBusyId(p.id);
@@ -200,14 +190,14 @@ export default function AdminPayments({
       <div>
         <span className="overview-breadcrumb">WORKSPACE / COURSE REGISTRATIONS</span>
         <h1>Course Registrations</h1>
-        <p>Inspect payment proof and Aadhaar KYC, approve verified registrations, and call or WhatsApp students directly.</p>
+        <p>Inspect Razorpay payments and Aadhaar KYC, approve verified registrations, and call or WhatsApp students directly.</p>
       </div>
     </header>
 
     {setupNeeded && (
       <div className="notice" style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
         <AlertCircle size={17} />
-        <span>Run <strong>supabase/004_payments.sql</strong>, <strong>005_enrollment_kyc.sql</strong>, and <strong>014_upi_qr_payments.sql</strong> in Supabase SQL Editor.</span>
+        <span>Run <strong>supabase/004_payments.sql</strong> and <strong>005_enrollment_kyc.sql</strong> in Supabase SQL Editor.</span>
       </div>
     )}
 
@@ -215,7 +205,7 @@ export default function AdminPayments({
       <article>
         <div><span>Payment done</span><CheckCircle2 size={17} /></div>
         <strong>{paidPayments.length}</strong>
-        <p>Verified UPI / bank payments</p>
+        <p>Verified Razorpay payments</p>
       </article>
       <article>
         <div><span>Pending review</span><ShieldCheck size={17} /></div>
@@ -239,7 +229,7 @@ export default function AdminPayments({
       <summary>
         <span className="adm-fee-summary">
           <SlidersHorizontal size={15} />
-          <span>Fee &amp; Scan &amp; Pay Settings — <strong>{formatInr(Number(priceInr) || initialOffering.price_inr)}</strong></span>
+          <span>Fee &amp; Razorpay Settings — <strong>{formatInr(Number(priceInr) || initialOffering.price_inr)}</strong></span>
           <span className={'adm-badge ' + (isLive && enrollmentsEnabled ? 'green' : 'amber')}>
             {isLive && enrollmentsEnabled ? 'Enrollment On' : 'Paused'}
           </span>
@@ -286,7 +276,7 @@ export default function AdminPayments({
               type="search"
               value={query}
               onChange={e => setQuery(e.target.value)}
-              placeholder="Search student, UTR…"
+              placeholder="Search student, Razorpay ID…"
             />
             {query && (
               <button type="button" aria-label="Clear search" onClick={() => setQuery('')}>
@@ -347,7 +337,7 @@ export default function AdminPayments({
                     <strong>{p.student_name}</strong>
                     <span className={'adm-badge ' + payMeta.cls}>
                       {p.status === 'paid' ? <CheckCircle2 size={12} /> : p.status === 'failed' ? <XCircle size={12} /> : p.status === 'refunded' ? <RotateCcw size={12} /> : <Clock size={12} />}
-                      {p.status === 'created' && (p.payment_proof_path || p.payment_utr || p.razorpay_payment_id) ? 'Proof Submitted · Verify' : payMeta.label}
+                      {payMeta.label}
                     </span>
                     <span className={'adm-badge ' + appMeta.cls}>
                       {appStatus === 'approved' ? <UserCheck size={12} /> : appStatus === 'rejected' ? <UserX size={12} /> : <ShieldCheck size={12} />}
@@ -385,7 +375,7 @@ export default function AdminPayments({
                     <div><dt>Education / Role</dt><dd>{p.education || '—'} · {p.occupation || '—'}</dd></div>
                     <div><dt>Editing experience</dt><dd>{p.experience_level || '—'}</dd></div>
                     <div><dt>Emergency contact</dt><dd>{p.emergency_contact_name ? `${p.emergency_contact_name} (${p.emergency_contact_phone || '—'})` : '—'}</dd></div>
-                    <div><dt>Reference / UTR ID</dt><dd className="mono">{p.payment_utr || p.razorpay_payment_id || 'Pending'}{p.razorpay_order_id ? ` (${p.razorpay_order_id})` : ''}</dd></div>
+                    <div><dt>Razorpay Payment ID</dt><dd className="mono">{p.razorpay_payment_id || 'Pending'}{p.razorpay_order_id ? ` (${p.razorpay_order_id})` : ''}</dd></div>
                     {p.goals && <div className="full"><dt>Creative goals</dt><dd>{p.goals}</dd></div>}
                   </dl>
 
@@ -404,25 +394,10 @@ export default function AdminPayments({
                     )}
                   </div>
 
-                  <div className="adm-kyc-box">
-                    <div>
-                      <small>Payment Proof</small>
-                      <strong>{p.payment_utr || p.razorpay_payment_id || 'Screenshot uploaded'}</strong>
-                      {p.payment_proof_name && <span className="adm-kyc-file">({p.payment_proof_name})</span>}
-                    </div>
-                    {p.payment_proof_path ? (
-                      <button type="button" className="button secondary small" disabled={busyId === p.id} onClick={() => onViewPaymentProof(p.id, p.payment_proof_path!)}>
-                        <FileText size={14} /> View Payment Proof
-                      </button>
-                    ) : (
-                      <small>No payment proof uploaded</small>
-                    )}
-                  </div>
-
                   <div className="adm-approve-box">
                     <div className="adm-approve-head">
-                      <strong><ShieldCheck size={15} /> {appStatus === 'approved' ? 'Registration Approved' : 'Verify Payment & Approve Registration'}</strong>
-                      <span>Check payment proof, approve, then call or WhatsApp the student.</span>
+                      <strong><ShieldCheck size={15} /> {appStatus === 'approved' ? 'Registration Approved' : 'Approve Registration'}</strong>
+                      <span>Review Razorpay payment &amp; Aadhaar KYC, approve, then call or WhatsApp the student.</span>
                     </div>
                     <div className="adm-approve-row" style={{ flexWrap: 'wrap' }}>
                       {appStatus !== 'approved' && (

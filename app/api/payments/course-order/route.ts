@@ -2,10 +2,12 @@ import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { DEFAULT_VIDEO_EDITING_OFFERING } from '@/lib/payments';
+import { createRazorpayOrder } from '@/lib/razorpay-server';
 
-const CourseSubmitSchema = z.object({
+const CourseOrderSchema = z.object({
   courseSlug: z.literal('video-editing'),
   name: z.string().trim().min(2, 'Please enter your full name.').max(120),
   email: z.string().trim().email('Please enter a valid email address.').max(254),
@@ -32,16 +34,7 @@ const CourseSubmitSchema = z.object({
     .trim()
     .regex(/^[+()0-9 -]{8,20}$/, 'Please enter a valid emergency contact phone.'),
   goals: z.string().trim().max(1500).optional().default(''),
-  paymentUtr: z.string().trim().max(120).optional().default(''),
-  paymentProofPath: z
-    .string()
-    .trim()
-    .refine(v => v.startsWith('proofs/'), 'Please upload your payment proof screenshot.')
-    .refine(v => v.length <= 400),
-  paymentProofName: z.string().trim().min(1, 'Please upload your payment proof screenshot.').max(200),
 });
-
-import { createClient } from '@/lib/supabase/server';
 
 export async function POST(req: Request) {
   try {
@@ -57,7 +50,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const parsed = CourseSubmitSchema.safeParse(body);
+    const parsed = CourseOrderSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message || 'Please complete all required enrollment fields.' },
@@ -76,7 +69,7 @@ export async function POST(req: Request) {
 
     if (offeringErr && offeringErr.code !== 'PGRST116') {
       return NextResponse.json(
-        { error: 'Payment tables are not initialized yet. Run supabase/004_payments.sql and 014_upi_qr_payments.sql.' },
+        { error: 'Payment tables are not initialized yet. Run supabase/004_payments.sql in Supabase SQL Editor.' },
         { status: 500 },
       );
     }
@@ -94,7 +87,18 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid course fee configured.' }, { status: 500 });
     }
 
-    const refId = `UPI-VE-${Date.now()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+    const receipt = `ve_${Date.now()}_${crypto.randomBytes(2).toString('hex')}`;
+    const order = await createRazorpayOrder({
+      amountPaise,
+      currency: 'INR',
+      receipt,
+      notes: {
+        type: 'course_enrollment',
+        course_slug: 'video-editing',
+        student_name: d.name,
+        student_email: d.email,
+      },
+    });
 
     const { data: record, error: insertErr } = await db
       .from('course_payments')
@@ -104,6 +108,7 @@ export async function POST(req: Request) {
         student_name: d.name,
         student_email: d.email,
         student_phone: d.phone,
+        student_user_id: user.id,
         date_of_birth: d.dateOfBirth,
         gender: d.gender,
         address: d.address,
@@ -120,55 +125,37 @@ export async function POST(req: Request) {
         emergency_contact_name: d.emergencyContactName,
         emergency_contact_phone: d.emergencyContactPhone,
         goals: d.goals || null,
-        amount_paise: amountPaise,
-        currency: 'INR',
-        razorpay_order_id: refId,
-        razorpay_payment_id: d.paymentUtr || null,
-        payment_utr: d.paymentUtr || null,
-        payment_method: 'upi_qr',
-        payment_proof_path: d.paymentProofPath,
-        payment_proof_name: d.paymentProofName,
+        amount_paise: order.amount,
+        currency: order.currency,
+        razorpay_order_id: order.id,
+        payment_method: 'razorpay',
         status: 'created',
         approval_status: 'pending',
-        paid_at: new Date().toISOString(),
       })
-      .select('id, course_title, student_name, amount_paise, razorpay_order_id, payment_utr, payment_proof_name, paid_at')
+      .select('id, course_title, amount_paise, razorpay_order_id')
       .single();
 
-    if (insertErr) {
-      if (insertErr.code === '23505') {
-        return NextResponse.json(
-          { error: 'This UPI Transaction ID / UTR has already been submitted. Please check your transaction reference.' },
-          { status: 409 },
-        );
-      }
+    if (insertErr || !record) {
       return NextResponse.json(
-        {
-          error:
-            'Unable to save registration in database. Ensure supabase/005_enrollment_kyc.sql and 014_upi_qr_payments.sql have been run.',
-        },
+        { error: 'Unable to save registration in database. Ensure supabase/004_payments.sql and 005_enrollment_kyc.sql have been run.' },
         { status: 500 },
       );
     }
 
     revalidatePath('/admin/payments');
-    revalidatePath('/admin/students');
 
     return NextResponse.json({
       ok: true,
-      enrollment: {
-        id: record.id,
-        course_title: record.course_title,
-        student_name: record.student_name,
-        amount_paise: record.amount_paise,
-        reference_id: record.razorpay_order_id || refId,
-        payment_utr: record.payment_utr || d.paymentUtr || '',
-        payment_proof_name: record.payment_proof_name || d.paymentProofName,
-      },
+      keyId: order.keyId,
+      orderId: order.id,
+      amountPaise: order.amount,
+      currency: order.currency,
+      enrollmentId: record.id,
+      courseTitle: record.course_title,
     });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Unexpected server error while submitting enrollment.' },
+      { error: err instanceof Error ? err.message : 'Unable to start Razorpay checkout.' },
       { status: 500 },
     );
   }

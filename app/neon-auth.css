@@ -103,25 +103,67 @@
   color: #f1eeff !important;
   overflow: hidden;
 }
+:root:root:root .pm-student-auth .pm-student-auth-layout {
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
 :root:root:root .pm-student-auth .pm-student-auth-body { background: radial-gradient(80% 50% at 100% 0%, #2a167055, transparent 60%) !important; }
-:root:root:root .pm-student-auth .pm-student-auth-close { background: #13102a !important; border: 1px solid #8b5cff60 !important; color: #fff !important; }
+:root:root:root .pm-student-auth .pm-student-auth-close {
+  position: absolute !important;
+  top: 12px !important;
+  right: 12px !important;
+  z-index: 20 !important;
+  width: 38px !important;
+  height: 38px !important;
+  background: rgba(19, 16, 42, .92) !important;
+  border: 1px solid #8b5cff80 !important;
+  color: #fff !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+}
 :root:root:root .pm-student-auth .pm-student-auth-close:hover { background: var(--na-grad) !important; border-color: transparent !important; }
 
 @keyframes naWave { to { background-position: 1600px 0; } }
 @media (prefers-reduced-motion: reduce) { :root:root:root .pm-site .lg-page::before, :root:root:root .pm-site .lg-page::after { animation: none !important; } }
-:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) form .button:not(#_):not(#_) * { color: #fff !important; }
+:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) form .button:not(#_):not(#_) *,
+:root:root:root .pm-student-auth form .button:not(#_):not(#_) * { color: #fff !important; }
 
-/* popup inputs (the dialog sits outside .pm-site in some layouts) */
+/* popup inputs & submit button (the dialog sits outside .pm-site in some layouts) */
+:root:root:root .pm-student-auth { color-scheme: dark !important; }
 :root:root:root .pm-student-auth :is(input, select, textarea):not(#_) {
   background: #0a0818 !important;
   border: 1px solid #8b5cff44 !important;
   color: #fff !important;
+  caret-color: #fff !important;
+  color-scheme: dark !important;
   border-radius: 14px !important;
+}
+:root:root:root .pm-student-auth :is(input, select, textarea):not(#_):-webkit-autofill,
+:root:root:root .pm-student-auth :is(input, select, textarea):not(#_):-webkit-autofill:hover,
+:root:root:root .pm-student-auth :is(input, select, textarea):not(#_):-webkit-autofill:focus,
+:root:root:root .pm-student-auth :is(input, select, textarea):not(#_):-webkit-autofill:active {
+  -webkit-text-fill-color: #fff !important;
+  -webkit-box-shadow: 0 0 0 1000px #0a0818 inset !important;
+  caret-color: #fff !important;
 }
 :root:root:root .pm-student-auth :is(input, textarea):not(#_)::placeholder { color: #7d78a0 !important; }
 :root:root:root .pm-student-auth :is(input, select, textarea):not(#_):focus { outline: none !important; border-color: #3ad6ff !important; box-shadow: 0 0 0 4px #3ad6ff22, 0 0 24px -6px #3ad6ff90 !important; }
 :root:root:root .pm-student-auth label:not(#_) { color: #d8d3f5 !important; }
 :root:root:root .pm-student-auth h2:not(#_), :root:root:root .pm-student-auth h1:not(#_) { color: #fff !important; }
+:root:root:root .pm-student-auth form .button:not(#_):not(#_) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 50px;
+  background: var(--na-grad) !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 0 0 1px #ffffff1f inset, 0 14px 36px -12px #7b39fcc0 !important;
+}
 
 /* ── landscape register: wide popup, fields in two columns, no scrolling ── */
 :root:root:root .pm-student-auth:has(.auth-form--register) { width: min(1060px, calc(100% - 32px)) !important; }
@@ -141,7 +183,27 @@
 /* register page card: wider so the two columns breathe */
 :root:root:root .pm-site .lg-form .lg-card:has(.auth-form--register) { max-width: 680px; width: 100%; }
 @media (max-width: 760px) {
-  :root:root:root :is(.pm-student-auth, .pm-site) form.auth-form--register { grid-template-columns: minmax(0, 1fr); }
+  :root:root:root .pm-student-auth {
+    width: calc(100% - 20px) !important;
+    max-height: calc(100dvh - 20px) !important;
+    border-radius: 22px !important;
+  }
+  :root:root:root .pm-student-auth .pm-student-auth-layout {
+    max-height: calc(100dvh - 24px);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root:root:root .pm-student-auth .pm-student-auth-image {
+    height: 100px;
+  }
+  :root:root:root .pm-student-auth .pm-student-auth-body.lg-card,
+  :root:root:root .pm-student-auth:has(.auth-form--register) .pm-student-auth-body.lg-card {
+    padding: 20px 18px 28px;
+  }
+  :root:root:root .pm-student-auth:has(.auth-form--register) .pm-student-auth-body h2 {
+    margin: 0 36px 14px 0;
+    font-size: 24px;
+  }
+  :root:root:root :is(.pm-student-auth, .pm-site) form.auth-form--register { grid-template-columns: minmax(0, 1fr); gap: 12px !important; }
   :root:root:root .pm-student-auth:has(.auth-form--register) .pm-student-auth-layout { grid-template-columns: minmax(0, 1fr); }
 }
 :root:root:root :is(.pm-student-auth, .pm-site) form.auth-form--register > label:first-of-type { grid-column: 1 / -1; }

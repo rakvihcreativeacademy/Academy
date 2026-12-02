@@ -2,9 +2,26 @@
 
 import { useMemo, useState, useTransition } from 'react';
 import { toast } from 'sonner';
-import { CheckCircle2, CreditCard, Download, FileText, IndianRupee, Mail, MessageCircle, Mic, Phone, Search, Trash2 } from 'lucide-react';
+import {
+  AlertCircle,
+  Calendar,
+  Check,
+  CheckCircle2,
+  Clock,
+  Copy,
+  CreditCard,
+  Download,
+  IndianRupee,
+  Mail,
+  MessageCircle,
+  Mic,
+  Phone,
+  RotateCcw,
+  Search,
+  Trash2,
+  XCircle,
+} from 'lucide-react';
 import { deletePodcastBooking, updatePodcastBooking } from '@/actions/podcast-bookings';
-import { getPaymentProofSignedUrl } from '@/actions/payment-settings';
 import { formatPackageInr } from '@/lib/podcast-studio';
 import { whatsappLink } from '@/lib/site';
 import styles from './WebsiteRegistrations.module.css';
@@ -42,14 +59,19 @@ export type PodcastBooking = {
   created_at: string;
 };
 
+type PayStatus = NonNullable<PodcastBooking['payment_status']>;
+type PayFilter = 'all' | 'paid' | 'unpaid';
+
 const STATUSES = ['new', 'contacted', 'confirmed', 'completed', 'cancelled'] as const;
-const PAYMENT_LABELS: Record<NonNullable<PodcastBooking['payment_status']>, string> = {
-  paid: 'Payment Done',
-  created: 'Not Paid',
-  unpaid: 'Unpaid',
-  failed: 'Payment Failed',
-  refunded: 'Refunded',
+
+const PAYMENT_META: Record<PayStatus, { badge: string; detail: string }> = {
+  paid: { badge: 'Paid', detail: 'Paid via Razorpay' },
+  created: { badge: 'Not Paid', detail: 'Checkout started · Not paid yet' },
+  unpaid: { badge: 'Not Paid', detail: 'Awaiting payment' },
+  failed: { badge: 'Failed', detail: 'Payment failed' },
+  refunded: { badge: 'Refunded', detail: 'Payment refunded' },
 };
+
 const fmt = (d: string) =>
   new Date(d).toLocaleString('en-IN', {
     day: '2-digit',
@@ -58,12 +80,14 @@ const fmt = (d: string) =>
     hour: '2-digit',
     minute: '2-digit',
   });
+
 const fmtDate = (d: string) =>
   new Date(`${d}T00:00:00`).toLocaleDateString('en-IN', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
   });
+
 const waNumber = (phone: string) => phone.replace(/\D/g, '').replace(/^(?!91)(\d{10})$/, '91$1');
 const csvCell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
@@ -77,6 +101,8 @@ export default function PodcastBookings({
   const [rows, setRows] = useState(initial);
   const [q, setQ] = useState('');
   const [view, setView] = useState<'all' | PodcastBooking['status']>('all');
+  const [payFilter, setPayFilter] = useState<PayFilter>('all');
+  const [copiedKey, setCopiedKey] = useState('');
   const [msg, setMsg] = useState('');
   const [pending, start] = useTransition();
 
@@ -93,6 +119,7 @@ export default function PodcastBookings({
   );
 
   const paidRows = useMemo(() => rows.filter(r => r.payment_status === 'paid'), [rows]);
+  const unpaidCount = useMemo(() => rows.filter(r => r.payment_status !== 'paid').length, [rows]);
   const totalCollectedInr = useMemo(
     () =>
       paidRows.reduce(
@@ -106,6 +133,8 @@ export default function PodcastBookings({
     const s = q.trim().toLowerCase();
     return rows.filter(r => {
       if (view !== 'all' && r.status !== view) return false;
+      if (payFilter === 'paid' && r.payment_status !== 'paid') return false;
+      if (payFilter === 'unpaid' && r.payment_status === 'paid') return false;
       if (!s) return true;
       return [
         r.name,
@@ -116,12 +145,22 @@ export default function PodcastBookings({
         r.show_name ?? '',
         r.recording_format,
         r.razorpay_order_id ?? '',
-        r.payment_utr ?? '',
         r.razorpay_payment_id ?? '',
         r.notes ?? '',
       ].some(v => v.toLowerCase().includes(s));
     });
-  }, [rows, q, view]);
+  }, [rows, q, view, payFilter]);
+
+  const copyId = async (value: string, key: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      toast.success('Copied to clipboard');
+      window.setTimeout(() => setCopiedKey(prev => (prev === key ? '' : prev)), 1800);
+    } catch {
+      toast.error('Could not copy');
+    }
+  };
 
   const setStatus = (r: PodcastBooking, status: PodcastBooking['status']) =>
     start(async () => {
@@ -135,11 +174,21 @@ export default function PodcastBookings({
       }
     });
 
-  const setPaymentStatus = (r: PodcastBooking, payment_status: NonNullable<PodcastBooking['payment_status']>) =>
+  const setPaymentStatus = (r: PodcastBooking, payment_status: PayStatus) =>
     start(async () => {
       const res = await updatePodcastBooking(r.id, { payment_status });
       if (res.ok) {
-        setRows(x => x.map(y => (y.id === r.id ? { ...y, payment_status } : y)));
+        setRows(x =>
+          x.map(y =>
+            y.id === r.id
+              ? {
+                  ...y,
+                  payment_status,
+                  paid_at: payment_status === 'paid' ? y.paid_at || new Date().toISOString() : y.paid_at,
+                }
+              : y,
+          ),
+        );
         toast.success('Payment status updated');
       } else {
         setMsg(res.error);
@@ -151,8 +200,19 @@ export default function PodcastBookings({
     start(async () => {
       const res = await updatePodcastBooking(r.id, { payment_status: 'paid', status: 'confirmed' });
       if (res.ok) {
-        setRows(x => x.map(y => (y.id === r.id ? { ...y, payment_status: 'paid', status: 'confirmed' } : y)));
-        toast.success('Payment verified & booking approved');
+        setRows(x =>
+          x.map(y =>
+            y.id === r.id
+              ? {
+                  ...y,
+                  payment_status: 'paid',
+                  status: 'confirmed',
+                  paid_at: y.paid_at || new Date().toISOString(),
+                }
+              : y,
+          ),
+        );
+        toast.success('Booking approved & marked Paid');
       } else {
         setMsg(res.error);
         toast.error(res.error);
@@ -173,16 +233,6 @@ export default function PodcastBookings({
     });
   };
 
-  const viewPaymentProof = (proofPath: string) =>
-    start(async () => {
-      const res = await getPaymentProofSignedUrl(proofPath);
-      if (res.ok) {
-        window.open(res.url, '_blank', 'noopener,noreferrer');
-      } else {
-        toast.error(res.error);
-      }
-    });
-
   const remove = (r: PodcastBooking) => {
     if (!confirm(`Delete the podcast booking from ${r.name}?`)) return;
     start(async () => {
@@ -200,12 +250,13 @@ export default function PodcastBookings({
   function exportCsv() {
     const head = [
       'Submitted',
-      'Status',
+      'Booking Status',
       'Payment Status',
+      'Paid At',
       'Package',
-      'Price (INR)',
-      'Reference ID',
-      'UTR / Transaction ID',
+      'Amount (INR)',
+      'Razorpay Order ID',
+      'Razorpay Payment ID',
       'Name',
       'Phone',
       'Email',
@@ -225,10 +276,11 @@ export default function PodcastBookings({
         fmt(r.created_at),
         r.status,
         r.payment_status ?? 'unpaid',
+        r.paid_at ? fmt(r.paid_at) : '',
         r.package_name,
         r.amount_paise ? Math.round(r.amount_paise / 100) : r.package_price_inr,
         r.razorpay_order_id ?? '',
-        r.payment_utr ?? r.razorpay_payment_id ?? '',
+        r.razorpay_payment_id ?? '',
         r.name,
         r.phone,
         r.email,
@@ -261,7 +313,7 @@ export default function PodcastBookings({
       <header className={styles.head}>
         <p className={styles.eyebrow}>PODCAST STUDIO</p>
         <h2 id="pb-title">Podcast studio bookings</h2>
-        <p>Paid bookings and session requests from the Podcast Studio page, separate from general enquiries.</p>
+        <p>Track Razorpay payments, session slots, and booking approvals clearly in one place.</p>
       </header>
 
       {setupNeeded && (
@@ -292,23 +344,55 @@ export default function PodcastBookings({
           <span>Total collected</span>
         </article>
         <article>
-          <CreditCard size={20} />
+          <Calendar size={20} />
           <b>{counts.confirmed}</b>
           <span>Confirmed slots</span>
         </article>
       </div>
 
       <div className={styles.panel}>
-        <div className={styles.tools}>
+        <div className={own.toolbar}>
           <label className={styles.search}>
             <Search size={16} />
             <input
               value={q}
               onChange={e => setQ(e.target.value)}
-              placeholder="Search name, package, order ID, phone…"
+              placeholder="Search name, package, Razorpay ID, phone…"
             />
           </label>
-          <div className={styles.filter} role="group" aria-label="Filter by status">
+
+          <div className={own.payFilter} role="group" aria-label="Filter by payment status">
+            <button
+              type="button"
+              aria-pressed={payFilter === 'all'}
+              className={payFilter === 'all' ? own.payFilterOn : undefined}
+              onClick={() => setPayFilter('all')}
+            >
+              All <b>{rows.length}</b>
+            </button>
+            <button
+              type="button"
+              aria-pressed={payFilter === 'paid'}
+              className={payFilter === 'paid' ? own.payFilterPaidOn : undefined}
+              onClick={() => setPayFilter('paid')}
+            >
+              Paid <b>{paidRows.length}</b>
+            </button>
+            <button
+              type="button"
+              aria-pressed={payFilter === 'unpaid'}
+              className={payFilter === 'unpaid' ? own.payFilterUnpaidOn : undefined}
+              onClick={() => setPayFilter('unpaid')}
+            >
+              Not Paid <b>{unpaidCount}</b>
+            </button>
+          </div>
+
+          <button type="button" className={own.exportBtn} onClick={exportCsv}>
+            <Download size={15} /> Export CSV
+          </button>
+
+          <div className={`${styles.filter} ${own.statusTabs}`} role="group" aria-label="Filter by booking status">
             {(['all', ...STATUSES] as const).map(k => (
               <button
                 key={k}
@@ -322,75 +406,132 @@ export default function PodcastBookings({
               </button>
             ))}
           </div>
-          <button type="button" className={own.exportBtn} onClick={exportCsv}>
-            <Download size={15} /> Export CSV
-          </button>
         </div>
 
         <div className={own.list}>
           {shown.map(r => {
-            const pStatus = (r.payment_status ?? 'unpaid') as NonNullable<PodcastBooking['payment_status']>;
+            const pStatus = (r.payment_status ?? 'unpaid') as PayStatus;
+            const isPaid = pStatus === 'paid';
+            const isApproved = isPaid && (r.status === 'confirmed' || r.status === 'completed');
+            const amountInr = r.amount_paise ? Math.round(r.amount_paise / 100) : r.package_price_inr;
+            const payMeta = PAYMENT_META[pStatus];
+
             return (
-              <article key={r.id} className={own.item}>
-                <div className={own.top}>
-                  <span className={styles.av}>{r.name.slice(0, 1).toUpperCase()}</span>
-                  <div className={own.who}>
-                    <b>{r.name}</b>
-                    <small>
-                      {fmt(r.created_at)} · {r.applicant_role}
-                      {r.show_name ? ` · Show: ${r.show_name}` : ''}
-                    </small>
+              <article key={r.id} className={`${own.card} ${own[`card_${pStatus}`]}`}>
+                {/* ── Row 1: Header with Person + Clear Payment & Booking Status Pills ── */}
+                <div className={own.cardHead}>
+                  <div className={own.person}>
+                    <span className={styles.av}>{r.name.slice(0, 1).toUpperCase()}</span>
+                    <div className={own.who}>
+                      <div className={own.nameRow}>
+                        <b>{r.name}</b>
+                        <span className={own.roleTag}>{r.applicant_role}</span>
+                      </div>
+                      <small>
+                        Booked {fmt(r.created_at)}
+                        {r.show_name ? ` · Show: ${r.show_name}` : ''}
+                      </small>
+                    </div>
                   </div>
-                  <span className={own.pkgBadge}>
-                    {r.package_name} · {formatPackageInr(r.package_price_inr)}
-                  </span>
-                  <select
-                    value={pStatus}
-                    disabled={pending}
-                    onChange={e => setPaymentStatus(r, e.target.value as NonNullable<PodcastBooking['payment_status']>)}
-                    className={`${own.payBadge} ${own[`pay_${pStatus}`]}`}
-                    aria-label={`Payment status for ${r.name}`}
-                  >
-                    <option value="created">Pending Verify</option>
-                    <option value="paid">Payment Done</option>
-                    <option value="unpaid">Unpaid</option>
-                    <option value="failed">Payment Failed</option>
-                    <option value="refunded">Refunded</option>
-                  </select>
-                  <select
-                    value={r.status}
-                    disabled={pending}
-                    onChange={e => setStatus(r, e.target.value as PodcastBooking['status'])}
-                    className={own[r.status]}
-                    aria-label={`Status for ${r.name}`}
-                  >
-                    {STATUSES.map(s => (
-                      <option key={s} value={s}>
-                        {s[0].toUpperCase() + s.slice(1)}
-                      </option>
-                    ))}
-                  </select>
+
+                  <div className={own.badges}>
+                    <span className={`${own.payPill} ${own[`pay_${pStatus}`]}`}>
+                      {isPaid ? (
+                        <CheckCircle2 size={14} />
+                      ) : pStatus === 'failed' ? (
+                        <XCircle size={14} />
+                      ) : pStatus === 'refunded' ? (
+                        <RotateCcw size={14} />
+                      ) : (
+                        <Clock size={14} />
+                      )}
+                      <span>
+                        {payMeta.badge} · {formatPackageInr(amountInr)}
+                      </span>
+                    </span>
+                    <span className={`${own.statusPill} ${own[`st_${r.status}`]}`}>
+                      {r.status[0].toUpperCase() + r.status.slice(1)}
+                    </span>
+                  </div>
                 </div>
 
+                {/* ── Row 2: Always-visible Payment Details Bar (even after approval) ── */}
+                <div className={`${own.payStrip} ${own[`payStrip_${pStatus}`]}`}>
+                  <div className={own.payCell}>
+                    <span className={own.cellLabel}>Payment Status</span>
+                    <strong className={own.payStateText}>
+                      {isPaid ? (
+                        <CheckCircle2 size={15} />
+                      ) : pStatus === 'failed' ? (
+                        <AlertCircle size={15} />
+                      ) : (
+                        <CreditCard size={15} />
+                      )}
+                      <span>{payMeta.detail}</span>
+                    </strong>
+                  </div>
+
+                  <div className={own.payCell}>
+                    <span className={own.cellLabel}>Amount &amp; Package</span>
+                    <strong>
+                      {formatPackageInr(amountInr)} · {r.package_name}
+                    </strong>
+                  </div>
+
+                  <div className={own.payCell}>
+                    <span className={own.cellLabel}>{isPaid ? 'Paid On' : 'Payment Time'}</span>
+                    <strong>{r.paid_at ? fmt(r.paid_at) : isPaid ? 'Marked paid by admin' : 'Not paid yet'}</strong>
+                  </div>
+
+                  <div className={own.payCell}>
+                    <span className={own.cellLabel}>Razorpay Payment / Order ID</span>
+                    <div className={own.idStack}>
+                      {r.razorpay_payment_id ? (
+                        <button
+                          type="button"
+                          className={own.copyPill}
+                          title="Copy Razorpay Payment ID"
+                          onClick={() => copyId(r.razorpay_payment_id!, `${r.id}-pay`)}
+                        >
+                          <span className={own.mono}>{r.razorpay_payment_id}</span>
+                          {copiedKey === `${r.id}-pay` ? <Check size={12} /> : <Copy size={12} />}
+                        </button>
+                      ) : (
+                        <span className={own.mutedVal}>No payment ID yet</span>
+                      )}
+                      {r.razorpay_order_id && (
+                        <button
+                          type="button"
+                          className={own.copySub}
+                          title="Copy Razorpay Order ID"
+                          onClick={() => copyId(r.razorpay_order_id!, `${r.id}-ord`)}
+                        >
+                          <span className={own.mono}>Order: {r.razorpay_order_id}</span>
+                          {copiedKey === `${r.id}-ord` ? <Check size={11} /> : <Copy size={11} />}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* ── Row 3: Session Schedule & Technical Setup Grid ── */}
                 <dl className={own.specs}>
                   <div>
                     <dt>Preferred Date</dt>
                     <dd>{fmtDate(r.preferred_date)}</dd>
                   </div>
                   <div>
-                    <dt>Time Window</dt>
+                    <dt>Time Slot</dt>
                     <dd>{r.preferred_time}</dd>
                   </div>
                   <div>
-                    <dt>Format &amp; Mics</dt>
-                    <dd>
-                      {r.recording_format} · {r.speakers_count}
-                    </dd>
+                    <dt>Duration</dt>
+                    <dd>{r.slot_duration}</dd>
                   </div>
                   <div>
-                    <dt>UTR / Transaction ID</dt>
-                    <dd className={own.mono}>
-                      {r.payment_utr || r.razorpay_payment_id || r.razorpay_order_id || '—'}
+                    <dt>Format &amp; Speakers</dt>
+                    <dd>
+                      {r.recording_format} · {r.speakers_count}
                     </dd>
                   </div>
                 </dl>
@@ -403,10 +544,15 @@ export default function PodcastBookings({
                   </div>
                 )}
 
-                {r.notes && <p className={own.msg}>{r.notes}</p>}
+                {r.notes && (
+                  <div className={own.visitorNote}>
+                    <span className={own.cellLabel}>Customer Request / Notes</span>
+                    <p>{r.notes}</p>
+                  </div>
+                )}
 
                 <label className={own.adminNotes}>
-                  Internal studio notes
+                  <span>Internal studio notes</span>
                   <textarea
                     defaultValue={r.admin_notes ?? ''}
                     maxLength={2000}
@@ -416,56 +562,93 @@ export default function PodcastBookings({
                   />
                 </label>
 
-                <div className={own.links}>
-                  <a href={`tel:${r.phone.replace(/\s/g, '')}`}>
-                    <Phone size={14} /> {r.phone}
-                  </a>
-                  <a href={`mailto:${r.email}`}>
-                    <Mail size={14} /> {r.email}
-                  </a>
-                  {(pStatus !== 'paid' || r.status !== 'confirmed') && (
-                    <button
-                      type="button"
-                      className={own.approveBtn}
-                      disabled={pending}
-                      onClick={() => approveBooking(r)}
+                {/* ── Row 4: Clean Aligned Footer (Contacts Left, Controls Right) ── */}
+                <div className={own.footer}>
+                  <div className={own.contactLinks}>
+                    <a href={`tel:${r.phone.replace(/\s/g, '')}`} className={own.contactBtn}>
+                      <Phone size={14} /> {r.phone}
+                    </a>
+                    <a href={`mailto:${r.email}`} className={own.contactBtn}>
+                      <Mail size={14} /> {r.email}
+                    </a>
+                    <a
+                      href={whatsappLink(
+                        `Hello ${r.name}, thank you for booking the RAKVIH Digital Podcast Studio (${r.package_name} on ${fmtDate(r.preferred_date)}). `,
+                        waNumber(r.phone),
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={own.waBtn}
                     >
-                      <CheckCircle2 size={14} /> Approve Payment
-                    </button>
-                  )}
-                  {r.payment_proof_path && (
-                    <button
-                      type="button"
-                      className={own.proofBtn}
-                      disabled={pending}
-                      onClick={() => viewPaymentProof(r.payment_proof_path!)}
-                    >
-                      <FileText size={14} /> View Payment Proof
-                    </button>
-                  )}
-                  <a
-                    href={whatsappLink(
-                      `Hello ${r.name}, thank you for booking the RAKVIH Digital Podcast Studio (${r.package_name} on ${fmtDate(r.preferred_date)}). `,
-                      waNumber(r.phone),
+                      <MessageCircle size={14} /> WhatsApp
+                    </a>
+                  </div>
+
+                  <div className={own.controls}>
+                    <label className={own.controlField}>
+                      <span>Payment</span>
+                      <select
+                        value={pStatus}
+                        disabled={pending}
+                        onChange={e => setPaymentStatus(r, e.target.value as PayStatus)}
+                        className={`${own.select} ${own[`sel_${pStatus}`]}`}
+                        aria-label={`Payment status for ${r.name}`}
+                      >
+                        <option value="paid">Paid</option>
+                        <option value="created">Pending</option>
+                        <option value="unpaid">Not Paid</option>
+                        <option value="failed">Failed</option>
+                        <option value="refunded">Refunded</option>
+                      </select>
+                    </label>
+
+                    <label className={own.controlField}>
+                      <span>Booking</span>
+                      <select
+                        value={r.status}
+                        disabled={pending}
+                        onChange={e => setStatus(r, e.target.value as PodcastBooking['status'])}
+                        className={`${own.select} ${own[r.status]}`}
+                        aria-label={`Booking status for ${r.name}`}
+                      >
+                        {STATUSES.map(s => (
+                          <option key={s} value={s}>
+                            {s[0].toUpperCase() + s.slice(1)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    {isApproved ? (
+                      <span className={own.approvedTag}>
+                        <CheckCircle2 size={14} /> Approved &amp; Paid
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className={own.approveBtn}
+                        disabled={pending}
+                        onClick={() => approveBooking(r)}
+                      >
+                        <CheckCircle2 size={14} /> {isPaid ? 'Confirm Slot' : 'Approve & Mark Paid'}
+                      </button>
                     )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={own.wa}
-                  >
-                    <MessageCircle size={14} /> Reply on WhatsApp
-                  </a>
-                  <button
-                    type="button"
-                    className={own.del}
-                    disabled={pending}
-                    onClick={() => remove(r)}
-                  >
-                    <Trash2 size={14} /> Delete
-                  </button>
+
+                    <button
+                      type="button"
+                      className={own.del}
+                      disabled={pending}
+                      onClick={() => remove(r)}
+                      title="Delete booking"
+                    >
+                      <Trash2 size={14} /> Delete
+                    </button>
+                  </div>
                 </div>
               </article>
             );
           })}
+
           {shown.length === 0 && (
             <p className={styles.empty}>
               {rows.length ? 'No podcast bookings match this filter.' : 'No podcast studio bookings yet.'}

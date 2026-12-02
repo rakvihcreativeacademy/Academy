@@ -1,7 +1,6 @@
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { z } from 'zod';
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
@@ -12,16 +11,7 @@ import {
   isSlotUniqueViolation,
   podcastDbErrorMessage,
 } from '@/lib/podcast-slots';
-
-const PodcastSubmitSchema = podcastBookingSchema.extend({
-  paymentUtr: z.string().trim().max(120).optional().default(''),
-  paymentProofPath: z
-    .string()
-    .trim()
-    .refine(v => v.startsWith('proofs/'), 'Please upload your payment proof screenshot.')
-    .refine(v => v.length <= 400),
-  paymentProofName: z.string().trim().min(1, 'Please upload your payment proof screenshot.').max(200),
-});
+import { createRazorpayOrder } from '@/lib/razorpay-server';
 
 export async function POST(req: Request) {
   try {
@@ -41,7 +31,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const parsed = PodcastSubmitSchema.safeParse(body);
+    const parsed = podcastBookingSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message || 'Please complete all required booking fields.' },
@@ -65,7 +55,19 @@ export async function POST(req: Request) {
     }
 
     const amountPaise = Math.round(pkg.priceInr * 100);
-    const refId = `UPI-POD-${Date.now()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+    const receipt = `pod_${Date.now()}_${crypto.randomBytes(2).toString('hex')}`;
+    const order = await createRazorpayOrder({
+      amountPaise,
+      currency: 'INR',
+      receipt,
+      notes: {
+        type: 'podcast_booking',
+        package_id: pkg.id,
+        preferred_date: d.preferredDate,
+        preferred_time: d.preferredTime,
+        customer_name: d.name,
+      },
+    });
 
     const { data: record, error: insertErr } = await db
       .from('podcast_bookings')
@@ -85,53 +87,41 @@ export async function POST(req: Request) {
         preferred_time: d.preferredTime,
         addons: d.addons,
         notes: d.notes || null,
-        amount_paise: amountPaise,
-        currency: 'INR',
-        razorpay_order_id: refId,
-        razorpay_payment_id: d.paymentUtr || null,
-        payment_utr: d.paymentUtr || null,
-        payment_method: 'upi_qr',
-        payment_proof_path: d.paymentProofPath,
-        payment_proof_name: d.paymentProofName,
+        amount_paise: order.amount,
+        currency: order.currency,
+        razorpay_order_id: order.id,
+        payment_method: 'razorpay',
         payment_status: 'created',
         status: 'new',
-        paid_at: new Date().toISOString(),
       })
-      .select('id, package_name, package_price_inr, preferred_date, preferred_time, razorpay_order_id, payment_utr, payment_proof_name')
+      .select('id, package_name, package_price_inr, razorpay_order_id')
       .single();
 
-    if (insertErr) {
+    if (insertErr || !record) {
       if (isSlotUniqueViolation(insertErr)) {
         return NextResponse.json(
           { error: BOOKED_SLOT_CONFLICT_MESSAGE, code: 'SLOT_BOOKED' },
           { status: 409 },
         );
       }
-      if (insertErr.code === '23505') {
-        return NextResponse.json(
-          { error: 'This UPI Transaction ID / UTR has already been submitted. Please check your transaction reference.' },
-          { status: 409 },
-        );
-      }
-      return NextResponse.json({ error: podcastDbErrorMessage(insertErr) }, { status: 500 });
+      return NextResponse.json({ error: podcastDbErrorMessage(insertErr ?? {}) }, { status: 500 });
     }
 
     revalidatePath('/admin/podcast-bookings');
 
     return NextResponse.json({
       ok: true,
-      booking: {
-        id: record.id,
-        packageName: record.package_name,
-        packagePrice: record.package_price_inr,
-        referenceId: record.razorpay_order_id || refId,
-        paymentUtr: record.payment_utr || d.paymentUtr || '',
-        paymentProofName: record.payment_proof_name || d.paymentProofName,
-      },
+      keyId: order.keyId,
+      orderId: order.id,
+      amountPaise: order.amount,
+      currency: order.currency,
+      bookingId: record.id,
+      packageName: record.package_name,
+      packagePrice: record.package_price_inr,
     });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Unexpected error while saving podcast studio booking.' },
+      { error: err instanceof Error ? err.message : 'Unable to start Razorpay checkout for studio booking.' },
       { status: 500 },
     );
   }

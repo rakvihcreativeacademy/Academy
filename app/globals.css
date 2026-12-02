@@ -22,9 +22,27 @@
 }
 
 /* ═══════════════ BASE ═══════════════ */
+:root,:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"],html.neon{color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 70px)}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* Keep typed & autofilled form text legible even when the OS is in Dark Mode */
+:root[data-theme="light"] :is(input,select,textarea){color-scheme:light}
+:root[data-theme="light"] :is(input,select,textarea):-webkit-autofill,
+:root[data-theme="light"] :is(input,select,textarea):-webkit-autofill:hover,
+:root[data-theme="light"] :is(input,select,textarea):-webkit-autofill:focus,
+:root[data-theme="light"] :is(input,select,textarea):-webkit-autofill:active{-webkit-text-fill-color:#14150e!important;-webkit-box-shadow:0 0 0 1000px #ffffff inset!important;caret-color:#14150e;transition:background-color 9999s ease-in-out 0s}
+:root[data-theme="dark"] :is(input,select,textarea),
+html.neon :is(input,select,textarea){color-scheme:dark}
+:root[data-theme="dark"] :is(input,select,textarea):-webkit-autofill,
+:root[data-theme="dark"] :is(input,select,textarea):-webkit-autofill:hover,
+:root[data-theme="dark"] :is(input,select,textarea):-webkit-autofill:focus,
+:root[data-theme="dark"] :is(input,select,textarea):-webkit-autofill:active,
+html.neon :is(input,select,textarea):-webkit-autofill,
+html.neon :is(input,select,textarea):-webkit-autofill:hover,
+html.neon :is(input,select,textarea):-webkit-autofill:focus,
+html.neon :is(input,select,textarea):-webkit-autofill:active{-webkit-text-fill-color:#f5f5f7!important;-webkit-box-shadow:0 0 0 1000px #080614 inset!important;caret-color:#f5f5f7;transition:background-color 9999s ease-in-out 0s}
 ::selection{background:var(--yellow);color:var(--olive-900)}
 a{text-decoration:none;color:inherit}
 a,button,input,textarea,select{-webkit-tap-highlight-color:transparent}

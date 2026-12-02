@@ -194,12 +194,12 @@ html.neon .pm-hero-simple-dots button{background:rgba(222,218,244,.28)!important
 html.neon .pm-vg-spec{color:rgba(222,218,244,.56)!important}
 html.neon .pm-pay-backdrop{background:rgba(5,4,11,.72)!important}
 :root.neon[data-theme="dark"] .pm-pay-modal{background:#0c091c!important;border-color:rgba(222,218,244,.14)!important}
-html.neon .pm-pay-form :is(input,select){color:#0c0a19!important}
-:root.neon[data-theme="dark"] .pm-pay-form :is(input,select){background:#080612!important;border-color:rgba(222,218,244,.16)!important}
+html.neon .pm-pay-form :is(input,select){color:#f5f5f7!important;caret-color:#f5f5f7;color-scheme:dark}
+:root.neon[data-theme="dark"] .pm-pay-form :is(input,select){background:#080612!important;color:#f5f5f7!important;border-color:rgba(222,218,244,.16)!important}
 html.neon .pm-pay-form :is(input,select):focus{box-shadow:0 0 0 3px rgba(77,210,255,.16)!important}
 :root.neon[data-theme="dark"] .pm-mod-ico{background:rgba(77,210,255,.1)!important;border-color:rgba(77,210,255,.22)!important}
-html.neon .pm-enroll-form textarea{color:#0c0a19!important}
-:root.neon[data-theme="dark"] .pm-enroll-form textarea{background:#080612!important;border-color:rgba(222,218,244,.16)!important}
+html.neon .pm-enroll-form textarea{color:#f5f5f7!important;caret-color:#f5f5f7;color-scheme:dark}
+:root.neon[data-theme="dark"] .pm-enroll-form textarea{background:#080612!important;color:#f5f5f7!important;border-color:rgba(222,218,244,.16)!important}
 html.neon .pm-enroll-form textarea:focus{box-shadow:0 0 0 3px rgba(77,210,255,.16)!important}
 html.neon .pm-live-sec{background:radial-gradient(62% 55% at 50% 42%,rgba(77,210,255,.11),transparent 68%),radial-gradient(50% 50% at 50% 90%,rgba(36,20,102,.22),transparent 72%),#05040c!important;color:#dedaf4!important}
 html.neon .pm-live-ambient{background-image:linear-gradient(rgba(222,218,244,1) 1px,transparent 1px),linear-gradient(90deg,rgba(222,218,244,1) 1px,transparent 1px)!important}

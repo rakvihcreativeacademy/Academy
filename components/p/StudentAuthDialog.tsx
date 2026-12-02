@@ -36,12 +36,12 @@ export default function StudentAuthDialog({ mode, onChange, onClose }: {
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
     >
+      <button type="button" className="pm-student-auth-close" aria-label="Close" onClick={() => dialogRef.current?.close()}>
+        <X size={20} />
+      </button>
       <div className="pm-student-auth-layout">
-        <img className="pm-student-auth-image" src={registering ? "/images/banners/neon-register.jpg" : "/images/banners/neon-login.jpg"} alt="" />
+        <img className="pm-student-auth-image" src={registering ? "/images/banners/neon-register.jpg" : "/images/banners/neon-login.jpg"} alt="" loading="lazy" decoding="async" />
         <div className="pm-student-auth-body lg-card">
-          <button type="button" className="pm-student-auth-close" aria-label="Close" onClick={() => dialogRef.current?.close()}>
-            <X size={20} />
-          </button>
           <h2 id="student-auth-title">{registering ? 'Create your account' : 'Sign in'}</h2>
           <AuthForm key={mode} registerMode={registering} next={next} onSuccess={() => dialogRef.current?.close()} />
           <div className="lg-foot">

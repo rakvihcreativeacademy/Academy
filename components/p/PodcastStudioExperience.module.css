@@ -1485,11 +1485,22 @@
   border-radius: 13px;
   background: #080614;
   color: #fff;
+  caret-color: #fff;
+  color-scheme: dark;
   font: inherit;
   font-size: .94rem;
   font-weight: 400;
   transition: border-color .2s, box-shadow .2s;
   box-sizing: border-box;
+}
+
+.form :is(input, select, textarea):-webkit-autofill,
+.form :is(input, select, textarea):-webkit-autofill:hover,
+.form :is(input, select, textarea):-webkit-autofill:focus,
+.form :is(input, select, textarea):-webkit-autofill:active {
+  -webkit-text-fill-color: #fff !important;
+  -webkit-box-shadow: 0 0 0 1000px #080614 inset !important;
+  caret-color: #fff;
 }
 
 .form input[type="date"] {

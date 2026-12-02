@@ -181,8 +181,17 @@ html.neon body:has(.pm-site) {
 .home-plan-checkout .pm-pay-form :is(input, select, textarea) {
   background: #080612;
   color: #f5f5f7;
+  caret-color: #f5f5f7;
   border-color: rgba(139, 92, 255, .34);
   color-scheme: dark;
+}
+.home-plan-checkout .pm-pay-form :is(input, select, textarea):-webkit-autofill,
+.home-plan-checkout .pm-pay-form :is(input, select, textarea):-webkit-autofill:hover,
+.home-plan-checkout .pm-pay-form :is(input, select, textarea):-webkit-autofill:focus,
+.home-plan-checkout .pm-pay-form :is(input, select, textarea):-webkit-autofill:active {
+  -webkit-text-fill-color: #f5f5f7 !important;
+  -webkit-box-shadow: 0 0 0 1000px #080612 inset !important;
+  caret-color: #f5f5f7;
 }
 .home-plan-checkout .pm-pay-form select option {
   background: #0c0a18;

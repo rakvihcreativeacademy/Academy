@@ -13,6 +13,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  CreditCard,
   GraduationCap,
   AlertCircle,
   Loader2,
@@ -23,7 +24,6 @@ import {
   MessageCircle,
   Mic2,
   Phone,
-  QrCode,
   Scissors,
   ShieldCheck,
   SlidersHorizontal,
@@ -33,7 +33,7 @@ import {
   Users,
   Video,
 } from 'lucide-react';
-import ScanAndPayPanel, { type ScanAndPaySubmission } from '@/components/ScanAndPayPanel';
+import { loadRazorpayCheckout } from '@/lib/razorpay-client';
 import {
   APPLICANT_ROLES,
   DURATION_OPTIONS,
@@ -152,7 +152,6 @@ export default function PodcastStudioExperience({
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [notes, setNotes] = useState('');
-  const [step, setStep] = useState<'form' | 'pay'>('form');
   const [busy, setBusy] = useState(false);
   const [stageText, setStageText] = useState('');
   const [error, setError] = useState('');
@@ -291,7 +290,6 @@ export default function PodcastStudioExperience({
     setDuration(pkg.defaultDuration);
     setAddons(pkg.defaultAddons);
     setConfirmed(null);
-    setStep('form');
     setError('');
     if (scrollToForm) {
       setFormPulse(true);
@@ -348,46 +346,37 @@ export default function PodcastStudioExperience({
       return;
     }
 
-    setStep('pay');
-  }
-
-  async function onConfirmPayment({ paymentUtr, paymentProofPath, paymentProofName }: ScanAndPaySubmission) {
-    setError('');
-    const cleanName = name.trim();
-    const cleanEmail = email.trim();
-    const cleanPhone = phone.trim().replace(/\s+/g, ' ');
-
     setBusy(true);
-    setStageText('Submitting booking & payment…');
+    setStageText('Opening Razorpay checkout…');
     try {
-      const res = await fetch('/api/payments/podcast-submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          packageId: selectedPackage.id,
-          name: cleanName,
-          phone: cleanPhone,
-          email: cleanEmail,
-          applicantRole,
-          showName: showName.trim(),
-          recordingFormat: format,
-          speakersCount: speakers,
-          slotDuration: duration,
-          preferredDate,
-          preferredTime: timeSlot,
-          addons,
-          notes: notes.trim(),
-          paymentUtr,
-          paymentProofPath,
-          paymentProofName,
+      const [RazorpayCtor, orderRes] = await Promise.all([
+        loadRazorpayCheckout(),
+        fetch('/api/payments/podcast-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            packageId: selectedPackage.id,
+            name: cleanName,
+            phone: cleanPhone,
+            email: cleanEmail,
+            applicantRole,
+            showName: showName.trim(),
+            recordingFormat: format,
+            speakersCount: speakers,
+            slotDuration: duration,
+            preferredDate,
+            preferredTime: timeSlot,
+            addons,
+            notes: notes.trim(),
+          }),
         }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.ok) {
-        const msg = data?.error || 'Could not submit your studio booking. Please review your details.';
-        if (res.status === 409 || data?.code === 'SLOT_BOOKED') {
+      ]);
+
+      const orderData = await orderRes.json();
+      if (!orderRes.ok || !orderData?.ok) {
+        const msg = orderData?.error || 'Could not start Razorpay checkout. Please review your details.';
+        if (orderRes.status === 409 || orderData?.code === 'SLOT_BOOKED') {
           void loadSlotsForDate(preferredDate);
-          setStep('form');
         }
         setError(msg);
         toast.error(msg);
@@ -396,39 +385,101 @@ export default function PodcastStudioExperience({
         return;
       }
 
-      void loadSlotsForDate(preferredDate);
+      const rzp = new RazorpayCtor({
+        key: orderData.keyId,
+        amount: orderData.amountPaise,
+        currency: orderData.currency || 'INR',
+        name: site.name,
+        description: `Podcast Studio — ${selectedPackage.name}`,
+        image: '/brand/rakvih-mark.png?v=3',
+        order_id: orderData.orderId,
+        prefill: {
+          name: cleanName,
+          email: cleanEmail,
+          contact: cleanPhone,
+        },
+        theme: { color: '#7b39fc' },
+        modal: {
+          ondismiss: () => {
+            setBusy(false);
+            setStageText('');
+          },
+        },
+        handler: async response => {
+          setBusy(true);
+          setStageText('Verifying Razorpay payment…');
+          try {
+            const verifyRes = await fetch('/api/payments/podcast-verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                bookingId: orderData.bookingId,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (!verifyRes.ok || !verifyData?.ok) {
+              const msg = verifyData?.error || 'Payment verification failed. Please contact support with your Payment ID.';
+              setError(msg);
+              toast.error(msg);
+              setBusy(false);
+              setStageText('');
+              return;
+            }
 
-      const refId = data.booking?.referenceId || '';
-      const utrValue = data.booking?.paymentUtr || paymentUtr || paymentProofName;
-      const whatsappText = [
-        `Hello ${site.name}, I just submitted a Podcast Studio booking and payment proof:`,
-        `Name: ${cleanName}`,
-        `Package: ${selectedPackage.name} (${formatPackageInr(selectedPackage.priceInr)})`,
-        ...(data.booking?.paymentUtr || paymentUtr ? [`UTR / Transaction ID: ${data.booking?.paymentUtr || paymentUtr}`] : []),
-        `Payment Proof: ${paymentProofName}`,
-        `Format: ${format} · ${speakers}`,
-        `Preferred Slot: ${preferredDate} (${timeSlot})`,
-      ].join('\n');
+            void loadSlotsForDate(preferredDate);
 
-      setConfirmed({
-        name: cleanName,
-        packageName: selectedPackage.name,
-        packagePrice: selectedPackage.priceInr,
-        applicantRole,
-        format,
-        speakers,
-        preferred: `${preferredDate} · ${timeSlot}`,
-        orderId: refId,
-        paymentId: utrValue,
-        whatsappText,
+            const orderId = verifyData.booking?.orderId || response.razorpay_order_id;
+            const paymentId = verifyData.booking?.paymentId || response.razorpay_payment_id;
+            const whatsappText = [
+              `Hello ${site.name}, I just booked and paid for the Podcast Studio via Razorpay:`,
+              `Name: ${cleanName}`,
+              `Package: ${selectedPackage.name} (${formatPackageInr(selectedPackage.priceInr)})`,
+              `Razorpay Payment ID: ${paymentId}`,
+              `Order ID: ${orderId}`,
+              `Format: ${format} · ${speakers}`,
+              `Preferred Slot: ${preferredDate} (${timeSlot})`,
+            ].join('\n');
+
+            setConfirmed({
+              name: cleanName,
+              packageName: selectedPackage.name,
+              packagePrice: selectedPackage.priceInr,
+              applicantRole,
+              format,
+              speakers,
+              preferred: `${preferredDate} · ${timeSlot}`,
+              orderId,
+              paymentId,
+              whatsappText,
+            });
+            toast.success('Payment verified! Your Podcast Studio slot is booked.');
+          } catch {
+            const msg = 'Could not verify your Razorpay payment. Please contact support if money was debited.';
+            setError(msg);
+            toast.error(msg);
+          } finally {
+            setBusy(false);
+            setStageText('');
+          }
+        },
       });
-      setStep('form');
-      toast.success('Payment submitted! Our team will review shortly and contact you.');
-    } catch {
-      const msg = 'Something went wrong while saving your studio booking. Please try again.';
+
+      rzp.on('payment.failed', fail => {
+        const msg = fail?.error?.description || 'Payment failed or was declined. Please try again.';
+        setError(msg);
+        toast.error(msg);
+        setBusy(false);
+        setStageText('');
+      });
+
+      rzp.open();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Something went wrong while opening Razorpay. Please try again.';
       setError(msg);
       toast.error(msg);
-    } finally {
       setBusy(false);
       setStageText('');
     }
@@ -794,8 +845,8 @@ export default function PodcastStudioExperience({
               <li>
                 <span>03</span>
                 <div>
-                  <b>Scan &amp; pay and upload proof</b>
-                  <small>Scan our UPI QR code, upload your payment screenshot, and our team will review shortly and confirm via call or WhatsApp.</small>
+                  <b>Pay securely with Razorpay</b>
+                  <small>Complete payment via UPI, Card, or NetBanking on Razorpay and lock your studio slot instantly.</small>
                 </div>
               </li>
             </ol>
@@ -829,12 +880,11 @@ export default function PodcastStudioExperience({
                 <div className={styles.successIcon}>
                   <CheckCircle2 size={32} />
                 </div>
-                <span className={styles.successTag}>Payment submitted · Under review</span>
-                <h3>Booking received, {confirmed.name}!</h3>
+                <span className={styles.successTag}>Payment verified · Slot booked</span>
+                <h3>Booking confirmed, {confirmed.name}!</h3>
                 <p>
-                  Thank you! Your payment proof and studio booking have been submitted.{' '}
-                  <strong>Our team will review your payment shortly and reach out via call or WhatsApp</strong> to
-                  confirm your slot.
+                  Thank you! Your Razorpay payment has been verified and your studio slot is reserved.{' '}
+                  <strong>Our studio team will reach out via call or WhatsApp</strong> ahead of your session.
                 </p>
 
                 <dl className={styles.receiptGrid}>
@@ -845,7 +895,7 @@ export default function PodcastStudioExperience({
                     </dd>
                   </div>
                   <div>
-                    <dt>UTR / Payment proof</dt>
+                    <dt>Razorpay Payment ID</dt>
                     <dd>{confirmed.paymentId}</dd>
                   </div>
                   <div>
@@ -863,7 +913,7 @@ export default function PodcastStudioExperience({
                     <dd>{confirmed.preferred}</dd>
                   </div>
                   <div>
-                    <dt>Reference ID</dt>
+                    <dt>Razorpay Order ID</dt>
                     <dd>{confirmed.orderId}</dd>
                   </div>
                 </dl>
@@ -876,7 +926,7 @@ export default function PodcastStudioExperience({
                     className={styles.waBtn}
                   >
                     <MessageCircle size={17} />
-                    <span>Also notify on WhatsApp</span>
+                    <span>Share confirmation on WhatsApp</span>
                     <ArrowUpRight size={15} />
                   </a>
                   <button
@@ -892,21 +942,6 @@ export default function PodcastStudioExperience({
                   </button>
                 </div>
               </div>
-            ) : step === 'pay' ? (
-              <ScanAndPayPanel
-                title={`Podcast Studio — ${selectedPackage.name}`}
-                subtitle={`${preferredDate} · ${timeSlot}`}
-                amountLabel={formatPackageInr(selectedPackage.priceInr)}
-                submitLabel="Confirm Booking & Submit Payment"
-                busy={busy}
-                stageText={stageText}
-                error={error}
-                onBack={() => {
-                  setError('');
-                  setStep('form');
-                }}
-                onConfirm={onConfirmPayment}
-              />
             ) : (
               <form
                 className={styles.form}
@@ -1238,9 +1273,9 @@ export default function PodcastStudioExperience({
                     </>
                   ) : (
                     <>
-                      <QrCode size={17} />
+                      <CreditCard size={17} />
                       <span>
-                        Proceed to Scan &amp; Pay {formatPackageInr(selectedPackage.priceInr)}
+                        Pay {formatPackageInr(selectedPackage.priceInr)} with Razorpay
                       </span>
                     </>
                   )}
@@ -1248,7 +1283,7 @@ export default function PodcastStudioExperience({
 
                 <p className={styles.note}>
                   <ShieldCheck size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 6 }} />
-                  Direct Scan &amp; Pay via UPI · Saved directly to {site.name} Studio Bookings.
+                  Secure Razorpay checkout (UPI, Cards &amp; NetBanking) · Instant slot confirmation.
                 </p>
               </form>
             )}

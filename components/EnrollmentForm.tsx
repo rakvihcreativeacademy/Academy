@@ -1,11 +1,12 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { CheckCircle2, FileText, Loader2, QrCode, ShieldCheck, Upload } from 'lucide-react';
+import { CheckCircle2, CreditCard, FileText, Loader2, ShieldCheck, Upload } from 'lucide-react';
 import { formatInr, type CourseOffering } from '@/lib/payments';
+import { loadRazorpayCheckout } from '@/lib/razorpay-client';
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/client';
+import { site } from '@/lib/site';
 import BookingAuthGate from '@/components/BookingAuthGate';
-import ScanAndPayPanel, { type ScanAndPaySubmission } from '@/components/ScanAndPayPanel';
 
 const DEFAULT_LEARNING_MODE = 'In-studio (Bengaluru)';
 const GENDERS = ['Male', 'Female', 'Non-binary', 'Prefer not to say'];
@@ -17,9 +18,8 @@ type Receipt = {
   course_title: string;
   student_name: string;
   amount_paise: number;
-  reference_id: string;
-  payment_utr: string;
-  payment_proof_name?: string;
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
 };
 
 export default function EnrollmentForm({
@@ -53,7 +53,6 @@ export default function EnrollmentForm({
   const [emergencyContactPhone, setEmergencyContactPhone] = useState('');
   const [goals, setGoals] = useState('');
 
-  const [step, setStep] = useState<'details' | 'pay'>('details');
   const [busy, setBusy] = useState(false);
   const [stageText, setStageText] = useState('');
   const [error, setError] = useState('');
@@ -113,7 +112,7 @@ export default function EnrollmentForm({
     setAadhaarNumber(formatted);
   };
 
-  const proceedToPay = async (e: React.FormEvent) => {
+  const startRazorpayPayment = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
@@ -131,7 +130,8 @@ export default function EnrollmentForm({
       return;
     }
 
-    if (!uploadedAadhaar && aadhaarFile) {
+    let aadhaarDoc = uploadedAadhaar;
+    if (!aadhaarDoc && aadhaarFile) {
       setBusyState(true, 'Uploading Aadhaar document…');
       try {
         const uploadBody = new FormData();
@@ -143,68 +143,115 @@ export default function EnrollmentForm({
           setBusyState(false);
           return;
         }
-        setUploadedAadhaar({ path: upData.path, name: upData.name });
+        aadhaarDoc = { path: upData.path, name: upData.name };
+        setUploadedAadhaar(aadhaarDoc);
       } catch {
         setError('Could not upload Aadhaar document. Please try again.');
         setBusyState(false);
         return;
       }
-      setBusyState(false);
     }
 
-    setStep('pay');
-  };
-
-  const confirmPayment = async ({ paymentUtr, paymentProofPath, paymentProofName }: ScanAndPaySubmission) => {
-    if (!uploadedAadhaar) {
+    if (!aadhaarDoc) {
       setError('Please upload your Aadhaar document first.');
-      setStep('details');
+      setBusyState(false);
       return;
     }
 
-    setError('');
-    setBusyState(true, 'Submitting registration & payment…');
+    setBusyState(true, 'Opening Razorpay checkout…');
     try {
-      const cleanAadhaar = aadhaarNumber.replace(/\D/g, '');
-      const res = await fetch('/api/payments/course-submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          courseSlug: 'video-editing',
-          name,
-          email,
-          phone,
-          dateOfBirth,
-          gender,
-          address,
-          city,
-          state: stateName,
-          pincode,
-          aadhaarNumber: cleanAadhaar,
-          aadhaarDocPath: uploadedAadhaar.path,
-          aadhaarDocName: uploadedAadhaar.name,
-          education,
-          occupation,
-          experienceLevel,
-          learningMode: DEFAULT_LEARNING_MODE,
-          emergencyContactName,
-          emergencyContactPhone,
-          goals,
-          paymentUtr,
-          paymentProofPath,
-          paymentProofName,
+      const [RazorpayCtor, orderRes] = await Promise.all([
+        loadRazorpayCheckout(),
+        fetch('/api/payments/course-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            courseSlug: 'video-editing',
+            name,
+            email,
+            phone,
+            dateOfBirth,
+            gender,
+            address,
+            city,
+            state: stateName,
+            pincode,
+            aadhaarNumber: cleanAadhaar,
+            aadhaarDocPath: aadhaarDoc.path,
+            aadhaarDocName: aadhaarDoc.name,
+            education,
+            occupation,
+            experienceLevel,
+            learningMode: DEFAULT_LEARNING_MODE,
+            emergencyContactName,
+            emergencyContactPhone,
+            goals,
+          }),
         }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.ok) {
-        setError(data?.error || 'Could not submit your registration. Please review your details.');
+      ]);
+
+      const orderData = await orderRes.json();
+      if (!orderRes.ok || !orderData?.ok) {
+        setError(orderData?.error || 'Could not initialize Razorpay checkout. Please review your details.');
         setBusyState(false);
         return;
       }
-      setReceipt(data.enrollment);
-      setBusyState(false);
-    } catch {
-      setError('Something went wrong while submitting your enrollment. Please try again.');
+
+      const rzp = new RazorpayCtor({
+        key: orderData.keyId,
+        amount: orderData.amountPaise,
+        currency: orderData.currency || 'INR',
+        name: site.name,
+        description: `${orderData.courseTitle || offering.title} — Course Registration`,
+        image: '/brand/rakvih-mark.png?v=3',
+        order_id: orderData.orderId,
+        prefill: {
+          name,
+          email,
+          contact: phone,
+        },
+        theme: { color: '#7b39fc' },
+        modal: {
+          ondismiss: () => {
+            setBusyState(false);
+          },
+        },
+        handler: async response => {
+          setBusyState(true, 'Verifying Razorpay payment…');
+          try {
+            const verifyRes = await fetch('/api/payments/course-verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                enrollmentId: orderData.enrollmentId,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (!verifyRes.ok || !verifyData?.ok) {
+              setError(verifyData?.error || 'Payment verification failed. Please contact support with your Payment ID.');
+              setBusyState(false);
+              return;
+            }
+            setReceipt(verifyData.enrollment);
+            setBusyState(false);
+          } catch {
+            setError('Could not verify your Razorpay payment. Please contact support if money was debited.');
+            setBusyState(false);
+          }
+        },
+      });
+
+      rzp.on('payment.failed', fail => {
+        setError(fail?.error?.description || 'Payment failed or was declined. Please try again.');
+        setBusyState(false);
+      });
+
+      rzp.open();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong while opening Razorpay. Please try again.');
       setBusyState(false);
     }
   };
@@ -231,48 +278,27 @@ export default function EnrollmentForm({
     return (
       <div className="pm-pay-success">
         <span className="pm-pay-check"><CheckCircle2 size={34} /></span>
-        <p className="pm-label">Payment submitted · Under review</p>
-        <h3>Registration received for {receipt.course_title}</h3>
+        <p className="pm-label">Payment verified · Registration received</p>
+        <h3>Registration confirmed for {receipt.course_title}</h3>
         <p className="pm-small">
-          Thank you, <strong>{receipt.student_name}</strong>! Your payment proof and registration details have been
-          submitted. <strong>Our team will review your payment shortly and get back to you via call or WhatsApp</strong>{' '}
-          to confirm your seat and batch schedule.
+          Thank you, <strong>{receipt.student_name}</strong>! Your Razorpay payment has been verified.{' '}
+          <strong>Our team will reach out via call or WhatsApp</strong> with your batch onboarding details.
         </p>
         <dl className="pm-pay-receipt">
-          <div><dt>Programme fee</dt><dd>{formatInr(Math.round(receipt.amount_paise / 100))}</dd></div>
-          {receipt.payment_utr && <div><dt>UTR / Transaction ID</dt><dd className="pm-num">{receipt.payment_utr}</dd></div>}
-          {receipt.payment_proof_name && <div><dt>Payment proof</dt><dd>{receipt.payment_proof_name}</dd></div>}
-          <div><dt>Reference ID</dt><dd className="pm-num">{receipt.reference_id}</dd></div>
-          <div><dt>Status</dt><dd>Under Team Review</dd></div>
+          <div><dt>Programme fee paid</dt><dd>{formatInr(Math.round(receipt.amount_paise / 100))}</dd></div>
+          <div><dt>Razorpay Payment ID</dt><dd className="pm-num">{receipt.razorpay_payment_id}</dd></div>
+          <div><dt>Razorpay Order ID</dt><dd className="pm-num">{receipt.razorpay_order_id}</dd></div>
+          <div><dt>Status</dt><dd>Paid · Confirmed</dd></div>
         </dl>
         {onDone && <button type="button" className="pm-btn" onClick={onDone}>Done</button>}
       </div>
     );
   }
 
-  if (step === 'pay') {
-    return (
-      <ScanAndPayPanel
-        title={offering.title}
-        subtitle={`${name} · ${offering.batch_label}`}
-        amountLabel={formatInr(offering.price_inr)}
-        submitLabel="Confirm & Submit Registration"
-        busy={busy}
-        stageText={stageText}
-        error={error}
-        onBack={() => {
-          setError('');
-          setStep('details');
-        }}
-        onConfirm={confirmPayment}
-      />
-    );
-  }
-
   const disabled = !offering.is_live || !offering.enrollments_enabled;
 
   return (
-    <form className="pm-pay-form pm-enroll-form" onSubmit={proceedToPay}>
+    <form className="pm-pay-form pm-enroll-form" onSubmit={startRazorpayPayment}>
       <div className="pm-enroll-summary">
         <div>
           <span className="cs-pill is-live"><i aria-hidden="true" />Live enrollment</span>
@@ -417,10 +443,10 @@ export default function EnrollmentForm({
       <button type="submit" className="pm-btn pm-pay-submit" disabled={busy || disabled}>
         {busy ? <><Loader2 size={16} className="pm-spin" /> {stageText || 'Processing…'}</>
           : disabled ? 'Online enrollment currently paused'
-            : <><QrCode size={16} /> Proceed to Scan &amp; Pay {formatInr(offering.price_inr)}</>}
+            : <><CreditCard size={16} /> Pay {formatInr(offering.price_inr)} with Razorpay</>}
       </button>
 
-      <p className="pm-pay-trust"><ShieldCheck size={15} /> Aadhaar stored privately for admin verification · Direct Scan &amp; Pay via UPI</p>
+      <p className="pm-pay-trust"><ShieldCheck size={15} /> Aadhaar stored privately for admin verification · Secure payment via Razorpay</p>
     </form>
   );
 }
