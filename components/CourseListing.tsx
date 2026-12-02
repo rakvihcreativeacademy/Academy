@@ -12,6 +12,7 @@ import Link from '@/components/SiteLink';
 import { isCourseEnabled, resolveCourseStatus, type PageContent } from '@/lib/cms/schema';
 import { DEFAULT_VIDEO_EDITING_OFFERING, formatInr, type CourseOffering } from '@/lib/payments';
 import VideoEditingCheckout from '@/components/VideoEditingCheckout';
+import NotifyButton from '@/components/p/NotifyButton';
 import VideoEditingDetailsModal from '@/components/VideoEditingDetailsModal';
 import { courses } from '@/lib/courses';
 import { configured } from '@/lib/supabase/config';
@@ -357,7 +358,7 @@ export default function CourseListing({
                     </>
                   ) : <>
                     <span className="pm-soon-btn" aria-disabled="true"><Clock size={15} /> Coming soon</span>
-                    <Link href={`/contact?type=admission&notify=1&course=${encodeURIComponent(item.title)}#enquire`} className="pm-btn ghost">Notify me <ArrowUpRight size={15} /></Link>
+                    <NotifyButton course={item.title} className="pm-btn ghost" />
                   </>}
                 </div>
                 {isLive && isVideoEditing && (

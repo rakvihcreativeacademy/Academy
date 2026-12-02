@@ -62,17 +62,16 @@ export default function NotifyRequests({ rows: initial, setupNeeded }: { rows: N
           </div>
           <ExportButtons rows={shown} filename="rakvih-notify-requests" title="Notify Requests" cols={[
             { label: 'Requested', value: r => fmt(r.created_at) }, { label: 'Course', value: r => r.course }, { label: 'Name', value: r => r.name },
-            { label: 'Phone', value: r => r.phone }, { label: 'Email', value: r => r.email }, { label: 'City', value: r => r.city },
-            { label: 'Preferred batch', value: r => r.preferred_mode }, { label: 'Status', value: r => r.status }]} />
+            { label: 'Phone', value: r => r.phone }, { label: 'Email', value: r => r.email }, { label: 'City', value: r => r.city }, { label: 'Status', value: r => r.status }]} />
         </div>
         <div className={styles.tableWrap}>
           <table className={styles.table}>
-            <thead><tr><th>Name</th><th>Course</th><th>Batch / city</th><th>Requested</th><th>Status</th><th aria-label="Actions" /></tr></thead>
+            <thead><tr><th>Name</th><th>Course</th><th>City</th><th>Requested</th><th>Status</th><th aria-label="Actions" /></tr></thead>
             <tbody>{shown.map(r => (
               <tr key={r.id}>
                 <td><span className={styles.av}>{r.name.slice(0, 1).toUpperCase()}</span><span><b>{r.name}</b><small style={{ color: '#9aefff' }}>{r.phone}</small>{r.email && <small>{r.email}</small>}</span></td>
                 <td>{r.course}</td>
-                <td>{r.preferred_mode || '—'}<small>{r.city || ''}</small></td>
+                <td>{r.city || '—'}</td>
                 <td>{fmt(r.created_at)}</td>
                 <td><select value={r.status} disabled={ro || pending} onChange={e => setStatus(r, e.target.value as NotifyRequest['status'])} aria-label="Status" style={{ minHeight: 34, borderRadius: 10, background: '#0a0818', color: '#fff', border: '1px solid #8b5cff55', padding: '0 10px' }}>
                   {STATUSES.map(s => <option key={s} value={s}>{cap(s)}</option>)}</select></td>

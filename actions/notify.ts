@@ -11,7 +11,7 @@ const schema = z.object({
   phone: z.string().trim().regex(/^[+()\d\s-]{6,20}$/, 'Please enter a valid phone number.'),
   email: z.email('Please enter a valid email.').max(120),
   city: z.string().trim().max(80).default(''),
-  preferred_mode: z.enum(['Weekday', 'Weekend', 'Either']).default('Either'),
+  preferred_mode: z.enum(['Weekday', 'Weekend', 'Either']).nullish(),
 });
 
 /** Public: save a "Notify me" request from the Upcoming page. */
@@ -21,7 +21,7 @@ export async function submitNotifyRequest(input: unknown): Promise<{ ok: true } 
   if (!configured) return { ok: false, error: 'Saving is not set up yet.' };
   try {
     const { email, city, ...rest } = p.data;
-    const { error } = await createServiceClient().from('course_notify_requests').insert({ ...rest, email: email || null, city: city || null });
+    const { error } = await createServiceClient().from('course_notify_requests').insert({ ...rest, preferred_mode: rest.preferred_mode ?? null, email: email || null, city: city || null });
     if (error) return { ok: false, error: 'We couldn’t save your request. Please try again.' };
     revalidatePath('/admin/notify-requests');
     return { ok: true };

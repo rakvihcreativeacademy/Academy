@@ -18,7 +18,7 @@ export default function NotifyButton({ course, className }: { course: string; cl
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     setBusy(true); setError('');
-    const r = await submitNotifyRequest({ course, name: f.get('name'), phone: f.get('phone'), email: f.get('email'), city: f.get('city'), preferred_mode: f.get('mode') });
+    const r = await submitNotifyRequest({ course, name: f.get('name'), phone: f.get('phone'), email: f.get('email'), city: f.get('city') });
     setBusy(false);
     if (r.ok) setDone(true); else setError(r.error);
   };
@@ -50,9 +50,6 @@ export default function NotifyButton({ course, className }: { course: string; cl
               <label>Email<input name="email" type="email" required maxLength={120} autoComplete="email" placeholder="you@example.com" /></label>
               <label>City <small>(optional)</small><input name="city" maxLength={80} autoComplete="address-level2" placeholder="e.g. Bengaluru" /></label>
             </div>
-            <label>Preferred batch
-              <select name="mode" defaultValue="Either"><option>Either</option><option>Weekday</option><option>Weekend</option></select>
-            </label>
             {error && <p className={styles.err} role="alert">{error}</p>}
             <button className={styles.submit} disabled={busy}>{busy ? 'Saving…' : <>Notify me <ArrowUpRight size={16} /></>}</button>
           </form>
