@@ -30,7 +30,7 @@ export default async function PodcastStudioPage() {
   const s2 = doc.sections[1];
 
   return (
-    <main className={`pm-page ${fontVars} ${heroFontVars}`}>
+    <main className={`pm-page podcast-studio-page ${fontVars} ${heroFontVars}`}>
       <NeonHero
         word="Studio"
         pill={b.eyebrow || 'Premium podcast studio'}

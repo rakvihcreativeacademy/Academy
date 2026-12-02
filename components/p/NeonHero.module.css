@@ -139,3 +139,44 @@
   .hero .title { text-shadow: 0 2px 24px #000c; }
   .lede { color: #e4e0ff !important; text-shadow: 0 1px 12px #000; }
 }
+
+/* ── Podcast Studio ONLY · mobile banner polish (desktop & all other pages untouched) ── */
+@media (max-width: 760px) {
+  :global(.podcast-studio-page) .hero {
+    min-height: min(82svh, 660px) !important;
+    padding: calc(var(--pm-head, 72px) + 18px) 0 24px !important;
+    background: url('/images/banners/neon-podcast.jpg') 62% 28% / cover no-repeat, #05040d !important;
+  }
+  :global(.podcast-studio-page) .hero .mediaVisual {
+    display: none !important;
+  }
+  :global(.podcast-studio-page) .hero:has(.mediaVisual) .shade {
+    background: linear-gradient(
+      180deg,
+      rgba(5, 4, 13, .42) 0%,
+      rgba(5, 4, 13, .18) 26%,
+      rgba(5, 4, 13, .82) 58%,
+      #05040d 92%
+    ) !important;
+  }
+  :global(.podcast-studio-page) .hero .inner {
+    padding-top: 132px !important;
+  }
+  :global(.podcast-studio-page) .hero .title {
+    font-size: clamp(2rem, 8.8vw, 2.55rem) !important;
+    line-height: 1.05 !important;
+    margin-top: 12px !important;
+  }
+  :global(.podcast-studio-page) .hero .lede {
+    margin-top: 10px !important;
+    font-size: .94rem !important;
+    line-height: 1.55 !important;
+  }
+  :global(.podcast-studio-page) .hero .actions {
+    margin-top: 18px !important;
+    gap: 10px !important;
+  }
+  :global(.podcast-studio-page) .hero .dockWrap {
+    margin-top: 16px !important;
+  }
+}
