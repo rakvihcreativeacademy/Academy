@@ -1,4 +1,5 @@
 'use client';
+import { useReadOnly } from '@/components/AdminReadOnly';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { ExternalLink, Instagram, Pencil, Plus, Save, Trash2, X, Youtube } from 'lucide-react';
@@ -28,6 +29,7 @@ export default function AdminVideoFeeds({
   initialItems: VideoFeedItem[];
   setupNeeded: boolean;
 }) {
+  const ro = useReadOnly();
   const [settings, setSettings] = useState<VideoFeedSettings>(initialSettings);
   const [items, setItems] = useState<VideoFeedItem[]>(initialItems);
   const [tab, setTab] = useState<VideoPlatform>('youtube');
@@ -210,7 +212,7 @@ export default function AdminVideoFeeds({
               type="button"
               role="switch"
               aria-checked={settings.section_enabled}
-              disabled={setupNeeded || savingSettings}
+              disabled={ro || setupNeeded || savingSettings}
               className={'cms-switch' + (settings.section_enabled ? ' on' : '')}
               onClick={() => persistSettings({ ...settings, section_enabled: !settings.section_enabled })}
             >
@@ -221,7 +223,7 @@ export default function AdminVideoFeeds({
               type="button"
               role="switch"
               aria-checked={settings.youtube_enabled}
-              disabled={setupNeeded || savingSettings || !settings.section_enabled}
+              disabled={ro || setupNeeded || savingSettings || !settings.section_enabled}
               className={'cms-switch' + (settings.youtube_enabled ? ' on' : '')}
               onClick={() => persistSettings({ ...settings, youtube_enabled: !settings.youtube_enabled })}
             >
@@ -232,7 +234,7 @@ export default function AdminVideoFeeds({
               type="button"
               role="switch"
               aria-checked={settings.instagram_enabled}
-              disabled={setupNeeded || savingSettings || !settings.section_enabled}
+              disabled={ro || setupNeeded || savingSettings || !settings.section_enabled}
               className={'cms-switch' + (settings.instagram_enabled ? ' on' : '')}
               onClick={() => persistSettings({ ...settings, instagram_enabled: !settings.instagram_enabled })}
             >
@@ -254,7 +256,7 @@ export default function AdminVideoFeeds({
             <input
               value={settings.section_title}
               maxLength={120}
-              disabled={setupNeeded}
+              disabled={ro || setupNeeded}
               onChange={e => setSettings(s => ({ ...s, section_title: e.target.value }))}
               placeholder="Video Feeds"
             />
@@ -264,12 +266,12 @@ export default function AdminVideoFeeds({
             <input
               value={settings.section_subtitle}
               maxLength={300}
-              disabled={setupNeeded}
+              disabled={ro || setupNeeded}
               onChange={e => setSettings(s => ({ ...s, section_subtitle: e.target.value }))}
               placeholder="Watch studio reels, student edits, and behind-the-scenes work."
             />
           </label>
-          <button type="submit" className="button small" disabled={setupNeeded || savingSettings}>
+          <button type="submit" className="button small" disabled={ro || setupNeeded || savingSettings}>
             <Save size={15} /> {savingSettings ? 'Saving…' : 'Save heading'}
           </button>
         </form>
@@ -321,7 +323,7 @@ export default function AdminVideoFeeds({
               <input
                 required
                 maxLength={160}
-                disabled={setupNeeded || adding}
+                disabled={ro || setupNeeded || adding}
                 value={title}
                 onChange={e => setTitle(e.target.value)}
                 placeholder={tab === 'youtube' ? 'e.g. Student Showreel 2026' : 'e.g. Behind the Scenes on Set'}
@@ -333,7 +335,7 @@ export default function AdminVideoFeeds({
                 required
                 type="url"
                 maxLength={1000}
-                disabled={setupNeeded || adding}
+                disabled={ro || setupNeeded || adding}
                 value={url}
                 onChange={e => setUrl(e.target.value)}
                 placeholder={tab === 'youtube' ? 'https://www.youtube.com/watch?v=...' : 'https://www.instagram.com/reel/...'}
@@ -346,17 +348,17 @@ export default function AdminVideoFeeds({
               Short caption (optional)
               <input
                 maxLength={300}
-                disabled={setupNeeded || adding}
+                disabled={ro || setupNeeded || adding}
                 value={caption}
                 onChange={e => setCaption(e.target.value)}
                 placeholder="Optional 1-line note shown below the video"
               />
             </label>
             <label className="cms-checkbox" style={{ alignSelf: 'end', paddingBottom: 10 }}>
-              <input type="checkbox" checked={enabled} disabled={setupNeeded || adding} onChange={e => setEnabled(e.target.checked)} />
+              <input type="checkbox" checked={enabled} disabled={ro || setupNeeded || adding} onChange={e => setEnabled(e.target.checked)} />
               Show immediately (On)
             </label>
-            <button type="submit" className="button" disabled={setupNeeded || adding} style={{ alignSelf: 'end' }}>
+            <button type="submit" className="button" disabled={ro || setupNeeded || adding} style={{ alignSelf: 'end' }}>
               <Plus size={16} /> {adding ? 'Adding…' : tab === 'youtube' ? 'Add YouTube video' : 'Add Instagram reel'}
             </button>
           </div>
@@ -416,10 +418,10 @@ export default function AdminVideoFeeds({
                         <input value={editCaption} maxLength={300} onChange={e => setEditCaption(e.target.value)} />
                       </label>
                       <div className="vf-admin-edit-actions">
-                        <button type="button" className="button small" disabled={busy} onClick={() => handleUpdate(item)}>
+                        <button type="button" className="button small" disabled={ro || busy} onClick={() => handleUpdate(item)}>
                           <Save size={14} /> {busy ? 'Saving…' : 'Save changes'}
                         </button>
-                        <button type="button" className="button secondary small" disabled={busy} onClick={() => setEditId(null)}>
+                        <button type="button" className="button secondary small" disabled={ro || busy} onClick={() => setEditId(null)}>
                           <X size={14} /> Cancel
                         </button>
                       </div>
@@ -443,7 +445,7 @@ export default function AdminVideoFeeds({
                           type="button"
                           role="switch"
                           aria-checked={item.enabled}
-                          disabled={busy}
+                          disabled={ro || busy}
                           className={'cms-switch' + (item.enabled ? ' on' : '')}
                           onClick={() => handleToggle(item)}
                         >
@@ -453,10 +455,10 @@ export default function AdminVideoFeeds({
                         <a href={item.url} target="_blank" rel="noopener noreferrer" className="act" title="Open link">
                           <ExternalLink size={15} />
                         </a>
-                        <button type="button" className="act" title="Edit video" disabled={busy} onClick={() => startEdit(item)}>
+                        <button type="button" className="act" title="Edit video" disabled={ro || busy} onClick={() => startEdit(item)}>
                           <Pencil size={15} />
                         </button>
-                        <button type="button" className="act danger" title="Delete video" disabled={busy} onClick={() => handleDelete(item)}>
+                        <button type="button" className="act danger" title="Delete video" disabled={ro || busy} onClick={() => handleDelete(item)}>
                           <Trash2 size={15} />
                         </button>
                       </div>

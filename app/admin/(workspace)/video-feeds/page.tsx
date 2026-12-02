@@ -1,4 +1,6 @@
 import AdminVideoFeeds from '@/components/AdminVideoFeeds';
+import { ReadOnlyProvider } from '@/components/AdminReadOnly';
+import { canEdit } from '@/lib/admin-access';
 import { requirePageAccess } from '@/lib/cms/server';
 import { configured } from '@/lib/supabase/config';
 import { DEFAULT_VIDEO_FEED_SETTINGS, type VideoFeedItem, type VideoFeedSettings } from '@/lib/video-feeds';
@@ -36,10 +38,12 @@ export default async function AdminVideoFeedsPage() {
     : DEFAULT_VIDEO_FEED_SETTINGS;
 
   return (
+    <ReadOnlyProvider readOnly={!canEdit(admin.access, 'video-feeds')}>
     <AdminVideoFeeds
       initialSettings={initialSettings}
       initialItems={(itemsRes.data ?? []) as VideoFeedItem[]}
       setupNeeded={setupNeeded}
     />
+    </ReadOnlyProvider>
   );
 }

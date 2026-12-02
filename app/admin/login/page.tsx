@@ -32,7 +32,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
       </div>
     </header>
 
-    <section className="al2-main">
+    <section className="al2-main al2-center">
       <div className="al2-copy">
         <p className="al2-kicker"><i /> Control room</p>
         <h1 className="al2-title">Run the whole studio<br /><em>from one calm place.</em></h1>

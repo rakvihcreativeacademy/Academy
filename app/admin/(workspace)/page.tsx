@@ -1,6 +1,7 @@
 import Link from '@/components/SiteLink';
 import {ArrowUpRight,GraduationCap,Mic,Clapperboard,FolderOpen,Briefcase,Inbox,CheckCircle2,FileText} from 'lucide-react';
-import DashboardRail from '@/components/DashboardRail';
+import QuickActions from '@/components/QuickActions';
+import DashboardReport from '@/components/DashboardReport';
 import {requireAdmin} from '@/lib/cms/server';
 import {defaultContent} from '@/lib/cms/defaults';
 import {pageKeys,type ContentRecord} from '@/lib/cms/schema';
@@ -20,9 +21,9 @@ const shownPages=pages.filter(p=>!HIDDEN.includes(p.key));const visible=records.
   {access.role==='sub_admin'&&!denied&&<p className="adm-role-note">You&rsquo;re signed in as a sub-admin. The sidebar shows the sections you can open.</p>}
  <header className="overview-heading"><div><span className="overview-breadcrumb">WORKSPACE / OVERVIEW</span><h1>Dashboard</h1><p>A clear view of your academy, content and conversations.</p></div><Link className="overview-primary" href="/admin/projects/new">Add student work <ArrowUpRight size={16}/></Link></header>
  {(enquiries.error||projects.error||content.error)&&<div className="notice">Database setup needs attention. <Link href="/admin/setup">Complete setup →</Link></div>}
- <div className="overview-stats">{[{title:'Total enquiries',value:enquiries.count??'—',icon:Inbox,note:'Admissions, studio & production'},{title:'Published projects',value:projects.count??'—',icon:FolderOpen,note:'Visible in the student showcase'},{title:'Published pages',value:`${published} / ${shownPages.length}`,icon:CheckCircle2,note:'Managed from your workspace'},{title:'Unpublished drafts',value:pending,icon:FileText,note:'Saved changes ready for review'}].map(m=><article key={m.title}><div><span>{m.title}</span><m.icon size={17}/></div><strong>{m.value}</strong><p>{m.note}</p></article>)}</div>
+ <DashboardReport db={db} access={access} />
  <div className="overview-columns"><section className="overview-content-panel"><header><div><h2>Website content</h2><p>Everything your audience sees, organised in one place.</p></div><span className="overview-count">{shownPages.length} pages</span></header><div className="overview-table-labels"><span>PAGE</span><span>STATUS</span><span>ITEMS</span><span/></div><div className="overview-content-rows">{shownPages.map(page=>{const record=records.find(r=>r.key===page.key);const doc=record?.draft??defaultContent[page.key];const count=doc.sections.reduce((n,s)=>n+s.items.length,0);const changed=record?.published&&JSON.stringify(record.draft)!==JSON.stringify(record.published);return <Link className="overview-content-row" key={page.key} href={'/admin/content?page='+page.key}><div className="overview-page-info"><span className="overview-page-thumb">{doc.banner.image?<img src={doc.banner.image} alt=""/>:<page.icon size={22}/>}</span><span><strong>{page.title}</strong><small>{page.description}</small></span></div><span className={'overview-status'+(record?.published&&!changed?' live':'')}><i/>{changed?'Draft changes':record?.published?'Published':record?'Draft':'Not published'}</span><span className="overview-item-count">{count}</span><span className="overview-edit">Edit <ArrowUpRight size={15}/></span></Link>;})}</div><footer><CheckCircle2 size={14}/><span>Changes go live only when you publish a page.</span></footer></section>
- <DashboardRail pages={shownPages.map(page=>{const record=records.find(r=>r.key===page.key);const changed=record?.published&&JSON.stringify(record.draft)!==JSON.stringify(record.published);return {key:page.key,title:page.title,state:changed?'changed':record?.published?'live':record?'draft':'empty'} as const;})} enquiries={latest.data??[]} enquiriesFailed={!!latest.error}/></div>
+ <QuickActions access={access} /></div>
  <div className="overview-bottom-note"><span className="overview-live-dot"/>Your changes are saved securely in your RAKVIH Digital workspace.</div>
  </main>;
 }

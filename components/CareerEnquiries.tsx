@@ -1,4 +1,5 @@
 'use client';
+import { useReadOnly } from '@/components/AdminReadOnly';
 import { useMemo, useState, useTransition } from 'react';
 import { MessageCircle, Phone, Search, Trash2 } from 'lucide-react';
 import { deleteCareerEnquiry, updateCareerEnquiry } from '@/actions/careers';
@@ -11,6 +12,7 @@ const STATUSES = ['new', 'contacted', 'closed'] as const;
 const fmt = (d: string) => new Date(d).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 export default function CareerEnquiries({ rows: initial, setupNeeded }: { rows: CareerEnquiry[]; setupNeeded: boolean }) {
+  const ro = useReadOnly();
   const [rows, setRows] = useState(initial);
   const [q, setQ] = useState('');
   const [view, setView] = useState<'all' | CareerEnquiry['status']>('all');
@@ -51,7 +53,7 @@ export default function CareerEnquiries({ rows: initial, setupNeeded }: { rows: 
               <div className={own.top}>
                 <span className={styles.av}>{r.name.slice(0, 1).toUpperCase()}</span>
                 <div><b>{r.name}</b><small>{fmt(r.created_at)} · {r.interest}</small></div>
-                <select value={r.status} disabled={pending} onChange={e => setStatus(r, e.target.value as CareerEnquiry['status'])} className={own[r.status]} aria-label="Status">
+                <select value={r.status} disabled={ro || pending} onChange={e => setStatus(r, e.target.value as CareerEnquiry['status'])} className={own[r.status]} aria-label="Status">
                   {STATUSES.map(s => <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>)}
                 </select>
               </div>
@@ -60,7 +62,7 @@ export default function CareerEnquiries({ rows: initial, setupNeeded }: { rows: 
                 <a href={`tel:${r.phone.replace(/\s/g, '')}`}><Phone size={14} /> {r.phone}</a>
                 {r.email && <a href={`mailto:${r.email}`}>{r.email}</a>}
                 <a href={whatsappLink(`Hello ${r.name}, thanks for contacting RAKVIH Digital about careers.`, r.phone.replace(/\D/g, '').replace(/^(?!91)(\d{10})$/, '91$1'))} target="_blank" rel="noopener noreferrer" className={own.wa}><MessageCircle size={14} /> Reply on WhatsApp</a>
-                <button type="button" className={own.del} disabled={pending} onClick={() => remove(r)}><Trash2 size={14} /> Delete</button>
+                <button type="button" className={own.del} disabled={ro || pending} onClick={() => remove(r)}><Trash2 size={14} /> Delete</button>
               </div>
             </article>
           ))}

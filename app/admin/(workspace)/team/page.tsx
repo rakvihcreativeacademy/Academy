@@ -9,15 +9,16 @@ export const metadata = { title: 'Team & access' };
 export default async function TeamPage() {
   const { db, user } = await requirePageAccess('owner', '/admin/team');
   const { data, error } = await db.from('admins')
-    .select('user_id, role, permissions, display_name, email, created_at')
+    .select('user_id, role, permissions, edit_permissions, display_name, email, created_at')
     .order('created_at', { ascending: true });
   const setupNeeded = Boolean(error);
-  const rows = (data ?? []) as { user_id: string; role: string; permissions: string[] | null; display_name: string | null; email: string | null; created_at: string }[];
+  const rows = (data ?? []) as { user_id: string; role: string; permissions: string[] | null; edit_permissions?: string[] | null; display_name: string | null; email: string | null; created_at: string }[];
   const subAdmins: SubAdmin[] = rows.filter(r => r.role === 'sub_admin').map(r => ({
     id: r.user_id,
     name: r.display_name || r.email || 'Sub-admin',
     email: r.email || '',
     permissions: (r.permissions ?? []).filter(isSection),
+    edit: (r.edit_permissions ?? r.permissions ?? []).filter(isSection),
     createdAt: r.created_at,
   }));
   const owners = rows.filter(r => r.role === 'owner').map(r => r.email || (r.user_id === user.id ? user.email : '') || 'Owner');

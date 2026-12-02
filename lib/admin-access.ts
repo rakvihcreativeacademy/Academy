@@ -13,7 +13,8 @@ export const ADMIN_SECTIONS = [
 
 export type AdminSection = typeof ADMIN_SECTIONS[number]['key'];
 export type AdminRole = 'owner' | 'sub_admin';
-export type AdminAccess = { role: AdminRole; permissions: AdminSection[] };
+/** permissions = sections they can open; edit = sections they can also change (subset). */
+export type AdminAccess = { role: AdminRole; permissions: AdminSection[]; edit: AdminSection[] };
 
 export const SECTION_KEYS = ADMIN_SECTIONS.map(s => s.key) as AdminSection[];
 
@@ -30,4 +31,10 @@ export function sectionForContent(page: string): AdminSection | null {
 export function canAccess(access: AdminAccess, section: AdminSection | AdminSection[]) {
   if (access.role === 'owner') return true;
   return (Array.isArray(section) ? section : [section]).some(s => access.permissions.includes(s));
+}
+
+/** Can change (save / approve / delete) in this section. */
+export function canEdit(access: AdminAccess, section: AdminSection | AdminSection[]) {
+  if (access.role === 'owner') return true;
+  return (Array.isArray(section) ? section : [section]).some(s => access.edit.includes(s));
 }

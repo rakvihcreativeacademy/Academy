@@ -8,8 +8,8 @@ import { createServiceClient } from '@/lib/supabase/service';
 type Result = { ok: true } | { ok: false; error: string };
 
 /** Registrations and Students both work with course_payments; fee settings also belong to Courses. */
-async function adminDb(section: AdminSection | AdminSection[] = ['registrations', 'students']) {
-  return requireAdmin(section);
+async function adminDb(section: AdminSection | AdminSection[] = ['registrations', 'students'], mode: 'edit' | 'view' = 'edit') {
+  return requireAdmin(section, mode);
 }
 
 const OfferingSchema = z.object({
@@ -90,7 +90,7 @@ export async function deleteCoursePayment(paymentId: string): Promise<Result> {
 export async function getAadhaarSignedUrl(docPath: string): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
   if (!docPath || !docPath.startsWith('aadhaar/')) return { ok: false, error: 'Invalid document path.' };
   try {
-    await adminDb();
+    await adminDb(['registrations', 'students'], 'view'); // opening a document is read-only
     const service = createServiceClient();
     const { data, error } = await service.storage.from('student-documents').createSignedUrl(docPath, 300);
     if (error || !data?.signedUrl) return { ok: false, error: 'Could not open Aadhaar document.' };

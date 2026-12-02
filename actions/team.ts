@@ -13,6 +13,7 @@ const createSchema = z.object({
   email: z.email('Enter a valid email address.').max(254).transform(v => v.toLowerCase()),
   password: z.string().min(10, 'Password must be at least 10 characters.').max(128),
   permissions: sections.min(1, 'Choose at least one section they can open.'),
+  edit: sections.default([]),
 });
 
 function fail(e: unknown): Result {
@@ -21,7 +22,7 @@ function fail(e: unknown): Result {
 }
 
 /** Owner creates a new sub-admin login with the chosen sections. */
-export async function createSubAdmin(input: { name: string; email: string; password: string; permissions: string[] }): Promise<Result> {
+export async function createSubAdmin(input: { name: string; email: string; password: string; permissions: string[]; edit?: string[] }): Promise<Result> {
   try {
     const data = createSchema.parse(input);
     const { db, user: owner } = await requireOwner();
@@ -43,13 +44,14 @@ export async function createSubAdmin(input: { name: string; email: string; passw
       user_id: created.user.id,
       role: 'sub_admin',
       permissions: data.permissions,
+      edit_permissions: data.edit.filter(k => data.permissions.includes(k)),
       display_name: data.name,
       email: data.email,
       created_by: owner.id,
     });
     if (error) {
       await service.auth.admin.deleteUser(created.user.id); // don't leave an orphan login behind
-      return { ok: false, error: 'Access could not be saved. Has supabase/008_sub_admins.sql been run?' };
+      return { ok: false, error: 'Access could not be saved. Have supabase/008_sub_admins.sql and 015_access_levels.sql been run?' };
     }
     revalidatePath('/admin/team');
     return { ok: true, message: `${data.name} can now sign in at /admin/login.` };
@@ -57,15 +59,16 @@ export async function createSubAdmin(input: { name: string; email: string; passw
 }
 
 /** Owner changes which sections a sub-admin can open. */
-export async function updateSubAdminAccess(userId: string, permissions: string[]): Promise<Result> {
+export async function updateSubAdminAccess(userId: string, permissions: string[], edit: string[] = []): Promise<Result> {
   try {
     const id = z.uuid().parse(userId);
     const perms = sections.parse(permissions);
+    const editPerms = sections.parse(edit).filter(k => perms.includes(k));
     const { db } = await requireOwner();
     const { data, error } = await db.from('admins')
-      .update({ permissions: perms, updated_at: new Date().toISOString() })
+      .update({ permissions: perms, edit_permissions: editPerms, updated_at: new Date().toISOString() })
       .eq('user_id', id).eq('role', 'sub_admin').select('user_id');
-    if (error || !data?.length) return { ok: false, error: 'Access could not be updated.' };
+    if (error || !data?.length) return { ok: false, error: 'Access could not be updated. Has supabase/015_access_levels.sql been run?' };
     revalidatePath('/admin/team');
     return { ok: true, message: 'Access updated.' };
   } catch (e) { return fail(e); }

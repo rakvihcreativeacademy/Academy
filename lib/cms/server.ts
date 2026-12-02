@@ -5,7 +5,7 @@ import { createPublicClient } from '@/lib/supabase/public';
 import { contentSchema, type PageKey } from './schema';
 import { defaultContent } from './defaults';
 import { redirect } from 'next/navigation';
-import { canAccess, isSection, type AdminAccess, type AdminRole, type AdminSection } from '@/lib/admin-access';
+import { canAccess, canEdit, isSection, type AdminAccess, type AdminRole, type AdminSection } from '@/lib/admin-access';
 export async function getPageContent(key: PageKey) {
   if (!configured) return defaultContent[key];
   try {
@@ -22,18 +22,23 @@ type AdminDb = Awaited<ReturnType<typeof createAdminClient>>;
 
 /** Role + sections for a signed-in admin. Before 008_sub_admins.sql is run every admin counts as an owner. */
 export async function getAdminAccess(db: AdminDb, userId: string): Promise<AdminAccess> {
-  const { data, error } = await db.from('admins').select('role, permissions').eq('user_id', userId).maybeSingle();
-  if (error || !data || !('role' in data)) return { role: 'owner', permissions: [] };
+  type Row = { role?: string; permissions?: string[] | null; edit_permissions?: string[] | null };
+  let res = await db.from('admins').select('role, permissions, edit_permissions').eq('user_id', userId).maybeSingle();
+  if (res.error) res = await db.from('admins').select('role, permissions').eq('user_id', userId).maybeSingle(); // before 015_access_levels.sql
+  const data = res.data as Row | null;
+  if (res.error || !data || !data.role) return { role: 'owner', permissions: [], edit: [] };
   const role: AdminRole = data.role === 'sub_admin' ? 'sub_admin' : 'owner';
-  const permissions = ((data.permissions as string[] | null) ?? []).filter(isSection);
-  return { role, permissions };
+  const permissions = (data.permissions ?? []).filter(isSection);
+  // before 015 every section they could open was also editable
+  const edit = 'edit_permissions' in data ? (data.edit_permissions ?? []).filter(isSection) : permissions;
+  return { role, permissions, edit };
 }
 
 /**
  * Signed-in admin check for server actions and pages.
  * Pass a section (or any of several) to also require access to it; owners always pass.
  */
-export async function requireAdmin(section?: AdminSection | AdminSection[]) {
+export async function requireAdmin(section?: AdminSection | AdminSection[], mode: 'edit' | 'view' = 'edit') {
   if (!configured) throw new Error('Add Supabase credentials to .env.local first.');
   const db = await createAdminClient();
   const {data:{user}} = await db.auth.getUser();
@@ -42,6 +47,7 @@ export async function requireAdmin(section?: AdminSection | AdminSection[]) {
   if (error || !data) throw new Error('Admin access is required.');
   const access = await getAdminAccess(db, user.id);
   if (section && !canAccess(access, section)) throw new Error('You do not have access to this section. Ask the main admin to give you access.');
+  if (section && mode === 'edit' && !canEdit(access, section)) throw new Error('You have view-only access to this section. Ask the main admin for edit access.');
   return { db, user, access };
 }
 

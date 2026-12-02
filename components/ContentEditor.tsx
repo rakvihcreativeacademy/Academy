@@ -1,4 +1,5 @@
 'use client';
+import { useReadOnly } from '@/components/AdminReadOnly';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import Link from '@/components/SiteLink';
@@ -13,6 +14,7 @@ function ImageField({value,onChange,disabled,onBusy}:{value:string;onChange:(v:s
   return <div className="cms-image-field"><Field label="Image path or HTTPS URL" value={value} onChange={onChange}/>{value&&<img src={value} alt="Selected content preview" />}<label className="cms-upload">{busy?'Uploading…':'Upload JPG, PNG or WEBP · max 5 MB'}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={disabled||busy} onChange={async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>5242880||!['image/jpeg','image/png','image/webp'].includes(file.type)){toast.error('Use JPG, PNG or WEBP up to 5 MB.');return;}setBusy(true);onBusy?.(true);try{const f=new FormData();f.set('file',file);const r=await uploadContentImage(f);if(r.ok)onChange(r.url);else toast.error(r.error);}catch{toast.error('Upload failed. Please retry.');}finally{setBusy(false);onBusy?.(false);e.target.value='';}}}/></label></div>;
 }
 export default function ContentEditor({records,connected,initialPage='courses',embedded=false}:{records:ContentRecord[];connected:boolean;initialPage?:PageKey;embedded?:boolean}) {
+  const ro = useReadOnly();
   const [key,setKey]=useState<PageKey>(initialPage);
   const [drafts,setDrafts]=useState<Record<PageKey,PageContent>>(()=>Object.fromEntries(pageKeys.map(k=>[k,records.find(r=>r.key===k)?.draft??defaultContent[k]])) as Record<PageKey,PageContent>);
   const [revisions,setRevisions]=useState(()=>Object.fromEntries(pageKeys.map(k=>[k,records.find(r=>r.key===k)?.revision??0])));
@@ -39,8 +41,8 @@ export default function ContentEditor({records,connected,initialPage='courses',e
   const offCount = courseEntries.filter(c => !c.enabled).length;
   const shownCourses = courseEntries.filter(c => courseFilter === 'all' ? true : courseFilter === 'off' ? !c.enabled : c.enabled && c.courseStatus === courseFilter);
 
-  return <div className={embedded?"cms-layout cms-embedded":"cms-layout"}>{!embedded&&<aside className="cms-sidebar"><p className="v-eyebrow">WEBSITE MANAGER</p><h1>Make it<br /><em>your own.</em></h1><nav aria-label="Content pages">{pageKeys.map(k=><button key={k} type="button" className={key===k?'active':''} onClick={()=>{setKey(k);setStatus('');}}>{names[k]}{dirty[k]?' •':''}</button>)}</nav><Link href="/admin">← Enquiries & projects</Link><Link href="/admin/projects/new">+ Add student work</Link><p>Drafts stay private. Publish when your page is ready.</p></aside>}<div className="cms-editor"><header className="cms-toolbar"><div><span className="v-eyebrow">WEBSITE CONTENT</span><h1>{names[key]}</h1><p role="status">{uploadCount?'Uploading image…':status||'Add content and photos, save a draft, then publish to your website.'}</p></div><div><Link href={'/'+key} target="_blank" rel="noopener noreferrer">View page ↗</Link><button className="button secondary" disabled={busy||uploadCount>0||!connected} onClick={()=>save(false)}>Save draft</button><button className="button" disabled={busy||uploadCount>0||!connected} onClick={()=>save(true)}>{busy?'Saving…':'Publish page'}</button></div></header>{!connected&&<p className="notice">Setup preview: add credentials to .env.local and run supabase/SETUP_ALL.sql to enable saving and uploads. You can explore the editor now.</p>}
-    <fieldset disabled={busy}>
+  return <div className={embedded?"cms-layout cms-embedded":"cms-layout"}>{!embedded&&<aside className="cms-sidebar"><p className="v-eyebrow">WEBSITE MANAGER</p><h1>Make it<br /><em>your own.</em></h1><nav aria-label="Content pages">{pageKeys.map(k=><button key={k} type="button" className={key===k?'active':''} onClick={()=>{setKey(k);setStatus('');}}>{names[k]}{dirty[k]?' •':''}</button>)}</nav><Link href="/admin">← Enquiries & projects</Link><Link href="/admin/projects/new">+ Add student work</Link><p>Drafts stay private. Publish when your page is ready.</p></aside>}<div className="cms-editor"><header className="cms-toolbar"><div><span className="v-eyebrow">WEBSITE CONTENT</span><h1>{names[key]}</h1><p role="status">{uploadCount?'Uploading image…':status||'Add content and photos, save a draft, then publish to your website.'}</p></div><div><Link href={'/'+key} target="_blank" rel="noopener noreferrer">View page ↗</Link><button className="button secondary" disabled={ro||busy||uploadCount>0||!connected} onClick={()=>save(false)}>Save draft</button><button className="button" disabled={ro||busy||uploadCount>0||!connected} onClick={()=>save(true)}>{busy?'Saving…':'Publish page'}</button></div></header>{!connected&&<p className="notice">Setup preview: add credentials to .env.local and run supabase/SETUP_ALL.sql to enable saving and uploads. You can explore the editor now.</p>}
+    <fieldset disabled={ro || busy}>
     {key === 'courses' && courseEntries.length > 0 && (
       <section className="cms-course-board" aria-label="Course live, upcoming and visibility controls">
         <div className="cms-course-board-head">
@@ -100,7 +102,7 @@ export default function ContentEditor({records,connected,initialPage='courses',e
         {dirty[key] && (
           <div className="cms-course-board-foot">
             <span>You have unpublished course status changes.</span>
-            <button type="button" className="button" disabled={busy || uploadCount > 0 || !connected} onClick={() => save(true)}>
+            <button type="button" className="button" disabled={ro || busy || uploadCount > 0 || !connected} onClick={() => save(true)}>
               {busy ? 'Publishing…' : 'Publish changes to website'}
             </button>
           </div>

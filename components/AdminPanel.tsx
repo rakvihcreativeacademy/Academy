@@ -1,4 +1,5 @@
 "use client";
+import { useReadOnly } from '@/components/AdminReadOnly';
 import { useMemo, useState, useTransition } from 'react';
 import Link from '@/components/SiteLink';
 import { toast } from 'sonner';
@@ -23,6 +24,7 @@ const waNumber = (phone: string) => { const d = phone.replace(/\D/g, ''); return
 const csvCell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
 export default function AdminPanel({ email, enquiries, projects, signOut, initialTab='enquiries', embedded=false }: { initialTab?:'enquiries'|'projects'; embedded?:boolean; email: string; enquiries: Enquiry[]; projects: Project[]; signOut: () => Promise<void> }) {
+  const ro = useReadOnly();
   const [tab, setTab] = useState<'enquiries' | 'projects'>(initialTab);
   const [rows, setRows] = useState(enquiries);
   const [items, setItems] = useState(projects);
@@ -123,7 +125,7 @@ export default function AdminPanel({ email, enquiries, projects, signOut, initia
                   <span className="enq-interest">{r.interest}</span>
                   <ChevronDown size={18} className="chev" />
                 </button>
-                <select value={r.status} onChange={e => patch(r, { status: e.target.value as Status })} className={'status-select st-' + r.status} aria-label={`Status for ${r.name}`}>
+                <select disabled={ro} value={r.status} onChange={e => patch(r, { status: e.target.value as Status })} className={'status-select st-' + r.status} aria-label={`Status for ${r.name}`}>
                   {statuses.map(s => <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>)}
                 </select>
                 <a className="act wa" href={whatsappLink(`Hi ${r.name.split(' ')[0]}, thank you for your enquiry about ${r.interest} at ${site.name}. `, waNumber(r.phone))} target="_blank" rel="noopener noreferrer" title="Reply on WhatsApp"><MessageCircle size={17} /></a>
@@ -139,9 +141,9 @@ export default function AdminPanel({ email, enquiries, projects, signOut, initia
                   {r.message && <div className="wide"><dt>Message</dt><dd>{r.message}</dd></div>}
                 </dl>
                 <label>Internal notes
-                  <textarea defaultValue={r.notes ?? ''} maxLength={2000} rows={2} placeholder="e.g. Called on Monday, wants weekend batch" onBlur={e => e.target.value !== (r.notes ?? '') && patch(r, { notes: e.target.value })} />
+                  <textarea readOnly={ro} defaultValue={r.notes ?? ''} maxLength={2000} rows={2} placeholder="e.g. Called on Monday, wants weekend batch" onBlur={e => e.target.value !== (r.notes ?? '') && patch(r, { notes: e.target.value })} />
                 </label>
-                <button className="text-link danger-link" onClick={() => remove(r)}><Trash2 size={15} /> Delete enquiry</button>
+                <button className="text-link danger-link" disabled={ro} onClick={() => remove(r)}><Trash2 size={15} /> Delete enquiry</button>
               </div>}
             </article>)}
           </div>}
@@ -152,11 +154,11 @@ export default function AdminPanel({ email, enquiries, projects, signOut, initia
             {items.map(p => <div key={p.id} className="proj-row">
               <span className="proj-logo">{p.logo_url ? <img src={p.logo_url} alt="" /> : p.title.slice(0, 2).toUpperCase()}</span>
               <span className="proj-info"><strong>{p.title}</strong><small>{p.category || 'Uncategorised'} · {fmt(p.created_at)}</small></span>
-              <Link href={`/admin/projects/${p.id}`} className="text-link">Edit</Link><select value={p.status} onChange={e => projectStatus(p, e.target.value)} className={'status-select st-' + p.status} aria-label={`Status for ${p.title}`}>
+              <Link href={`/admin/projects/${p.id}`} className="text-link">Edit</Link><select disabled={ro} value={p.status} onChange={e => projectStatus(p, e.target.value)} className={'status-select st-' + p.status} aria-label={`Status for ${p.title}`}>
                 <option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option>
               </select>
               {p.status === 'published' && <Link className="act" href={'/projects/' + p.id} target="_blank" title="View on website"><ExternalLink size={17} /></Link>}
-              <button className="act" onClick={() => removeProject(p)} title="Delete project"><Trash2 size={17} /></button>
+              <button className="act" disabled={ro} onClick={() => removeProject(p)} title="Delete project"><Trash2 size={17} /></button>
             </div>)}
           </div>}
       </>}

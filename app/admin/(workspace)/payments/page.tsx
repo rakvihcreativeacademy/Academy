@@ -1,4 +1,6 @@
 import AdminPayments from '@/components/AdminPayments';
+import { ReadOnlyProvider } from '@/components/AdminReadOnly';
+import { canEdit } from '@/lib/admin-access';
 import { requirePageAccess } from '@/lib/cms/server';
 import { DEFAULT_VIDEO_EDITING_OFFERING, type CourseOffering, type CoursePayment } from '@/lib/payments';
 
@@ -6,7 +8,7 @@ export const metadata = { title: 'Course Registrations' };
 export const dynamic = 'force-dynamic';
 
 export default async function AdminPaymentsPage() {
-  const { db } = await requirePageAccess('registrations', '/admin/payments');
+  const { db, access } = await requirePageAccess('registrations', '/admin/payments');
   const [offeringRes, paymentsRes] = await Promise.all([
     db.from('course_offerings').select('*').eq('slug', 'video-editing').maybeSingle(),
     db.from('course_payments').select('*').order('created_at', { ascending: false }).limit(200),
@@ -30,10 +32,12 @@ export default async function AdminPaymentsPage() {
   const initialPayments = (paymentsRes.data ?? []) as CoursePayment[];
 
   return (
+    <ReadOnlyProvider readOnly={!canEdit(access, 'registrations')}>
     <AdminPayments
       initialOffering={initialOffering}
       initialPayments={initialPayments}
       setupNeeded={setupNeeded}
     />
+    </ReadOnlyProvider>
   );
 }
