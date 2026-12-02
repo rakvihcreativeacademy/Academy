@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from '@/components/SiteLink';
-import { ArrowUpRight, LockKeyhole, GraduationCap, Mic, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, LockKeyhole, GraduationCap, LogIn, Mic, ShieldCheck, UserPlus } from 'lucide-react';
 import AuthForm from '@/components/AuthForm';
 import { redirect } from 'next/navigation';
 import { configured } from '@/lib/supabase/config';
@@ -34,25 +34,34 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
     }
   }
 
+  const registerHref = next ? `/register?next=${encodeURIComponent(next)}` : '/register';
+
   return (
     <main className="lg-page">
       <section className="lg-visual" aria-hidden="true">
         <img src="/images/banners/neon-login.jpg" alt="" />
         <div className="lg-visual-copy">
-          <p className="pm-label on-dark"><span className="pm-dot" /> The RAKVIH Digital creative space</p>
+          <p className="pm-label on-dark"><span className="pm-dot" /> RAKVIH Digital · Studio &amp; Academy</p>
           <h2>Your next chapter<br /><em>starts with you.</em></h2>
           <ul>
             <li><GraduationCap size={16} /> Enroll in live hands-on courses</li>
-            <li><Mic size={16} /> Book Podcast Studio recording slots</li>
+            <li><Mic size={16} /> Book 4K Podcast Studio recording slots</li>
             <li><ShieldCheck size={16} /> Quick verification &amp; direct team support</li>
           </ul>
         </div>
       </section>
       <section className="lg-form" aria-labelledby="lg-title">
         <div className="lg-card">
-          <p className="pm-label"><span className="pm-dot" /> Account login</p>
-          <h1 id="lg-title">Good to have you back.</h1>
-          <p className="lg-desc">Sign in to register for courses or book the Podcast Studio.</p>
+          <div className="lg-mode-tabs" role="navigation" aria-label="Account mode">
+            <span className="lg-mode-tab active" aria-current="page">
+              <LogIn size={14} aria-hidden="true" /> Sign In
+            </span>
+            <Link href={registerHref} className="lg-mode-tab">
+              <UserPlus size={14} aria-hidden="true" /> Sign Up
+            </Link>
+          </div>
+          <h1 id="lg-title">Welcome <em>back.</em></h1>
+          <p className="lg-desc">Sign in to access courses, syllabi, and Podcast Studio bookings.</p>
           {!configured && (
             <p className="lg-notice" role="status">
               <LockKeyhole size={15} /> Account sign-in is being prepared. Please contact RAKVIH Digital.
@@ -61,11 +70,11 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <AuthForm next={next} />
           <div className="lg-foot">
             <span>New to RAKVIH Digital?</span>
-            <Link href={next ? `/register?next=${encodeURIComponent(next)}` : '/register'} className="pm-link">
+            <Link href={registerHref} className="pm-link">
               Create an account <ArrowUpRight size={13} />
             </Link>
           </div>
-          <p className="lg-secure"><LockKeyhole size={13} /> RAKVIH Digital</p>
+          <p className="lg-secure"><ShieldCheck size={13} /> Encrypted session · RAKVIH Digital</p>
         </div>
       </section>
     </main>

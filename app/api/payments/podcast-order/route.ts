@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
-import { PODCAST_PACKAGES, podcastBookingSchema } from '@/lib/podcast-studio';
+import { PODCAST_PACKAGES, computeStudioPricing, podcastBookingSchema } from '@/lib/podcast-studio';
 import {
   BOOKED_SLOT_CONFLICT_MESSAGE,
   isPodcastSlotBooked,
@@ -54,7 +54,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const amountPaise = Math.round(pkg.priceInr * 100);
+    const pricing = computeStudioPricing(pkg.priceInr);
+    const amountPaise = pricing.totalPaise;
     const receipt = `pod_${Date.now()}_${crypto.randomBytes(2).toString('hex')}`;
     const order = await createRazorpayOrder({
       amountPaise,
@@ -63,6 +64,9 @@ export async function POST(req: Request) {
       notes: {
         type: 'podcast_booking',
         package_id: pkg.id,
+        base_inr: pricing.baseInr.toFixed(2),
+        gst_18_inr: pricing.gstInr.toFixed(2),
+        total_inr: pricing.totalInr.toFixed(2),
         preferred_date: d.preferredDate,
         preferred_time: d.preferredTime,
         customer_name: d.name,

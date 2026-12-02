@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, MessageCircle, Layers, Clock3, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Award, MessageCircle, Layers, Clock3 } from 'lucide-react';
 import Link from '@/components/SiteLink';
 import { site, whatsappLink } from '@/lib/site';
 
@@ -130,7 +130,7 @@ export default function CourseDial({ items }: { items: DialCourse[] }) {
             <ul className="pm-dial-facts">
               <li><Layers size={15} /> {c.details.length} modules</li>
               <li><Clock3 size={15} /> Project-based learning</li>
-              <li><Sparkles size={15} /> Completion certificate</li>
+              <li><Award size={15} /> Completion certificate</li>
             </ul>
             <p className="pm-dial-sub">What you’ll learn</p>
             <ul className="pm-dial-mods">{c.details.map((m, k) => <li key={m} style={{ '--k': k } as React.CSSProperties}><span className="pm-num">{String(k + 1).padStart(2, '0')}</span>{m}</li>)}</ul>

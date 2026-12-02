@@ -1,6 +1,11 @@
 import { z } from 'zod';
 
-export type PackageId = 'starter-session' | 'complete-production';
+export type PackageId =
+  | 'studio-essential'
+  | 'creator-basic'
+  | 'podcast-professional'
+  | 'creator-growth'
+  | 'elite-production';
 
 export type StudioPackage = {
   id: PackageId;
@@ -58,59 +63,69 @@ export const STUDIO_HIGHLIGHTS: StudioHighlight[] = [
 
 export const STUDIO_FACILITY_PILLARS: FacilityPillar[] = [
   {
-    id: 'audio',
+    id: 'podcast-studio',
     number: '01',
     icon: 'mic',
-    title: 'Broadcast Audio & Microphones',
-    tag: 'Vocal Clarity',
-    description: 'Studio dynamic mics on clean boom arms with crisp multi-track capture.',
-    specs: ['Up to 4 broadcast dynamic mics', 'Isolated multitrack WAV + headphones'],
+    title: 'Premium podcast studio',
+    tag: '650+ sq. ft.',
+    description:
+      '650+ sq. ft. studio, approximately 90% soundproof environment, centralized air conditioning and multiple recording setups.',
+    specs: ['650+ sq. ft. · ~90% soundproof environment', 'Centralized AC & multiple recording setups'],
   },
   {
-    id: 'video',
+    id: 'creative-space',
     number: '02',
     icon: 'video',
-    title: 'Multi-Camera 4K Video Setup',
-    tag: 'Visual Production',
-    description: 'Multi-angle 4K cameras framed cleanly for YouTube and vertical reels.',
-    specs: ['Up to 3 synchronized 4K cameras', '16:9 YouTube & 9:16 Reels framing'],
+    title: 'Creative production space',
+    tag: '900+ sq. ft.',
+    description:
+      '900+ sq. ft. creative space for reels, product photography, model and fashion shoots, corporate videos, brand campaigns, interviews, YouTube and educational content.',
+    specs: ['Reels, product, model & fashion shoots', 'Corporate videos, brand campaigns, YouTube & edu content'],
   },
   {
-    id: 'acoustics',
+    id: 'equipment',
     number: '03',
-    icon: 'sun',
-    title: 'Acoustic Treatment & Studio Lighting',
-    tag: 'Room & Look',
-    description: 'Echo-controlled room paired with soft broadcast lighting and mood accents.',
-    specs: ['Full acoustic wall treatment', 'Soft key lighting + brand RGB accents'],
+    icon: 'sliders',
+    title: 'Professional equipment',
+    tag: 'Broadcast Gear',
+    description:
+      'Single, dual and triple camera setups; professional microphones, audio mixer, monitoring equipment, multi-person recording, lighting, live switching and teleprompter.',
+    specs: ['Single, dual & triple camera setups', 'Pro mics, mixer, lighting, live switching & teleprompter'],
   },
   {
-    id: 'comfort',
+    id: 'guest-crew',
     number: '04',
     icon: 'users',
-    title: 'Interview & Discussion Seating',
-    tag: 'Comfortable Set',
-    description: 'Calm, air-conditioned set configured for solo, duo, or 4-speaker panels.',
-    specs: ['Table or lounge seating setup', 'Quiet Bengaluru studio + prep space'],
+    title: 'Guest and crew facilities',
+    tag: 'Comfort & Backup',
+    description:
+      'Reception, waiting lounge, guest seating, green room and crew holding space. Dedicated 5 KW generator with up to eight hours of backup.',
+    specs: ['Reception, waiting lounge, green room & crew space', 'Dedicated 5 KW generator (up to 8 hours backup)'],
   },
   {
-    id: 'support',
+    id: 'sets-styling',
     number: '05',
-    icon: 'sliders',
-    title: 'On-Site Studio Engineer',
-    tag: 'Zero Guesswork',
-    description: 'Our technician handles mic levels, framing, and recording while you talk.',
-    specs: ['Pre-session audio & light check', 'Same-day raw file offload'],
+    icon: 'sun',
+    title: 'Podcast sets and styling',
+    tag: 'Sets & Props',
+    description:
+      'Three premium sets currently available; six additional sets coming soon, with up to 36 background combinations planned. Available props include cups, mugs, chairs, tables, floor mats, decorative and lifestyle accessories.',
+    specs: ['3 live sets · 6 more coming (up to 36 combos)', 'Props: cups, mugs, chairs, tables, mats & decor'],
   },
-  {
-    id: 'post',
-    number: '06',
-    icon: 'scissors',
-    title: 'Post-Production, Editing & Mastering',
-    tag: 'Ready to Publish',
-    description: 'Complete multi-cam editing, audio cleanup, colour grade, and social reels.',
-    specs: ['Multi-cam edit & colour grading', 'Audio mastering + captioned reels'],
-  },
+];
+
+export const STUDIO_SERVICES: string[] = [
+  'Podcast recording',
+  'Interviews',
+  'YouTube production',
+  'Educational videos',
+  'Personal branding',
+  'Product photography',
+  'Model shoots',
+  'Corporate and brand videos',
+  'Social media reels',
+  'Editing',
+  'Thumbnail design',
 ];
 
 export const STUDIO_SESSION_FLOW = [
@@ -132,7 +147,7 @@ export const STUDIO_AUDIENCES: StudioAudienceCard[] = [
       'Launch a new podcast or elevate an existing show with multi-camera 4K visuals, crisp dialogue and effortless batch recording.',
     image: '/images/podcast/interview-session.webp',
     fit: ['1–4 Speakers', '4K Multi-Cam', 'YouTube Ready'],
-    recommendedPackage: 'complete-production',
+    recommendedPackage: 'creator-growth',
   },
   {
     id: 'entrepreneurs',
@@ -145,7 +160,7 @@ export const STUDIO_AUDIENCES: StudioAudienceCard[] = [
       'Record founder stories, industry conversations and authority-building video clips without managing cameras, lights or editing teams.',
     image: '/images/podcast/business-session.webp',
     fit: ['Founder Series', 'Full Episode + Reels', 'Turnkey Delivery'],
-    recommendedPackage: 'complete-production',
+    recommendedPackage: 'podcast-professional',
   },
   {
     id: 'corporate',
@@ -158,7 +173,7 @@ export const STUDIO_AUDIENCES: StudioAudienceCard[] = [
       'Produce leadership interviews, partner roundtables, internal announcements and branded B2B audio-video series in a controlled set.',
     image: '/images/podcast/corporate-companies.webp',
     fit: ['Brand Lighting', 'Panel Discussions', 'On-Site Tech'],
-    recommendedPackage: 'complete-production',
+    recommendedPackage: 'elite-production',
   },
   {
     id: 'coaches',
@@ -171,7 +186,7 @@ export const STUDIO_AUDIENCES: StudioAudienceCard[] = [
       'Ideal for educators, mentors and institutions recording lesson modules, Q&A explainers, expert panels and student conversations.',
     image: '/images/podcast/educational-institutions.webp',
     fit: ['Teleprompter Option', 'Batch Sessions', 'Clear Audio'],
-    recommendedPackage: 'starter-session',
+    recommendedPackage: 'creator-basic',
   },
   {
     id: 'influencers',
@@ -184,7 +199,7 @@ export const STUDIO_AUDIENCES: StudioAudienceCard[] = [
       'Shoot high-retention talk segments, guest collaborations and punchy vertical clips in a polished studio setting that stands out.',
     image: '/images/podcast/youtubers-influencers.webp',
     fit: ['9:16 Vertical Framing', 'Captioned Shorts', 'Fast Turnaround'],
-    recommendedPackage: 'complete-production',
+    recommendedPackage: 'creator-growth',
   },
   {
     id: 'agencies',
@@ -197,65 +212,133 @@ export const STUDIO_AUDIENCES: StudioAudienceCard[] = [
       'Bring your clients or guests into a ready-to-roll Bengaluru studio with reliable audio/video stems and flexible half-day or full-day slots.',
     image: '/images/podcast/marketing-agencies.webp',
     fit: ['Multitrack Stems', 'Same-Day Raw Offload', 'Half / Full Day'],
-    recommendedPackage: 'starter-session',
+    recommendedPackage: 'studio-essential',
   },
 ];
 
 /**
- * Two core Bengaluru-benchmarked podcast studio packages:
- * 1. Studio Session (Record & Go) — ₹3,999 / 2-hour plug-and-play multi-cam & audio session
- * 2. Complete Episode Production — ₹9,999 / episode (3-hour guided shoot + full edit, mix & 3 reels)
+ * Five Customer Packages (all prices exclude 18% GST).
  */
 export const PODCAST_PACKAGES: StudioPackage[] = [
   {
-    id: 'starter-session',
-    code: 'PACKAGE 01',
-    name: 'Studio Session (Record & Go)',
-    badge: 'Plug & Play Studio',
-    priceInr: 3999,
-    billingLabel: 'per 2-hour session',
-    durationLabel: '2 Hours Studio Access · Extra hour ₹1,500/hr',
-    idealFor: 'Creators & teams with their own editor',
+    id: 'studio-essential',
+    code: '01',
+    name: 'Studio Essential',
+    badge: 'Space Only',
+    priceInr: 3000,
+    billingLabel: '/ hour',
+    durationLabel: 'Excl. 18% GST · Own equipment',
+    idealFor: 'Independent creators with their own equipment',
     summary:
-      'Walk in with your guests and record with broadcast microphones, 4K multi-camera angles, studio lighting and an on-site technician — leave with all raw files the same day.',
+      'For independent creators with their own equipment. Recording equipment and editing are not included.',
     features: [
-      '2 hours private access to our acoustic-treated studio',
-      'Up to 4 speakers with broadcast dynamic mics & headphones',
-      'Multi-camera 4K video + isolated multitrack WAV audio',
-      'Professional softbox key, fill & ambient studio lighting',
-      'On-site technician for mic gain, camera framing & setup',
-      'Same-day raw data transfer to your drive or cloud link',
+      'Studio access with available backdrops and props',
+      'Centralized air conditioning',
+      'Green room, waiting lounge and reception',
+      'On-site technical support',
+      'Recording equipment and editing are not included',
     ],
     defaultFormat: 'Multi-Camera Video + Audio Podcast',
-    defaultDuration: '2 Hours (Standard Session)',
-    defaultAddons: ['Same-Day Raw Offload', 'Studio Lighting / Brand Mood'],
-    ctaLabel: 'Select Studio Session',
+    defaultDuration: '1 Hour (Studio Session)',
+    defaultAddons: ['Studio Lighting / Brand Mood'],
+    ctaLabel: 'Select Studio Essential',
   },
   {
-    id: 'complete-production',
-    code: 'PACKAGE 02',
-    name: 'Complete Episode Production',
-    badge: 'Most Popular · Shoot + Edit',
-    priceInr: 9999,
-    billingLabel: 'per episode (shoot + full edit)',
-    durationLabel: '3-Hour Shoot + Post-Production in 3–5 Days',
-    idealFor: 'Founders, YouTubers & brands wanting ready-to-publish output',
+    id: 'creator-basic',
+    code: '02',
+    name: 'Creator Basic',
+    badge: 'Solo & Beginners',
+    priceInr: 11999,
+    billingLabel: '/ episode',
+    durationLabel: 'Excl. 18% GST · 1 Hr + 1 Edit + 2 Reels',
+    idealFor: 'Beginners and solo creators',
     summary:
-      'Our turnkey podcast package: a relaxed 3-hour guided shoot plus full multi-cam episode editing, colour grading, audio mixing & mastering, and 3 vertical reels.',
-    featured: true,
+      'For beginners and solo creators — one hour of studio access with two-camera recording, one edited episode and two reels.',
     features: [
-      '3-hour studio slot (setup calibration + up to 75 min episode)',
-      'Up to 4 speakers · broadcast mics & multi-camera 4K capture',
-      'Custom brand lighting mood + dedicated studio technician',
-      'Full episode multi-cam video edit & cinematic colour grading',
-      'Audio noise cleanup, mixing & broadcast loudness mastering',
-      '3 vertical Reels / YouTube Shorts cuts with dynamic captions',
-      'Cloud delivery within 3–5 business days (1 revision included)',
+      '1 hour of studio access',
+      'Two-camera recording with professional lighting and audio',
+      'Technical assistance throughout the session',
+      '1 edited episode (up to 45 minutes)',
+      'Audio enhancement, colour correction & intro/outro integration',
+      '2 social media reels',
     ],
     defaultFormat: 'Multi-Camera Video + Audio Podcast',
-    defaultDuration: '3 Hours (Complete Production Slot)',
+    defaultDuration: '1 Hour (Studio Session)',
     defaultAddons: ['Full Episode Editing', 'Vertical Reels / Shorts Cuts', 'Studio Lighting / Brand Mood'],
-    ctaLabel: 'Select Complete Production',
+    ctaLabel: 'Select Creator Basic',
+  },
+  {
+    id: 'podcast-professional',
+    code: '03',
+    name: 'Podcast Professional',
+    badge: '3-Cam Interview',
+    priceInr: 16999,
+    billingLabel: '/ episode',
+    durationLabel: 'Excl. 18% GST · 1 Hr + 1 Edit + 2 Reels',
+    idealFor: 'Professional interviews and business owners',
+    summary:
+      'For professional interviews and business owners — three-camera setup with one edited episode and two reels.',
+    features: [
+      '1 hour of studio access',
+      'Three-camera setup with professional lighting and audio',
+      'Technical assistance throughout the session',
+      '1 edited episode (up to 45 minutes)',
+      '2 social media reels',
+      'Full post-production (audio, colour grading, intro/outro & branding)',
+    ],
+    defaultFormat: 'Multi-Camera Video + Audio Podcast',
+    defaultDuration: '1 Hour (Studio Session)',
+    defaultAddons: ['Full Episode Editing', 'Vertical Reels / Shorts Cuts', 'Studio Lighting / Brand Mood'],
+    ctaLabel: 'Select Podcast Professional',
+  },
+  {
+    id: 'creator-growth',
+    code: '04',
+    name: 'Creator Growth',
+    badge: 'Recommended',
+    priceInr: 34999,
+    billingLabel: '/ package',
+    durationLabel: 'Excl. 18% GST · 3 Hrs + 2 Edits + 4 Reels',
+    idealFor: 'Regular creators & multi-episode batching',
+    summary:
+      'Recommended for regular creators — three hours of studio access with two edited episodes and four reels.',
+    featured: true,
+    features: [
+      '3 hours of studio access',
+      'Three-camera setup with professional lighting and audio',
+      'Technical assistance throughout the session',
+      '2 edited episodes (up to 45 minutes each)',
+      '4 social media reels',
+      'Full post-production (audio, colour grading, intro/outro & branding)',
+    ],
+    defaultFormat: 'Multi-Camera Video + Audio Podcast',
+    defaultDuration: '3 Hours (Creator Growth)',
+    defaultAddons: ['Full Episode Editing', 'Vertical Reels / Shorts Cuts', 'Studio Lighting / Brand Mood'],
+    ctaLabel: 'Select Creator Growth',
+  },
+  {
+    id: 'elite-production',
+    code: '05',
+    name: 'Elite Production',
+    badge: 'Bulk & Season',
+    priceInr: 74999,
+    billingLabel: '/ package',
+    durationLabel: 'Excl. 18% GST · 8 Hrs + 4 Edits + 8 Reels',
+    idealFor: 'Established podcasters and bulk production',
+    summary:
+      'For established podcasters and bulk production — eight hours of studio access with four edited episodes and eight reels.',
+    features: [
+      '8 hours of studio access',
+      'Three-camera setup with professional lighting and audio',
+      'Technical assistance throughout the session',
+      '4 edited episodes (up to 45 minutes each)',
+      '8 social media reels',
+      'Full post-production (audio, colour grading, intro/outro & branding)',
+    ],
+    defaultFormat: 'Multi-Camera Video + Audio Podcast',
+    defaultDuration: 'Full-Day (8 Hours)',
+    defaultAddons: ['Full Episode Editing', 'Vertical Reels / Shorts Cuts', 'Studio Lighting / Brand Mood'],
+    ctaLabel: 'Select Elite Production',
   },
 ];
 
@@ -274,8 +357,9 @@ export const SPEAKER_COUNTS = [
 ] as const;
 
 export const DURATION_OPTIONS = [
+  '1 Hour (Studio Session)',
   '2 Hours (Standard Session)',
-  '3 Hours (Complete Production Slot)',
+  '3 Hours (Creator Growth)',
   'Half-Day (4 Hours)',
   'Full-Day (8 Hours)',
   'Monthly / Multi-Episode Retainer',
@@ -302,6 +386,22 @@ export const APPLICANT_ROLES = [
   'Other / Independent Creator',
 ] as const;
 
+export const STUDIO_GST_RATE = 0.18;
+
+export function computeStudioPricing(baseInr: number) {
+  const basePaise = Math.round(baseInr * 100);
+  const gstPaise = Math.round(basePaise * STUDIO_GST_RATE);
+  const totalPaise = basePaise + gstPaise;
+  return {
+    baseInr,
+    gstInr: gstPaise / 100,
+    totalInr: totalPaise / 100,
+    basePaise,
+    gstPaise,
+    totalPaise,
+  };
+}
+
 export function formatPackageInr(amount: number) {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
@@ -310,8 +410,23 @@ export function formatPackageInr(amount: number) {
   }).format(amount);
 }
 
+export function formatExactInr(amount: number) {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
+
 export const podcastBookingSchema = z.object({
-  packageId: z.enum(['starter-session', 'complete-production']),
+  packageId: z.enum([
+    'studio-essential',
+    'creator-basic',
+    'podcast-professional',
+    'creator-growth',
+    'elite-production',
+  ]),
   name: z.string().trim().min(2, 'Please enter your full name.').max(120),
   phone: z.string().trim().regex(/^[+()0-9 -]{8,20}$/, 'Please enter a valid mobile / WhatsApp number.'),
   email: z.email('Please enter a valid email address.').max(254),

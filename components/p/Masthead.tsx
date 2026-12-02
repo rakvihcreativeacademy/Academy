@@ -8,11 +8,14 @@ import {
   CalendarDays,
   GraduationCap,
   House,
+  LayoutGrid,
   LogIn,
   LogOut,
   MessageCircle,
   Mic,
   Briefcase,
+  UserPlus,
+  X,
 } from 'lucide-react';
 import Link from '@/components/SiteLink';
 import StudentAuthDialog, { type StudentAuthMode } from './StudentAuthDialog';
@@ -24,7 +27,26 @@ const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 // '/projects' (Student Work) is hidden from the header for now — the page itself still works. Remove it here to show it again.
 const hiddenInHeader = new Set(['/about', '/projects']);
 const headerNav = nav.filter(l => !hiddenInHeader.has(l.href));
-const NAV_ICONS: Record<string, typeof House> = { '/': House, '/courses': GraduationCap, '/podcast-studio': Mic, '/upcoming': CalendarDays, '/careers': Briefcase, '/contact': MessageCircle };
+const NAV_ICONS: Record<string, typeof House> = {
+  '/': House,
+  '/courses': GraduationCap,
+  '/podcast-studio': Mic,
+  '/upcoming': CalendarDays,
+  '/careers': Briefcase,
+  '/contact': MessageCircle,
+};
+
+const BOTTOM_PRIMARY = [
+  { href: '/', label: 'Home', icon: House },
+  { href: '/courses', label: 'Courses', icon: GraduationCap },
+  { href: '/podcast-studio', label: 'Studio', icon: Mic },
+  { href: '/upcoming', label: 'Upcoming', icon: CalendarDays },
+];
+
+const BOTTOM_MORE = [
+  { href: '/careers', label: 'Careers', icon: Briefcase },
+  { href: '/contact', label: 'Contact', icon: MessageCircle },
+];
 
 type LoggedInStudent = {
   email: string;
@@ -45,38 +67,43 @@ function toStudent(user: { email?: string | null; user_metadata?: Record<string,
   return { email: user.email, name, initials };
 }
 
-/** Masthead: brand · glass nav capsule (with a dedicated Home button and a sliding active pill) · Account / Apply. */
+/** Masthead: brand · desktop glass nav capsule · Account / Apply · mobile Swiggy-style bottom navigation bar. */
 export default function Masthead() {
   const router = useRouter();
   const [path, setPath] = useState('');
-  const [open, setOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const pathname = usePathname();
   const [authMode, setAuthMode] = useState<StudentAuthMode | null>(null);
 
-  useEffect(() => setAuthMode(null), [pathname]);
+  useEffect(() => {
+    setAuthMode(null);
+    setMoreOpen(false);
+    setPath(pathname || window.location.pathname);
+  }, [pathname]);
 
   const openAuth = (mode: StudentAuthMode) => {
-    setOpen(false);
+    setMoreOpen(false);
     setAuthMode(mode);
   };
+
   // other components (e.g. the course gate) can open the popup: window.dispatchEvent(new CustomEvent('rk:open-auth', { detail: 'register' }))
   useEffect(() => {
     const onOpen = (e: Event) => openAuth((e as CustomEvent).detail === 'login' ? 'login' : 'register');
     window.addEventListener('rk:open-auth', onOpen);
     return () => window.removeEventListener('rk:open-auth', onOpen);
   });
+
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [student, setStudent] = useState<LoggedInStudent | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
-  const [glide, setGlide] = useState(false); // no slide on page load — the pill appears in place, then glides on hover
-  const btn = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
+  const [glide, setGlide] = useState(false);
   const capsule = useRef<HTMLElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setPath(window.location.pathname); }, []);
   const active = (href: string) => href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+  const moreActive = moreOpen || BOTTOM_MORE.some(item => active(item.href));
 
   // Detect signed-in student via Supabase auth and stay synced across login/logout
   useEffect(() => {
@@ -119,6 +146,23 @@ export default function Masthead() {
     };
   }, [userMenuOpen]);
 
+  // Close mobile More sheet on Escape or desktop resize
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMoreOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth > 1240) setMoreOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [moreOpen]);
+
   const handleSignOut = async () => {
     if (!configured || signingOut) return;
     setSigningOut(true);
@@ -127,43 +171,28 @@ export default function Masthead() {
       await supabase.auth.signOut();
       setStudent(null);
       setUserMenuOpen(false);
-      setOpen(false);
+      setMoreOpen(false);
       router.refresh();
     } finally {
       setSigningOut(false);
     }
   };
 
-  // Sliding pill: sits under the current page, glides to whichever item is hovered.
+  // Sliding pill: sits under the current page, glides to whichever item is hovered (desktop).
   const place = (el: HTMLElement | null | undefined) => {
     if (!el || !capsule.current) { setPill(null); return; }
     const c = capsule.current.getBoundingClientRect(), r = el.getBoundingClientRect();
     setPill({ x: r.left - c.left, w: r.width });
   };
   const home = () => place(capsule.current?.querySelector<HTMLElement>('a[aria-current="page"]'));
-  useIso(() => { home(); const f = () => home(); window.addEventListener('resize', f); document.fonts?.ready.then(f); const t = window.setTimeout(() => setGlide(true), 400); return () => { window.removeEventListener('resize', f); clearTimeout(t); }; }, [path]);
-
-  useEffect(() => {
-    if (!open) return;
-    window.__lenis?.stop();
-    const root = document.documentElement, hadMedia = root.classList.contains('hdr-media');
-    root.classList.remove('hdr-media');
-    const prev = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = 'hidden';
-    const close = () => { setOpen(false); btn.current?.focus(); };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-      if (e.key !== 'Tab') return;
-      const items = [btn.current, ...Array.from(panel.current?.querySelectorAll<HTMLElement>('a[href],button') ?? [])].filter(Boolean) as HTMLElement[];
-      const first = items[0], last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    };
-    const onResize = () => { if (window.innerWidth > 1240) setOpen(false); };
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('resize', onResize);
-    return () => { window.__lenis?.start(); document.documentElement.style.overflow = prev; if (hadMedia) root.classList.add('hdr-media'); window.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); };
-  }, [open]);
+  useIso(() => {
+    home();
+    const f = () => home();
+    window.addEventListener('resize', f);
+    document.fonts?.ready.then(f);
+    const t = window.setTimeout(() => setGlide(true), 400);
+    return () => { window.removeEventListener('resize', f); clearTimeout(t); };
+  }, [path]);
 
   const firstName = student?.name.split(/\s+/)[0] || 'Student';
 
@@ -224,54 +253,109 @@ export default function Masthead() {
             )}
           </div>
         ) : (
-          <button type="button" className="pm-head-login" aria-haspopup="dialog" onClick={() => openAuth('login')}><LogIn size={14} strokeWidth={2} /> <span>Login</span></button>
+          <>
+            <button type="button" className="pm-head-login" aria-haspopup="dialog" onClick={() => openAuth('login')}>
+              <LogIn size={14} strokeWidth={2} /> <span>Login</span>
+            </button>
+            <button type="button" className="pm-mob-login" aria-haspopup="dialog" onClick={() => openAuth('login')}>
+              <LogIn size={13} strokeWidth={2} /> <span>Login</span>
+            </button>
+          </>
         )}
         {!student && <button type="button" className="pm-btn sm" aria-haspopup="dialog" onClick={() => openAuth('register')}>Register <ArrowUpRight size={14} /></button>}
-        <button ref={btn} type="button" className="pm-burger" aria-expanded={open} aria-controls="pm-menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(o => !o)}>
-          <span>{open ? 'Close' : 'Menu'}</span><i aria-hidden="true" />
-        </button>
       </div>
     </header>
-    {open && <div className="pm-menu" id="pm-menu" ref={panel} role="dialog" aria-modal="true" aria-label="Site menu">
-      <p className="pm-menu-kicker"><span className="pm-dot" /> Menu</p>
-      <nav className="pm-menu-nav" aria-label="Mobile">
-        {headerNav.map((l, i) => {
-          const on = active(l.href);
-          return <Link key={l.href} href={l.href} className={'pm-menu-link' + (on ? ' active' : '')} aria-current={on ? 'page' : undefined}
-            style={{ '--i': i } as React.CSSProperties} onClick={() => setOpen(false)}>
-            <span>{l.href === '/' && <House size={18} strokeWidth={1.8} />}<span className="pm-menu-stack"><span>{l.label}</span></span></span>
-            {on ? <i className="pm-menu-here">You’re here</i> : <ArrowUpRight size={18} className="pm-menu-arrow" />}
-          </Link>;
-        })}
-      </nav>
-      <div className="pm-menu-foot">
-        {student ? (
-          <div className="pm-menu-student">
-            <div className="pm-menu-student-info">
-              <span className="pm-user-av lg" aria-hidden="true">{student.initials}</span>
-              <div className="pm-user-meta">
-                <span className="pm-user-status"><i aria-hidden="true" /> Signed in</span>
-                <strong>{student.name}</strong>
-                <small>{student.email}</small>
+
+    {/* Mobile More Bottom Sheet (Careers, Contact, Account — clean icon + label only, no descriptions) */}
+    {moreOpen && (
+      <div
+        className="pm-bnav-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-label="More navigation"
+        onClick={e => { if (e.target === e.currentTarget) setMoreOpen(false); }}
+      >
+        <div className="pm-bnav-sheet">
+          <div className="pm-bnav-sheet-head">
+            <span className="pm-bnav-sheet-handle" aria-hidden="true" />
+            <button type="button" className="pm-bnav-sheet-close" aria-label="Close" onClick={() => setMoreOpen(false)}>
+              <X size={16} />
+            </button>
+          </div>
+          <div className="pm-bnav-sheet-grid">
+            {BOTTOM_MORE.map(({ href, label, icon: Icon }) => {
+              const on = active(href);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={'pm-bnav-sheet-tile' + (on ? ' active' : '')}
+                  aria-current={on ? 'page' : undefined}
+                  onClick={() => setMoreOpen(false)}
+                >
+                  <span className="pm-bnav-sheet-ico" aria-hidden="true"><Icon size={19} strokeWidth={1.9} /></span>
+                  <span>{label}</span>
+                </Link>
+              );
+            })}
+          </div>
+          {student ? (
+            <div className="pm-bnav-sheet-account">
+              <div className="pm-bnav-sheet-user">
+                <span className="pm-user-av" aria-hidden="true">{student.initials}</span>
+                <div>
+                  <strong>{student.name}</strong>
+                  <small>{student.email}</small>
+                </div>
               </div>
-            </div>
-            <div className="pm-menu-cta">
-              <button type="button" className="pm-btn ghost on-dark pm-menu-login" style={{ gridColumn: '1 / -1' }} disabled={signingOut} onClick={handleSignOut}>
+              <button type="button" className="pm-bnav-sheet-signout" disabled={signingOut} onClick={handleSignOut}>
                 <LogOut size={15} /> {signingOut ? 'Signing out…' : 'Sign Out'}
               </button>
             </div>
-          </div>
-        ) : (
-          <div className="pm-menu-cta">
-            <button type="button" className="pm-btn" aria-haspopup="dialog" onClick={() => openAuth('register')}>Register <ArrowUpRight size={14} /></button>
-            <button type="button" className="pm-btn ghost on-dark pm-menu-login" aria-haspopup="dialog" onClick={() => openAuth('login')}><LogIn size={15} /> Login</button>
-          </div>
-        )}
-        <div className="pm-menu-meta">
-          <span>{site.whatsappDisplay}</span>
-          <span>{site.location.split(',')[0]}, India</span>
+          ) : (
+            <div className="pm-bnav-sheet-auth">
+              <button type="button" className="pm-bnav-auth-primary" onClick={() => openAuth('register')}>
+                <UserPlus size={15} /> Register
+              </button>
+              <button type="button" className="pm-bnav-auth-ghost" onClick={() => openAuth('login')}>
+                <LogIn size={15} /> Login
+              </button>
+            </div>
+          )}
         </div>
       </div>
-    </div>}
+    )}
+
+    {/* Swiggy-style Mobile Bottom Navigation Bar (≤ 1240px only, desktop untouched) */}
+    <nav className="pm-bnav" aria-label="Mobile bottom navigation">
+      {BOTTOM_PRIMARY.map(({ href, label, icon: Icon }) => {
+        const on = !moreOpen && active(href);
+        return (
+          <Link
+            key={href}
+            href={href}
+            className={'pm-bnav-item' + (on ? ' active' : '')}
+            aria-current={on ? 'page' : undefined}
+            onClick={() => setMoreOpen(false)}
+          >
+            <span className="pm-bnav-ico" aria-hidden="true">
+              <Icon size={20} strokeWidth={on ? 2.2 : 1.8} />
+            </span>
+            <span className="pm-bnav-label">{label}</span>
+          </Link>
+        );
+      })}
+      <button
+        type="button"
+        className={'pm-bnav-item' + (moreActive ? ' active' : '')}
+        aria-expanded={moreOpen}
+        onClick={() => setMoreOpen(v => !v)}
+      >
+        <span className="pm-bnav-ico" aria-hidden="true">
+          <LayoutGrid size={20} strokeWidth={moreActive ? 2.2 : 1.8} />
+        </span>
+        <span className="pm-bnav-label">More</span>
+      </button>
+    </nav>
   </>;
 }

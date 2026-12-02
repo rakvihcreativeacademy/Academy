@@ -63,8 +63,11 @@
 .btnSun:hover { filter: brightness(1.12); transform: translateY(-2px); }
 
 /* columns */
-.grid { display: grid; grid-template-columns: 1.5fr 1fr 1.3fr 1.1fr; gap: 32px; padding-block: clamp(30px, 3.4vw, 44px); }
-.about p { margin: 12px 0 0; max-width: 38ch; color: var(--mute); font-size: .88rem; line-height: 1.6; }
+.grid { display: grid; grid-template-columns: 1.75fr 1fr 1.2fr 1.1fr; gap: 32px; padding-block: clamp(30px, 3.4vw, 44px); }
+.about p { margin: 10px 0 0; max-width: 48ch; color: var(--mute); font-size: .86rem; line-height: 1.62; }
+.about .tagline { margin-top: 14px; color: #fff; font-size: .96rem; font-weight: 650; letter-spacing: -.01em; line-height: 1.4; }
+.about .services { margin-top: 8px; color: var(--neon); font-size: .78rem; font-weight: 600; letter-spacing: .01em; line-height: 1.55; }
+.about .desc { margin-top: 10px; color: var(--mute); font-size: .85rem; line-height: 1.65; }
 .about .parent { margin-top: 10px; font-size: .8rem; color: #77747d; }
 .brand {
   display: inline-flex;
@@ -113,6 +116,68 @@
 }
 .apply:hover { background: var(--grad); border-color: transparent; color: #fff !important; transform: none !important; }
 .apply:hover svg { color: #fff; }
+
+.addressLine {
+  align-items: flex-start !important;
+  line-height: 1.55 !important;
+}
+.addressLine svg {
+  margin-top: 3px;
+}
+.inlineLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.pipe {
+  color: rgba(139, 92, 255, .55);
+  font-weight: 600;
+}
+
+/* brand closing strip */
+.closingStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding-block: 18px;
+  border-top: 1px solid var(--line);
+}
+.closingLine {
+  margin: 0;
+  color: #fff;
+  font-size: .96rem;
+  font-weight: 650;
+  letter-spacing: -.01em;
+}
+.closingLine em {
+  font-style: normal;
+  background: linear-gradient(90deg, #b898ff, #3ad6ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+.closingMeta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  color: #cfc9ec;
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+.closingMeta i {
+  font-style: normal;
+  color: var(--neon);
+}
+.closingMeta a:hover {
+  color: var(--neon);
+}
 
 /* bottom bar */
 .bottom {

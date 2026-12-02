@@ -27,7 +27,6 @@ import {
   Scissors,
   ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
   Sun,
   UserPlus,
   Users,
@@ -43,8 +42,11 @@ import {
   SPEAKER_COUNTS,
   STUDIO_AUDIENCES,
   STUDIO_FACILITY_PILLARS,
+  STUDIO_SERVICES,
   STUDIO_SESSION_FLOW,
   TIME_SLOTS,
+  computeStudioPricing,
+  formatExactInr,
   formatPackageInr,
   type FacilityPillar,
   type PackageId,
@@ -53,6 +55,7 @@ import {
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/client';
 import { site, whatsappLink } from '@/lib/site';
+import TermsConsent from '@/components/TermsConsent';
 import styles from './PodcastStudioExperience.module.css';
 
 function FacilityIcon({ name }: { name: FacilityPillar['icon'] }) {
@@ -83,7 +86,7 @@ function AudienceIcon({ name }: { name: StudioAudienceCard['icon'] }) {
     case 'graduation':
       return <GraduationCap size={21} strokeWidth={1.85} />;
     case 'sparkles':
-      return <Sparkles size={21} strokeWidth={1.85} />;
+      return <Video size={21} strokeWidth={1.85} />;
     case 'megaphone':
       return <Megaphone size={21} strokeWidth={1.85} />;
   }
@@ -109,7 +112,7 @@ function splitSlotLabel(slot: string) {
 }
 
 export default function PodcastStudioExperience({
-  facilitiesEyebrow = 'Our studio facilities',
+  facilitiesEyebrow = 'Studio facilities',
   facilitiesTitle = 'Everything you need to record like a pro.',
   facilitiesDescription = 'Whether you are starting your first podcast or producing professional business content, walk in to an acoustically treated space with broadcast audio, 4K multi-camera video, studio lighting and technical support ready.',
   audienceEyebrow = 'Our community',
@@ -139,19 +142,20 @@ export default function PodcastStudioExperience({
     }
   }, [authChecked, isSignedIn]);
 
-  const [selectedPkgId, setSelectedPkgId] = useState<PackageId>('complete-production');
+  const [selectedPkgId, setSelectedPkgId] = useState<PackageId>('creator-growth');
   const [applicantRole, setApplicantRole] = useState<string>(APPLICANT_ROLES[0]);
   const [showName, setShowName] = useState('');
-  const [format, setFormat] = useState<string>(PODCAST_PACKAGES[1].defaultFormat);
+  const [format, setFormat] = useState<string>(PODCAST_PACKAGES[3].defaultFormat);
   const [speakers, setSpeakers] = useState<string>(SPEAKER_COUNTS[1]);
-  const [duration, setDuration] = useState<string>(PODCAST_PACKAGES[1].defaultDuration);
+  const [duration, setDuration] = useState<string>(PODCAST_PACKAGES[3].defaultDuration);
   const [preferredDate, setPreferredDate] = useState('');
   const [timeSlot, setTimeSlot] = useState<string>(TIME_SLOTS[1]);
-  const [addons, setAddons] = useState<string[]>(PODCAST_PACKAGES[1].defaultAddons);
+  const [addons, setAddons] = useState<string[]>(PODCAST_PACKAGES[3].defaultAddons);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [notes, setNotes] = useState('');
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [stageText, setStageText] = useState('');
   const [error, setError] = useState('');
@@ -272,8 +276,12 @@ export default function PodcastStudioExperience({
   }, [preferredDate, loadSlotsForDate]);
 
   const selectedPackage = useMemo(
-    () => PODCAST_PACKAGES.find(p => p.id === selectedPkgId) ?? PODCAST_PACKAGES[1],
+    () => PODCAST_PACKAGES.find(p => p.id === selectedPkgId) ?? PODCAST_PACKAGES[3],
     [selectedPkgId],
+  );
+  const selectedPricing = useMemo(
+    () => computeStudioPricing(selectedPackage.priceInr),
+    [selectedPackage.priceInr],
   );
 
   const freeSlotsCount = useMemo(
@@ -343,6 +351,10 @@ export default function PodcastStudioExperience({
     }
     if (!timeSlot || bookedSlots.includes(timeSlot)) {
       setError('That time slot is already booked on this date. Please choose a free slot.');
+      return;
+    }
+    if (!termsAccepted) {
+      setError('Please read and agree to the Terms & Conditions before proceeding to payment.');
       return;
     }
 
@@ -436,7 +448,7 @@ export default function PodcastStudioExperience({
             const whatsappText = [
               `Hello ${site.name}, I just booked and paid for the Podcast Studio via Razorpay:`,
               `Name: ${cleanName}`,
-              `Package: ${selectedPackage.name} (${formatPackageInr(selectedPackage.priceInr)})`,
+              `Package: ${selectedPackage.name} (Total paid: ${formatExactInr(selectedPricing.totalInr)} incl. 18% GST)`,
               `Razorpay Payment ID: ${paymentId}`,
               `Order ID: ${orderId}`,
               `Format: ${format} · ${speakers}`,
@@ -446,7 +458,7 @@ export default function PodcastStudioExperience({
             setConfirmed({
               name: cleanName,
               packageName: selectedPackage.name,
-              packagePrice: selectedPackage.priceInr,
+              packagePrice: selectedPricing.totalInr,
               applicantRole,
               format,
               speakers,
@@ -525,13 +537,13 @@ export default function PodcastStudioExperience({
         <div className={`pm-wrap ${styles.inner}`}>
           <header className={styles.packagesHeader}>
             <span className={styles.eyebrow}>
-              <i aria-hidden="true" /> Studio Packages
+              <i aria-hidden="true" /> Customer packages
             </span>
             <h2 id="packages-heading" className={styles.h2}>
-              Two clear packages. <em>Choose what fits.</em>
+              Choose the right plan for your <em>production requirements.</em>
             </h2>
             <p className={styles.lede}>
-              Transparent Bengaluru studio pricing — whether you want a plug-and-play multi-camera recording slot or complete end-to-end editing and social reels.
+              All prices exclude 18% GST.
             </p>
           </header>
 
@@ -596,10 +608,104 @@ export default function PodcastStudioExperience({
           </div>
 
           <div className={styles.packageFootnote}>
-            <Clock size={16} aria-hidden="true" />
+            <SlidersHorizontal size={16} aria-hidden="true" />
             <p>
-              <strong>Flexible durations &amp; custom retainers:</strong> Need audio-only recording, a half-day (4 hrs), full-day (8 hrs), or a monthly multi-episode season? Pick your preferred slot duration in the booking form below and our team will share a custom quote.
+              <strong>Post-production included:</strong> Professional, Growth and Elite post-production includes audio enhancement and noise reduction, colour correction and grading, intro and outro integration, and basic graphics and branding. All prices exclude 18% GST.
             </p>
+          </div>
+
+          {/* Pricing including GST summary table */}
+          <div id="gst-pricing" className={styles.gstTableWrap}>
+            <div className={styles.gstTableHead}>
+              <span className={styles.eyebrow}>
+                <i aria-hidden="true" /> Transparent billing
+              </span>
+              <h3>Pricing including GST</h3>
+            </div>
+            <div className={styles.gstTableScroll}>
+              <table className={styles.gstTable}>
+                <thead>
+                  <tr>
+                    <th scope="col">Package</th>
+                    <th scope="col">Base price</th>
+                    <th scope="col">GST (18%)</th>
+                    <th scope="col">Total payable</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {PODCAST_PACKAGES.map(pkg => {
+                    const pricing = computeStudioPricing(pkg.priceInr);
+                    const isSelected = selectedPkgId === pkg.id;
+                    return (
+                      <tr
+                        key={pkg.id}
+                        className={isSelected ? styles.gstRowActive : undefined}
+                        onClick={() => applyPackage(pkg.id, false)}
+                      >
+                        <td>
+                          <strong>{pkg.name}</strong>
+                        </td>
+                        <td>{formatExactInr(pricing.baseInr)}</td>
+                        <td>{formatExactInr(pricing.gstInr)}</td>
+                        <td className={styles.gstTotalCell}>{formatExactInr(pricing.totalInr)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Editing and additional services */}
+          <div className={styles.additionalWrap}>
+            <div className={styles.additionalHead}>
+              <span className={styles.eyebrow}>
+                <i aria-hidden="true" /> Editing &amp; additional services
+              </span>
+              <h3>Editing and additional services</h3>
+            </div>
+            <div className={styles.additionalGrid}>
+              <article className={styles.additionalCard}>
+                <div className={styles.additionalCardTop}>
+                  <span className={styles.additionalIcon} aria-hidden="true">
+                    <Scissors size={18} />
+                  </span>
+                  <span className={styles.additionalBadge}>Standalone editing</span>
+                </div>
+                <div className={styles.additionalPriceRow}>
+                  <strong>₹6,000</strong>
+                  <span>per episode · excl. 18% GST</span>
+                </div>
+                <p>
+                  Includes one edited podcast up to 45 minutes, audio enhancement, colour correction, intro and outro integration, one thumbnail and three reels.
+                </p>
+              </article>
+
+              <article className={styles.additionalCard}>
+                <div className={styles.additionalCardTop}>
+                  <span className={styles.additionalIcon} aria-hidden="true">
+                    <SlidersHorizontal size={18} />
+                  </span>
+                  <span className={styles.additionalBadge}>Custom quotations</span>
+                </div>
+                <h4>Tailored studio &amp; monthly retainers</h4>
+                <p>
+                  Custom quotations are available for additional reels, editing, custom sets, product photography, model shoots, corporate and brand videos, and monthly content production. Teleprompter requirements are subject to confirmation.
+                </p>
+                <a
+                  href={whatsappLink(
+                    `Hello ${site.name}, I'd like a custom quotation for podcast editing or additional studio production services.`,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.additionalCta}
+                >
+                  <MessageCircle size={15} aria-hidden="true" />
+                  <span>Request a custom quote on WhatsApp</span>
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              </article>
+            </div>
           </div>
         </div>
       </section>
@@ -723,79 +829,28 @@ export default function PodcastStudioExperience({
               </button>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* ── SECTION 04: (02) — Our Community / Who Can Book Our Studio (No Descriptions, No PASS Badges) ── */}
-      <section className={`${styles.sec} ${styles.secAlt}`} id="who-can-book" aria-labelledby="audience-heading">
-        <div className={`pm-wrap ${styles.inner}`}>
-          <header className={styles.sectionHead}>
-            <div className={styles.headMain}>
+          {/* Our Services strip */}
+          <div id="services" className={styles.servicesStrip}>
+            <div className={styles.servicesHead}>
               <span className={styles.eyebrow}>
-                <i aria-hidden="true" /> (02) — {audienceEyebrow}
+                <i aria-hidden="true" /> Our services
               </span>
-              <h2 id="audience-heading" className={styles.h2}>
-                {/book our studio/i.test(audienceTitle) ? (
-                  <>
-                    Who can <em>book our studio?</em>
-                  </>
-                ) : (
-                  audienceTitle
-                )}
-              </h2>
+              <h3>Everything we produce under one roof.</h3>
             </div>
-            <div className={styles.headSide}>
-              <p className={styles.lede}>{audienceDescription}</p>
-              <div className={styles.welcomePills}>
-                <span>Beginners &amp; first-time hosts welcome</span>
-                <span>No personal equipment required</span>
-                <span>Dedicated technician included</span>
-              </div>
-            </div>
-          </header>
-
-          <div className={styles.audienceGrid}>
-            {STUDIO_AUDIENCES.slice(0, 4).map((aud, index) => (
-              <article
-                key={aud.id}
-                className={styles.audienceCard}
-                style={{ '--idx': index } as CSSProperties}
-              >
-                <span className={styles.audienceBg} aria-hidden="true">
-                  <img src={aud.image} alt="" loading="lazy" decoding="async" />
-                </span>
-
-                <div className={styles.audienceContent}>
-                  <div className={styles.audienceIdentity}>
-                    <span className={styles.audienceIcon} aria-hidden="true">
-                      <AudienceIcon name={aud.icon} />
-                    </span>
-                    <div>
-                      <span className={styles.audienceTag}>{aud.tag}</span>
-                      <h3>{aud.title}</h3>
-                    </div>
-                  </div>
-
-                  <ul className={styles.fitTags} aria-label={`Recommended setup for ${aud.title}`}>
-                    {aud.fit.map(tag => (
-                      <li key={tag}>{tag}</li>
-                    ))}
-                  </ul>
-
-                  <button
-                    type="button"
-                    className={styles.audienceCta}
-                    onClick={() => selectAudienceAndJump(aud)}
-                  >
-                    <span>Apply as {aud.roleLabel.split('/')[0].trim()}</span>
-                    <ArrowDownRight size={16} aria-hidden="true" />
-                  </button>
-                </div>
-              </article>
-            ))}
+            <ul className={styles.servicesGrid} aria-label="Our studio services">
+              {STUDIO_SERVICES.map(service => (
+                <li key={service} className={styles.servicePill}>
+                  <CheckCircle2 size={14} aria-hidden="true" />
+                  <span>{service}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
+
+
 
       {/* ── SECTION 05: Podcast Studio Booking & Application Form ── */}
       <section
@@ -889,9 +944,9 @@ export default function PodcastStudioExperience({
 
                 <dl className={styles.receiptGrid}>
                   <div>
-                    <dt>Package &amp; amount</dt>
+                    <dt>Package &amp; total paid (incl. 18% GST)</dt>
                     <dd>
-                      {confirmed.packageName} ({formatPackageInr(confirmed.packagePrice)})
+                      {confirmed.packageName} ({formatExactInr(confirmed.packagePrice)})
                     </dd>
                   </div>
                   <div>
@@ -1256,9 +1311,39 @@ export default function PodcastStudioExperience({
                   </p>
                 )}
 
+                <div className={styles.paymentBreakdown} aria-label="Payment summary with GST">
+                  <div className={styles.payBreakdownHead}>
+                    <span>Payment summary</span>
+                    <small>{selectedPackage.name}</small>
+                  </div>
+                  <div className={styles.payBreakdownRows}>
+                    <div>
+                      <span>Base price</span>
+                      <span>{formatExactInr(selectedPricing.baseInr)}</span>
+                    </div>
+                    <div>
+                      <span>GST (18%)</span>
+                      <span>{formatExactInr(selectedPricing.gstInr)}</span>
+                    </div>
+                    <div className={styles.payBreakdownTotal}>
+                      <strong>Total payable</strong>
+                      <strong>{formatExactInr(selectedPricing.totalInr)}</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <TermsConsent
+                  variant="studio"
+                  checked={termsAccepted}
+                  onChange={next => {
+                    setTermsAccepted(next);
+                    if (next) setError('');
+                  }}
+                />
+
                 <button
                   type="submit"
-                  disabled={busy || (authChecked && !isSignedIn) || (Boolean(preferredDate) && (slotsLoading || allSlotsBooked))}
+                  disabled={busy || !termsAccepted || (authChecked && !isSignedIn) || (Boolean(preferredDate) && (slotsLoading || allSlotsBooked))}
                   className={styles.submit}
                 >
                   {busy ? (
@@ -1275,7 +1360,7 @@ export default function PodcastStudioExperience({
                     <>
                       <CreditCard size={17} />
                       <span>
-                        Pay {formatPackageInr(selectedPackage.priceInr)} with Razorpay
+                        Pay {formatExactInr(selectedPricing.totalInr)} with Razorpay
                       </span>
                     </>
                   )}

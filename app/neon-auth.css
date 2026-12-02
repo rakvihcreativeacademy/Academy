@@ -1,13 +1,19 @@
 /* Login + Register pages (.lg-page) and the header's Login/Register popup (.pm-student-auth)
-   in the futuristic neon look. Scoped with :root:root:root to win over premium.css light-theme rules. */
-:root { --na-grad: linear-gradient(90deg, #7b39fc, #3a8bff); }
+   in a studio-grade futuristic neon glass look. Scoped with :root:root:root to override premium.css. */
+:root {
+  --na-grad: linear-gradient(110deg, #7b39fc 0%, #5b5cff 52%, #29b6ff 100%);
+  --na-text-grad: linear-gradient(95deg, #c4a6ff 0%, #6ee7ff 100%);
+}
 
-/* ── page backdrop: navy + neon waves + glow orbs ── */
+/* ── page backdrop: deep studio navy + neon waves + ambient orbs ── */
 :root:root:root .pm-site .lg-page {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: radial-gradient(55% 60% at 80% 20%, #2a167066 0%, transparent 60%), radial-gradient(50% 55% at 0% 100%, #0b3a5a55 0%, transparent 60%), #05040d !important;
+  background:
+    radial-gradient(55% 60% at 82% 16%, rgba(123, 57, 252, .26) 0%, transparent 60%),
+    radial-gradient(50% 55% at 6% 96%, rgba(41, 182, 255, .2) 0%, transparent 60%),
+    #05040d !important;
   color: #f1eeff;
 }
 :root:root:root .pm-site .lg-page::before,
@@ -15,25 +21,75 @@
   content: '';
   position: absolute;
   z-index: -1;
-  left: 0; right: 0;
+  left: 0;
+  right: 0;
   height: 420px;
   pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='420' viewBox='0 0 1600 420' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%238b5cff' stop-opacity='0'/%3E%3Cstop offset='.4' stop-color='%238b5cff'/%3E%3Cstop offset='.7' stop-color='%233ad6ff'/%3E%3Cstop offset='1' stop-color='%233ad6ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg stroke='url(%23g)' stroke-width='1.2'%3E%3Cpath d='M0 260 C200 160 400 360 600 250 S1000 120 1200 230 S1500 330 1600 220'/%3E%3Cpath d='M0 280 C200 180 400 380 600 270 S1000 140 1200 250 S1500 350 1600 240' opacity='.7'/%3E%3Cpath d='M0 300 C200 200 400 400 600 290 S1000 160 1200 270 S1500 370 1600 260' opacity='.5'/%3E%3Cpath d='M0 320 C200 220 400 420 600 310 S1000 180 1200 290 S1500 390 1600 280' opacity='.3'/%3E%3Cpath d='M0 240 C200 140 400 340 600 230 S1000 100 1200 210 S1500 310 1600 200' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") repeat-x;
   background-size: 1600px 420px;
-  opacity: .55;
-  filter: drop-shadow(0 0 6px #8b5cff80);
-  animation: naWave 40s linear infinite;
+  opacity: .42;
 }
 :root:root:root .pm-site .lg-page::before { top: 12%; }
-:root:root:root .pm-site .lg-page::after { bottom: -60px; transform: scaleX(-1); animation-duration: 54s; opacity: .4; }
+:root:root:root .pm-site .lg-page::after { bottom: -60px; transform: scaleX(-1); opacity: .32; }
 
-/* image panel */
-:root:root:root .pm-site .lg-visual { border: 1.5px solid transparent !important; background: linear-gradient(#05040d, #05040d) padding-box, linear-gradient(160deg, #8b5cff, #3ad6ff 55%, #8b5cff30) border-box !important; box-shadow: 0 0 70px -20px #7b39fcb0 !important; }
-:root:root:root .pm-site .lg-visual img { filter: saturate(1.1); }
+/* ── standalone page visual panel ── */
+:root:root:root .pm-site .lg-visual {
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(#05040d, #05040d) padding-box,
+    linear-gradient(160deg, #8b5cff, #3ad6ff 55%, #8b5cff30) border-box !important;
+  box-shadow: 0 0 70px -20px #7b39fcb0 !important;
+}
+:root:root:root .pm-site .lg-visual img { filter: saturate(1.12); }
 :root:root:root .pm-site .lg-visual-copy em,
-:root:root:root .pm-site .lg-visual h2 em { background-image: linear-gradient(90deg, #8b5cff, #3ad6ff) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; -webkit-text-fill-color: transparent !important; }
+:root:root:root .pm-site .lg-visual h2 em,
+:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) h1 em,
+:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) h2 em,
+:root:root:root .pm-student-auth em {
+  font-style: normal;
+  background-image: var(--na-text-grad) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
 :root:root:root .pm-site .lg-visual li svg { color: #3ad6ff !important; }
-:root:root:root .pm-site .lg-visual li > svg, :root:root:root .pm-site .lg-visual li span:first-child { background: #8b5cff26 !important; border-color: #8b5cff55 !important; }
+:root:root:root .pm-site .lg-visual li > svg,
+:root:root:root .pm-site .lg-visual li span:first-child {
+  background: rgba(139, 92, 255, .18) !important;
+  border-color: rgba(139, 92, 255, .42) !important;
+}
+
+/* ── standalone page mode tabs (.lg-mode-tabs) ── */
+:root:root:root .pm-site .lg-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 20px;
+  border-radius: 15px;
+  border: 1px solid rgba(139, 92, 255, .28);
+  background: rgba(7, 5, 18, .85);
+}
+:root:root:root .pm-site .lg-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  border-radius: 11px;
+  font-size: .86rem;
+  font-weight: 600;
+  color: #a7a3c2 !important;
+  text-decoration: none;
+  transition: color .2s ease, background .2s ease;
+}
+:root:root:root .pm-site .lg-mode-tab:hover { color: #fff !important; }
+:root:root:root .pm-site .lg-mode-tab.active {
+  background: var(--na-grad);
+  color: #fff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 8px 22px -8px rgba(123, 57, 252, .9);
+}
 
 /* ── form card (page + popup) ── */
 :root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) {
@@ -44,167 +100,685 @@
   padding: clamp(24px, 3vw, 40px) !important;
   border-radius: 28px !important;
   border: 1.5px solid transparent !important;
-  background: linear-gradient(180deg, #13102acc, #0b0918e6) padding-box, linear-gradient(150deg, #8b5cff99, #3ad6ff55 50%, #8b5cff22) border-box !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 0 60px -22px #7b39fcb0, 0 40px 80px -40px #000 !important;
+  background:
+    radial-gradient(85% 55% at 100% 0%, rgba(123, 57, 252, .18), transparent 60%),
+    linear-gradient(180deg, rgba(19, 16, 42, .95), rgba(9, 7, 22, .98)) padding-box,
+    linear-gradient(150deg, rgba(139, 92, 255, .65), rgba(58, 214, 255, .38) 50%, rgba(139, 92, 255, .16)) border-box !important;
+  box-shadow: 0 0 60px -22px #7b39fcb0, 0 34px 70px -36px #000 !important;
 }
 :root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) h1,
-:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) h2 { color: #fff !important; font-family: var(--f-display, inherit); letter-spacing: -.035em; text-shadow: 0 0 30px #8b5cff40; }
+:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) h2 {
+  color: #fff !important;
+  font-family: var(--f-display, inherit);
+  letter-spacing: -.035em;
+  text-shadow: 0 0 30px rgba(139, 92, 255, .28);
+}
 :root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) :is(.lg-desc, p) { color: #a7a3c2 !important; }
 :root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) .pm-label { color: #e4e0ff !important; }
-:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body, .lg-page) .pm-dot { background: #3ad6ff !important; box-shadow: 0 0 0 4px #3ad6ff26, 0 0 10px #3ad6ff !important; }
-:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) label { color: #d8d3f5 !important; }
-
-/* inputs */
-:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) :is(input, select, textarea) {
-  background: #0a0818 !important;
-  border: 1px solid #8b5cff44 !important;
-  color: #fff !important;
-  border-radius: 14px !important;
-  box-shadow: inset 0 1px 0 #ffffff08 !important;
-  transition: border-color .25s, box-shadow .25s !important;
+:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body, .lg-page) .pm-dot {
+  background: #3ad6ff !important;
+  box-shadow: 0 0 0 4px #3ad6ff26, 0 0 10px #3ad6ff !important;
 }
-:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) :is(input, textarea)::placeholder { color: #7d78a0 !important; }
-:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) :is(input, select, textarea):focus {
-  outline: none !important;
-  border-color: #3ad6ff !important;
-  box-shadow: 0 0 0 4px #3ad6ff22, 0 0 24px -6px #3ad6ff90 !important;
+:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) .lg-secure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #8b86ae !important;
 }
-:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) input:-webkit-autofill { -webkit-text-fill-color: #fff !important; -webkit-box-shadow: 0 0 0 40px #0a0818 inset !important; }
-:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) button[aria-label*='assword'], :root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) .panel button:not(.button) { color: #a7a3c2 !important; background: transparent !important; }
+:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) .lg-secure svg { color: #3ad6ff; }
 
-/* submit */
-:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) form .button:not(#_):not(#_) {
-  background: var(--na-grad) !important;
-  color: #fff !important;
+/* ── Upgraded AuthForm (.af-form): Icon-prefixed glass inputs, bulletproof autofill & label alignment ── */
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-form {
+  display: grid !important;
+  gap: 16px !important;
+  align-items: start !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-form > * {
+  margin: 0 !important;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-field {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  gap: 7px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  color: #d8d3f5 !important;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-label {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 2px !important;
+  text-align: left !important;
+  font-size: .75rem !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  letter-spacing: .06em !important;
+  text-transform: uppercase;
+  color: #c8c3e6 !important;
+  transition: color .2s ease;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-field:focus-within .af-label {
+  color: #a5eeff !important;
+}
+
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border-radius: 14px;
+  background: #0d0a20;
+  border: 1px solid rgba(139, 92, 255, .36);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+  overflow: hidden;
+  transition: border-color .22s ease, box-shadow .22s ease;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-input-wrap:hover {
+  border-color: rgba(139, 92, 255, .58);
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-input-wrap:focus-within {
+  border-color: #3ad6ff;
+  background: #0e0b24;
+  box-shadow: 0 0 0 3.5px rgba(58, 214, 255, .18);
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-input-wrap.is-valid {
+  border-color: rgba(52, 211, 153, .65);
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-input-wrap.is-invalid {
+  border-color: rgba(248, 113, 113, .65);
+}
+
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-ico {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  z-index: 2;
+  transform: translateY(-50%);
+  color: #8f89b8;
+  pointer-events: none;
+  transition: color .2s ease;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-input-wrap:focus-within .af-ico {
+  color: #3ad6ff;
+}
+
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-input-wrap input:not(#_) {
+  width: 100% !important;
+  height: 50px !important;
+  margin: 0 !important;
+  padding: 0 16px 0 43px !important;
   border: 0 !important;
   border-radius: 14px !important;
-  box-shadow: 0 0 0 1px #ffffff1f inset, 0 14px 36px -12px #7b39fcc0 !important;
-  transition: filter .3s, transform .3s !important;
+  background-color: #0d0a20 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #3ad6ff !important;
+  color-scheme: dark !important;
+  font-size: .95rem !important;
+  box-shadow: none !important;
+  outline: none !important;
 }
-:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) form .button:not(#_):not(#_):hover { filter: brightness(1.12); transform: translateY(-2px); }
-:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) .notice { background: #8b5cff1a !important; border-color: #8b5cff55 !important; color: #e4e0ff !important; }
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-input-wrap.has-trail input:not(#_),
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-input-wrap.is-valid input:not(#_),
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-input-wrap.is-invalid input:not(#_) {
+  padding-right: 46px !important;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-input-wrap input::placeholder {
+  color: #7c76a3 !important;
+  -webkit-text-fill-color: #7c76a3 !important;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-input-wrap input:-webkit-autofill,
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-input-wrap input:-webkit-autofill:hover,
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-input-wrap input:-webkit-autofill:focus,
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-input-wrap input:-webkit-autofill:active,
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-input-wrap input:autofill,
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-input-wrap input:autofill:focus {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background-color: #0d0a20 !important;
+  -webkit-box-shadow: 0 0 0 1000px #0d0a20 inset !important;
+  box-shadow: 0 0 0 1000px #0d0a20 inset !important;
+  caret-color: #3ad6ff !important;
+  transition: background-color 99999s ease-in-out 0s, color 99999s ease-in-out 0s !important;
+}
+
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-eye {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent !important;
+  color: #938db8 !important;
+  cursor: pointer;
+  transition: color .2s ease, background .2s ease;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-eye:hover {
+  color: #fff !important;
+  background: rgba(139, 92, 255, .18) !important;
+}
+
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-match-ico {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-match-ico.ok { color: #34d399; }
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-match-ico.err { color: #f87171; }
+
+/* Live Password Strength Bar */
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-strength {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-strength-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  flex: 1;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-strength-bars i {
+  display: block;
+  height: 3.5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .12);
+  transition: background .25s ease, box-shadow .25s ease;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-strength.is-weak .af-strength-bars i.on { background: #f87171; }
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-strength.is-fair .af-strength-bars i.on { background: #fbbf24; }
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-strength.is-good .af-strength-bars i.on { background: #3ad6ff; box-shadow: 0 0 8px rgba(58, 214, 255, .5); }
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-strength.is-strong .af-strength-bars i.on { background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, .5); }
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-strength-txt {
+  font-size: .72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-strength.is-weak .af-strength-txt { color: #fca5a5; }
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-strength.is-fair .af-strength-txt { color: #fcd34d; }
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-strength.is-good .af-strength-txt { color: #7ee7ff; }
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-strength.is-strong .af-strength-txt { color: #6ee7b7; }
+
+/* Feedback Alert */
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-notice {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 !important;
+  padding: 11px 14px !important;
+  border-radius: 13px !important;
+  background: rgba(139, 92, 255, .14) !important;
+  border: 1px solid rgba(139, 92, 255, .45) !important;
+  color: #efeaff !important;
+  font-size: .84rem !important;
+  line-height: 1.45;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-notice svg {
+  flex: none;
+  margin-top: 2px;
+  color: #7ee7ff;
+}
+
+/* Primary Submit CTA with animated sheen */
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) form .af-submit:not(#_):not(#_) {
+  position: relative;
+  overflow: hidden;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 52px !important;
+  min-height: 52px;
+  margin-top: 4px !important;
+  padding: 0 20px !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: var(--na-grad) !important;
+  color: #fff !important;
+  font-size: .95rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -.01em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 16px 36px -12px rgba(123, 57, 252, .95) !important;
+  cursor: pointer;
+  transition: transform .22s ease, filter .22s ease, box-shadow .22s ease !important;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) form .af-submit::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .26), transparent);
+  transform: skewX(-20deg);
+  transition: left .65s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) form .af-submit:hover::after {
+  left: 135%;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) form .af-submit:hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), 0 20px 42px -10px rgba(58, 139, 255, .92) !important;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) form .af-submit:active {
+  transform: translateY(0);
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) form .af-submit *,
+:root:root:root .pm-student-auth form .af-submit * {
+  color: #fff !important;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-submit-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-submit-arrow {
+  transition: transform .22s ease;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-submit:hover .af-submit-arrow {
+  transform: translateX(4px);
+}
 
 /* footer links */
-:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) .lg-foot { border-color: #8b5cff2e !important; color: #a7a3c2 !important; }
-:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) .pm-link { color: #3ad6ff !important; border-color: #3ad6ff80 !important; background: none !important; }
-:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) .pm-link:hover { color: #9aefff !important; }
-:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) :is(small, .lg-meta) { color: #7d78a0 !important; }
+:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) .lg-foot,
+:root:root:root .pm-student-auth .lg-foot {
+  border-color: rgba(139, 92, 255, .2) !important;
+  color: #a7a3c2 !important;
+}
+:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) .pm-link,
+:root:root:root .pm-student-auth .pm-link {
+  color: #5ee2ff !important;
+  border-color: rgba(58, 214, 255, .55) !important;
+  background: none !important;
+  font-weight: 600;
+}
+:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) .pm-link:hover,
+:root:root:root .pm-student-auth .pm-link:hover {
+  color: #b4f4ff !important;
+}
 
-/* ── header popup (dialog) ── */
-:root:root:root .pm-student-auth::backdrop { background: radial-gradient(60% 60% at 50% 50%, #1c115066, transparent 70%), #000000c4; backdrop-filter: blur(10px); }
+/* ── Header Auth Dialog (.pm-student-auth) ── */
+:root:root:root .pm-student-auth::backdrop {
+  background:
+    radial-gradient(58% 58% at 50% 42%, rgba(92, 42, 210, .32), transparent 72%),
+    rgba(2, 2, 8, .86);
+}
 :root:root:root .pm-site .pm-student-auth,
 :root:root:root .pm-student-auth {
+  color-scheme: dark !important;
+  width: min(920px, calc(100% - 32px));
+  padding: 0;
   border: 1.5px solid transparent !important;
-  border-radius: 28px !important;
-  background: linear-gradient(180deg, #0d0a1f, #05040d) padding-box, linear-gradient(150deg, #8b5cff, #3ad6ff 55%, #8b5cff30) border-box !important;
-  box-shadow: 0 0 80px -20px #7b39fcb0, 0 40px 100px -30px #000 !important;
+  border-radius: 30px !important;
+  background:
+    linear-gradient(180deg, #0e0b22, #05040d) padding-box,
+    linear-gradient(145deg, rgba(139, 92, 255, .85), rgba(58, 214, 255, .55) 50%, rgba(139, 92, 255, .2)) border-box !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, .05) inset,
+    0 0 90px -22px rgba(123, 57, 252, .75),
+    0 44px 110px -28px #000 !important;
   color: #f1eeff !important;
   overflow: hidden;
+  animation: authPopIn .34s cubic-bezier(.22, 1, .36, 1) both;
 }
+@keyframes authPopIn {
+  from { opacity: 0; transform: translateY(18px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 :root:root:root .pm-student-auth .pm-student-auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.08fr);
   max-height: calc(100dvh - 36px);
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
-:root:root:root .pm-student-auth .pm-student-auth-body { background: radial-gradient(80% 50% at 100% 0%, #2a167055, transparent 60%) !important; }
+:root:root:root .pm-student-auth .pm-student-auth-body {
+  position: relative;
+  padding: 32px 34px 28px;
+  background:
+    radial-gradient(85% 50% at 95% 0%, rgba(123, 57, 252, .22), transparent 62%),
+    radial-gradient(60% 45% at 0% 100%, rgba(41, 182, 255, .1), transparent 60%) !important;
+}
 :root:root:root .pm-student-auth .pm-student-auth-close {
   position: absolute !important;
-  top: 12px !important;
-  right: 12px !important;
+  top: 14px !important;
+  right: 14px !important;
   z-index: 20 !important;
-  width: 38px !important;
-  height: 38px !important;
-  background: rgba(19, 16, 42, .92) !important;
-  border: 1px solid #8b5cff80 !important;
+  width: 36px !important;
+  height: 36px !important;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(16, 13, 38, .88) !important;
+  border: 1px solid rgba(139, 92, 255, .45) !important;
   color: #fff !important;
   box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+  cursor: pointer;
+  transition: transform .2s ease, background .2s ease, border-color .2s ease;
 }
-:root:root:root .pm-student-auth .pm-student-auth-close:hover { background: var(--na-grad) !important; border-color: transparent !important; }
+:root:root:root .pm-student-auth .pm-student-auth-close:hover {
+  background: var(--na-grad) !important;
+  border-color: transparent !important;
+  transform: rotate(90deg);
+}
 
-@keyframes naWave { to { background-position: 1600px 0; } }
-@media (prefers-reduced-motion: reduce) { :root:root:root .pm-site .lg-page::before, :root:root:root .pm-site .lg-page::after { animation: none !important; } }
-:root:root:root .pm-site :is(.lg-card, .pm-student-auth-body) form .button:not(#_):not(#_) *,
-:root:root:root .pm-student-auth form .button:not(#_):not(#_) * { color: #fff !important; }
+/* ── Studio Showcase Left Panel ── */
+:root:root:root .pm-student-auth .pm-student-auth-media {
+  position: relative;
+  overflow: hidden;
+  min-height: 100%;
+  background: #070514;
+  border-right: 1px solid rgba(139, 92, 255, .18);
+}
+:root:root:root .pm-student-auth .pm-student-auth-media .pm-student-auth-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(1.16) brightness(.84);
+  transform: scale(1.03);
+}
+:root:root:root .pm-student-auth .pm-student-auth-media-overlay {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  height: 100%;
+  min-height: 440px;
+  padding: 26px 24px 22px;
+  background:
+    linear-gradient(180deg, rgba(6, 4, 16, .66) 0%, rgba(6, 4, 16, .24) 36%, rgba(6, 4, 16, .9) 76%, #060410 100%),
+    linear-gradient(145deg, rgba(123, 57, 252, .3), transparent 58%);
+}
+:root:root:root .pm-student-auth .pm-auth-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(58, 214, 255, .38);
+  background: rgba(8, 6, 22, .72);
+  backdrop-filter: blur(10px);
+  color: #dff6ff;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+:root:root:root .pm-student-auth .pm-auth-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3ad6ff;
+  box-shadow: 0 0 0 3px rgba(58, 214, 255, .25), 0 0 10px #3ad6ff;
+}
+:root:root:root .pm-student-auth .pm-auth-media-copy {
+  display: grid;
+  gap: 16px;
+}
+:root:root:root .pm-student-auth .pm-auth-media-copy h3 {
+  margin: 0;
+  color: #fff;
+  font-family: var(--f-display, inherit), sans-serif;
+  font-size: clamp(1.45rem, 2.3vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.035em;
+}
+:root:root:root .pm-student-auth .pm-auth-perks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+:root:root:root .pm-student-auth .pm-auth-perks li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, .09);
+  background: rgba(11, 9, 26, .66);
+  backdrop-filter: blur(10px);
+}
+:root:root:root .pm-student-auth .pm-auth-perk-ico {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, rgba(139, 92, 255, .28), rgba(58, 214, 255, .2));
+  border: 1px solid rgba(139, 92, 255, .42);
+  color: #6ee7ff;
+}
+:root:root:root .pm-student-auth .pm-auth-perk-txt {
+  display: grid;
+  gap: 2px;
+}
+:root:root:root .pm-student-auth .pm-auth-perk-txt strong {
+  color: #fff;
+  font-size: .82rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+:root:root:root .pm-student-auth .pm-auth-perk-txt small {
+  color: #a7a3c2;
+  font-size: .74rem;
+  line-height: 1.3;
+}
+:root:root:root .pm-student-auth .pm-auth-studio-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, .1);
+  color: #9e99bf;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+:root:root:root .pm-student-auth .pm-auth-studio-bar i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(58, 214, 255, .6);
+}
 
-/* popup inputs & submit button (the dialog sits outside .pm-site in some layouts) */
-:root:root:root .pm-student-auth { color-scheme: dark !important; }
-:root:root:root .pm-student-auth :is(input, select, textarea):not(#_) {
-  background: #0a0818 !important;
-  border: 1px solid #8b5cff44 !important;
-  color: #fff !important;
-  caret-color: #fff !important;
-  color-scheme: dark !important;
-  border-radius: 14px !important;
+/* ── Animated Sliding Segmented Tabs ── */
+:root:root:root .pm-student-auth .pm-auth-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 5px;
+  margin: 0 42px 22px 0;
+  border-radius: 15px;
+  border: 1px solid rgba(139, 92, 255, .3);
+  background: rgba(7, 5, 18, .88);
 }
-:root:root:root .pm-student-auth :is(input, select, textarea):not(#_):-webkit-autofill,
-:root:root:root .pm-student-auth :is(input, select, textarea):not(#_):-webkit-autofill:hover,
-:root:root:root .pm-student-auth :is(input, select, textarea):not(#_):-webkit-autofill:focus,
-:root:root:root .pm-student-auth :is(input, select, textarea):not(#_):-webkit-autofill:active {
-  -webkit-text-fill-color: #fff !important;
-  -webkit-box-shadow: 0 0 0 1000px #0a0818 inset !important;
-  caret-color: #fff !important;
+:root:root:root .pm-student-auth .pm-auth-tab-slider {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc(50% - 5px);
+  border-radius: 11px;
+  background: var(--na-grad);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 8px 22px -8px rgba(123, 57, 252, .95);
+  transition: transform .34s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
 }
-:root:root:root .pm-student-auth :is(input, textarea):not(#_)::placeholder { color: #7d78a0 !important; }
-:root:root:root .pm-student-auth :is(input, select, textarea):not(#_):focus { outline: none !important; border-color: #3ad6ff !important; box-shadow: 0 0 0 4px #3ad6ff22, 0 0 24px -6px #3ad6ff90 !important; }
-:root:root:root .pm-student-auth label:not(#_) { color: #d8d3f5 !important; }
-:root:root:root .pm-student-auth h2:not(#_), :root:root:root .pm-student-auth h1:not(#_) { color: #fff !important; }
-:root:root:root .pm-student-auth form .button:not(#_):not(#_) {
+:root:root:root .pm-student-auth .pm-auth-tabs.is-register .pm-auth-tab-slider {
+  transform: translateX(100%);
+}
+:root:root:root .pm-student-auth .pm-auth-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent !important;
+  color: #9e99bf !important;
+  font-size: .86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color .22s ease;
+}
+:root:root:root .pm-student-auth .pm-auth-tab:hover { color: #fff !important; }
+:root:root:root .pm-student-auth .pm-auth-tab.active { color: #fff !important; }
+
+:root:root:root .pm-student-auth .pm-auth-head {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+:root:root:root .pm-student-auth .pm-auth-head h2 {
+  margin: 0 !important;
+  font-size: clamp(1.55rem, 2.3vw, 1.95rem) !important;
+  line-height: 1.12;
+}
+:root:root:root .pm-student-auth .pm-auth-sub {
+  margin: 0 !important;
+  font-size: .88rem !important;
+  line-height: 1.5;
+  color: #a7a3c2 !important;
+}
+:root:root:root .pm-student-auth .pm-auth-trust {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  min-height: 50px;
-  background: var(--na-grad) !important;
-  color: #fff !important;
-  border: 0 !important;
-  border-radius: 14px !important;
-  box-shadow: 0 0 0 1px #ffffff1f inset, 0 14px 36px -12px #7b39fcc0 !important;
+  gap: 7px;
+  margin-top: 15px;
+  color: #8f8ab2;
+  font-size: .78rem;
+}
+:root:root:root .pm-student-auth .pm-auth-trust svg {
+  color: #3ad6ff;
+  flex: none;
 }
 
-/* ── landscape register: wide popup, fields in two columns, no scrolling ── */
-:root:root:root .pm-student-auth:has(.auth-form--register) { width: min(1060px, calc(100% - 32px)) !important; }
-:root:root:root .pm-student-auth:has(.auth-form--register) .pm-student-auth-layout { grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); }
-:root:root:root .pm-student-auth:has(.auth-form--register) .pm-student-auth-body.lg-card { padding: 30px 34px 26px; }
-:root:root:root .pm-student-auth:has(.auth-form--register) .pm-student-auth-body h2 { margin: 4px 44px 18px 0; font-size: 28px; }
+/* ── Landscape Register Layout (2-column fields on desktop) ── */
+:root:root:root .pm-student-auth:has(.auth-form--register) {
+  width: min(1060px, calc(100% - 32px)) !important;
+}
+:root:root:root .pm-student-auth:has(.auth-form--register) .pm-student-auth-layout {
+  grid-template-columns: minmax(0, .86fr) minmax(0, 1.48fr);
+}
+:root:root:root .pm-student-auth:has(.auth-form--register) .pm-student-auth-body.lg-card {
+  padding: 28px 32px 24px;
+}
 :root:root:root :is(.pm-student-auth, .pm-site) form.auth-form--register {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 18px !important;
+  gap: 14px 16px !important;
 }
-:root:root:root :is(.pm-student-auth, .pm-site) form.auth-form--register > * { margin: 0 !important; }
-:root:root:root :is(.pm-student-auth, .pm-site) form.auth-form--register > :is(.notice, .button, button[type='submit'], button:last-child) { grid-column: 1 / -1; }
-:root:root:root :is(.pm-student-auth, .pm-site) form.auth-form--register label { display: grid; gap: 7px; }
-:root:root:root :is(.pm-student-auth, .pm-site) form.auth-form--register :is(input, select) { height: 48px; }
-:root:root:root .pm-student-auth:has(.auth-form--register) .lg-foot { margin-top: 16px; padding-top: 14px; }
-/* register page card: wider so the two columns breathe */
-:root:root:root .pm-site .lg-form .lg-card:has(.auth-form--register) { max-width: 680px; width: 100%; }
+:root:root:root :is(.pm-student-auth, .pm-site) form.auth-form--register > .af-field--full,
+:root:root:root :is(.pm-student-auth, .pm-site) form.auth-form--register > :is(.notice, .button, button[type='submit'], button:last-child) {
+  grid-column: 1 / -1;
+}
+:root:root:root .pm-student-auth:has(.auth-form--register) .lg-foot {
+  margin-top: 16px;
+  padding-top: 14px;
+}
+:root:root:root .pm-site .lg-form .lg-card:has(.auth-form--register) {
+  max-width: 680px;
+  width: 100%;
+}
+
+/* ── Mobile Polish (≤ 760px) ── */
 @media (max-width: 760px) {
   :root:root:root .pm-student-auth {
-    width: calc(100% - 20px) !important;
-    max-height: calc(100dvh - 20px) !important;
-    border-radius: 22px !important;
+    width: calc(100% - 18px) !important;
+    max-height: calc(100dvh - 18px) !important;
+    border-radius: 24px !important;
+    animation: authSlideUp .32s cubic-bezier(.22, 1, .36, 1) both;
   }
-  :root:root:root .pm-student-auth .pm-student-auth-layout {
-    max-height: calc(100dvh - 24px);
+  @keyframes authSlideUp {
+    from { opacity: 0; transform: translateY(32px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  :root:root:root .pm-student-auth .pm-student-auth-layout,
+  :root:root:root .pm-student-auth:has(.auth-form--register) .pm-student-auth-layout {
+    max-height: calc(100dvh - 20px);
     grid-template-columns: minmax(0, 1fr);
   }
-  :root:root:root .pm-student-auth .pm-student-auth-image {
-    height: 100px;
+  :root:root:root .pm-student-auth .pm-student-auth-media {
+    border-right: 0;
+    border-bottom: 1px solid rgba(139, 92, 255, .2);
+  }
+  :root:root:root .pm-student-auth .pm-student-auth-media-overlay {
+    min-height: 124px;
+    padding: 16px 52px 16px 18px;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  :root:root:root .pm-student-auth .pm-auth-media-copy h3 {
+    font-size: 1.24rem;
+  }
+  :root:root:root .pm-student-auth .pm-auth-perks,
+  :root:root:root .pm-student-auth .pm-auth-studio-bar {
+    display: none;
+  }
+  :root:root:root .pm-student-auth .pm-auth-tabs {
+    margin: 0 0 18px 0;
   }
   :root:root:root .pm-student-auth .pm-student-auth-body.lg-card,
   :root:root:root .pm-student-auth:has(.auth-form--register) .pm-student-auth-body.lg-card {
-    padding: 20px 18px 28px;
+    padding: 18px 18px 24px;
   }
-  :root:root:root .pm-student-auth:has(.auth-form--register) .pm-student-auth-body h2 {
-    margin: 0 36px 14px 0;
-    font-size: 24px;
+  :root:root:root :is(.pm-student-auth, .pm-site) form.auth-form--register {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px !important;
   }
-  :root:root:root :is(.pm-student-auth, .pm-site) form.auth-form--register { grid-template-columns: minmax(0, 1fr); gap: 12px !important; }
-  :root:root:root .pm-student-auth:has(.auth-form--register) .pm-student-auth-layout { grid-template-columns: minmax(0, 1fr); }
+  :root:root:root :is(.pm-student-auth, .pm-site) form.auth-form--register > .af-field--full {
+    grid-column: auto;
+  }
+  :root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-input-wrap input:not(#_) {
+    height: 48px !important;
+    font-size: 16px !important; /* prevents iOS zoom on focus */
+  }
 }
-:root:root:root :is(.pm-student-auth, .pm-site) form.auth-form--register > label:first-of-type { grid-column: 1 / -1; }
-@media (max-width: 760px) { :root:root:root :is(.pm-student-auth, .pm-site) form.auth-form--register > label:first-of-type { grid-column: auto; } }
+
+@keyframes naWave { to { background-position: 1600px 0; } }
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root .pm-site .lg-page::before,
+  :root:root:root .pm-site .lg-page::after,
+  :root:root:root .pm-student-auth {
+    animation: none !important;
+  }
+}

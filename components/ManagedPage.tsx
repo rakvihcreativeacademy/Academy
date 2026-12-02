@@ -78,7 +78,7 @@ export default async function ManagedPage({ page }: { page: PageKey }) {
       ...(page === 'projects' ? [{ id: 'showcase', label: 'Student showcase' }] : []),
       ...(doc.enquiry.enabled ? [{ id: 'enquire', label: page === 'podcast-studio' ? 'Book the studio' : page === 'production' ? 'Start a project' : 'Enquire' }] : []),
     ];
-  return <main className="pm-page managed-page">
+  return <main className={`pm-page managed-page ${page}-page`}>
     {neonHero[page] ? (
       <NeonHero
         word={neonHero[page]!.word}

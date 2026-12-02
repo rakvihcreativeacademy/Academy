@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Lock, LogIn, Sparkles, X } from 'lucide-react';
+import { ArrowUpRight, GraduationCap, Lock, LogIn, X } from 'lucide-react';
 import styles from './CourseGate.module.css';
 
 const open = (mode: 'register' | 'login') => window.dispatchEvent(new CustomEvent('rk:open-auth', { detail: mode }));
@@ -43,7 +43,7 @@ export default function CourseGate({ what = 'courses', count, withPopup = true, 
         <div className={styles.backdrop} role="dialog" aria-modal="true" aria-labelledby="gate-pop-title" onClick={e => { if (e.target === e.currentTarget) setPopup(false); }}>
           <div className={styles.pop}>
             <button type="button" className={styles.close} aria-label="Close" onClick={() => setPopup(false)}><X size={16} /></button>
-            <span className={styles.badge}><Sparkles size={14} /> Free student account</span>
+            <span className={styles.badge}><GraduationCap size={14} /> Free student account</span>
             <h2 id="gate-pop-title">Register to view <em>the {what}</em></h2>
             <p>It takes less than a minute. Once you&rsquo;re registered you can explore every course, syllabus and batch.</p>
             <ul>

@@ -21,7 +21,7 @@ html.neon body:has(.pm-site) {
   background:
     radial-gradient(60% 50% at 85% 0%, #2a167055 0%, transparent 60%),
     radial-gradient(50% 50% at 0% 60%, #0b3a5a44 0%, transparent 60%),
-    #05040d fixed;
+    #05040d;
   color: var(--pm-text);
 }
 
@@ -65,7 +65,7 @@ html.neon body:has(.pm-site) {
   color: #f1eeff !important;
 }
 
-/* ── neon wave lines + glow orbs in every section of the inner pages ── */
+/* ── subtle static neon wave lines + radial glow orbs (smooth 60fps scrolling, zero continuous repaints) ── */
 :root.neon .pm-site main > section { position: relative; isolation: isolate; }
 :root.neon .pm-site main > section:not(:first-child)::before {
   content: '';
@@ -78,12 +78,9 @@ html.neon body:has(.pm-site) {
   pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='420' viewBox='0 0 1600 420' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%238b5cff' stop-opacity='0'/%3E%3Cstop offset='.4' stop-color='%238b5cff'/%3E%3Cstop offset='.7' stop-color='%233ad6ff'/%3E%3Cstop offset='1' stop-color='%233ad6ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg stroke='url(%23g)' stroke-width='1.2'%3E%3Cpath d='M0 260 C200 160 400 360 600 250 S1000 120 1200 230 S1500 330 1600 220'/%3E%3Cpath d='M0 280 C200 180 400 380 600 270 S1000 140 1200 250 S1500 350 1600 240' opacity='.7'/%3E%3Cpath d='M0 300 C200 200 400 400 600 290 S1000 160 1200 270 S1500 370 1600 260' opacity='.5'/%3E%3Cpath d='M0 320 C200 220 400 420 600 310 S1000 180 1200 290 S1500 390 1600 280' opacity='.3'/%3E%3Cpath d='M0 240 C200 140 400 340 600 230 S1000 100 1200 210 S1500 310 1600 200' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") repeat-x;
   background-size: 1600px 420px;
-  opacity: .5;
-  filter: drop-shadow(0 0 6px #8b5cff80);
-  mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
-  animation: neonWave 42s linear infinite;
+  opacity: .38;
 }
-:root.neon .pm-site main > section:nth-of-type(even)::before { top: auto; bottom: -140px; transform: scaleX(-1); animation-duration: 56s; opacity: .42; }
+:root.neon .pm-site main > section:nth-of-type(even)::before { top: auto; bottom: -140px; transform: scaleX(-1); opacity: .32; }
 :root.neon .pm-site main > section:not(:first-child)::after {
   content: '';
   position: absolute;
@@ -94,15 +91,10 @@ html.neon body:has(.pm-site) {
   pointer-events: none;
   top: -140px;
   right: -120px;
-  background: radial-gradient(closest-side, #7b39fc33, transparent);
-  filter: blur(20px);
-  animation: neonOrb 14s ease-in-out infinite alternate;
+  background: radial-gradient(closest-side, rgba(123, 57, 252, .22), transparent 72%);
 }
-:root.neon .pm-site main > section:nth-of-type(even)::after { top: auto; right: auto; bottom: -160px; left: -140px; background: radial-gradient(closest-side, #5b3fd626, transparent); }
+:root.neon .pm-site main > section:nth-of-type(even)::after { top: auto; right: auto; bottom: -160px; left: -140px; background: radial-gradient(closest-side, rgba(91, 63, 214, .18), transparent 72%); }
 :root.neon .pm-site main { overflow-x: clip; }
-@keyframes neonWave { to { background-position: 1600px 0; } }
-@keyframes neonOrb { to { translate: 40px 30px; } }
-@media (prefers-reduced-motion: reduce) { :root.neon .pm-site main > section::before, :root.neon .pm-site main > section::after { animation: none !important; } }
 
 /* buttons on the neon pages: gradient + white text everywhere */
 :root.neon .pm-site :is([class*='PodcastConsole_book'], .whatsapp-submit) {

@@ -140,17 +140,43 @@
   .lede { color: #e4e0ff !important; text-shadow: 0 1px 12px #000; }
 }
 
-/* ── Podcast Studio ONLY · mobile banner polish (desktop & all other pages untouched) ── */
+/* ── Mobile-ONLY banner image polish for Podcast Studio, Courses, Upcoming, Careers & Contact (desktop untouched) ── */
 @media (max-width: 760px) {
-  :global(.podcast-studio-page) .hero {
+  :global(.podcast-studio-page) .hero,
+  :global(.courses-page) .hero,
+  :global(.upcoming-page) .hero,
+  :global(.careers-page) .hero,
+  :global(.pm-contact) .hero {
     min-height: min(82svh, 660px) !important;
     padding: calc(var(--pm-head, 72px) + 18px) 0 24px !important;
+  }
+  :global(.podcast-studio-page) .hero {
     background: url('/images/banners/neon-podcast.jpg') 62% 28% / cover no-repeat, #05040d !important;
   }
-  :global(.podcast-studio-page) .hero .mediaVisual {
+  :global(.courses-page) .hero {
+    background: url('/images/banners/neon-courses.jpg') 64% 34% / cover no-repeat, #05040d !important;
+  }
+  :global(.upcoming-page) .hero {
+    background: url('/images/banners/creating-effects.jpg') 50% 34% / cover no-repeat, #05040d !important;
+  }
+  :global(.careers-page) .hero {
+    background: url('/images/banners/neon-careers.jpg') 60% 24% / cover no-repeat, #05040d !important;
+  }
+  :global(.pm-contact) .hero {
+    background: url('/images/banners/neon-contact.jpg') 62% 32% / cover no-repeat, #05040d !important;
+  }
+  :global(.podcast-studio-page) .hero .mediaVisual,
+  :global(.courses-page) .hero .mediaVisual,
+  :global(.upcoming-page) .hero .mediaVisual,
+  :global(.careers-page) .hero .mediaVisual,
+  :global(.pm-contact) .hero .mediaVisual {
     display: none !important;
   }
-  :global(.podcast-studio-page) .hero:has(.mediaVisual) .shade {
+  :global(.podcast-studio-page) .hero:has(.mediaVisual) .shade,
+  :global(.courses-page) .hero:has(.mediaVisual) .shade,
+  :global(.upcoming-page) .hero:has(.mediaVisual) .shade,
+  :global(.careers-page) .hero:has(.mediaVisual) .shade,
+  :global(.pm-contact) .hero:has(.mediaVisual) .shade {
     background: linear-gradient(
       180deg,
       rgba(5, 4, 13, .42) 0%,
@@ -159,24 +185,44 @@
       #05040d 92%
     ) !important;
   }
-  :global(.podcast-studio-page) .hero .inner {
+  :global(.podcast-studio-page) .hero .inner,
+  :global(.courses-page) .hero .inner,
+  :global(.upcoming-page) .hero .inner,
+  :global(.careers-page) .hero .inner,
+  :global(.pm-contact) .hero .inner {
     padding-top: 132px !important;
   }
-  :global(.podcast-studio-page) .hero .title {
+  :global(.podcast-studio-page) .hero .title,
+  :global(.courses-page) .hero .title,
+  :global(.upcoming-page) .hero .title,
+  :global(.careers-page) .hero .title,
+  :global(.pm-contact) .hero .title {
     font-size: clamp(2rem, 8.8vw, 2.55rem) !important;
     line-height: 1.05 !important;
     margin-top: 12px !important;
   }
-  :global(.podcast-studio-page) .hero .lede {
+  :global(.podcast-studio-page) .hero .lede,
+  :global(.courses-page) .hero .lede,
+  :global(.upcoming-page) .hero .lede,
+  :global(.careers-page) .hero .lede,
+  :global(.pm-contact) .hero .lede {
     margin-top: 10px !important;
     font-size: .94rem !important;
     line-height: 1.55 !important;
   }
-  :global(.podcast-studio-page) .hero .actions {
+  :global(.podcast-studio-page) .hero .actions,
+  :global(.courses-page) .hero .actions,
+  :global(.upcoming-page) .hero .actions,
+  :global(.careers-page) .hero .actions,
+  :global(.pm-contact) .hero .actions {
     margin-top: 18px !important;
     gap: 10px !important;
   }
-  :global(.podcast-studio-page) .hero .dockWrap {
+  :global(.podcast-studio-page) .hero .dockWrap,
+  :global(.courses-page) .hero .dockWrap,
+  :global(.upcoming-page) .hero .dockWrap,
+  :global(.careers-page) .hero .dockWrap,
+  :global(.pm-contact) .hero .dockWrap {
     margin-top: 16px !important;
   }
 }

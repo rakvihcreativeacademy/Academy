@@ -1,5 +1,5 @@
 import Link from '@/components/SiteLink';
-import {ArrowUpRight,Check,Inbox,FolderPlus,Globe,Database,Sparkles} from 'lucide-react';
+import {ArrowUpRight,Check,Inbox,FolderPlus,Globe,Database,Rocket} from 'lucide-react';
 
 type RailPage={key:string;title:string;state:'live'|'changed'|'draft'|'empty'};
 type RailEnquiry={id:string;name:string;interest:string;type:string;created_at:string};
@@ -26,7 +26,7 @@ export default function DashboardRail({pages,enquiries,enquiriesFailed}:{pages:R
      <svg viewBox="0 0 72 72"><circle cx="36" cy="36" r={r} className="rail-ring-track"/><circle cx="36" cy="36" r={r} className="rail-ring-value" strokeDasharray={c} strokeDashoffset={c*(1-pct)}/></svg>
      <span><strong>{live}</strong>/{total}</span>
     </div>
-    <div><span className="rail-kicker"><Sparkles size={12}/>Website launch</span><h2>{live===total?'Every page is live.':live===0?'Make it yours.':'Nicely underway.'}</h2></div>
+    <div><span className="rail-kicker"><Rocket size={12}/>Website launch</span><h2>{live===total?'Every page is live.':live===0?'Make it yours.':'Nicely underway.'}</h2></div>
    </header>
    <ol className="rail-checklist">{pages.map(p=><li key={p.key} className={'is-'+p.state}><Link href={'/admin/content?page='+p.key}><i>{p.state==='live'&&<Check size={11} strokeWidth={3}/>}</i><span>{p.title}</span><small>{stateLabel[p.state]}</small></Link></li>)}</ol>
    {next?<Link className="rail-launch-cta" href={'/admin/content?page='+next.key}>Continue with {next.title}<ArrowUpRight size={16}/></Link>:<Link className="rail-launch-cta" href="/" target="_blank" rel="noopener noreferrer">See your live website<ArrowUpRight size={16}/></Link>}

@@ -7,6 +7,7 @@ import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/client';
 import { site } from '@/lib/site';
 import BookingAuthGate from '@/components/BookingAuthGate';
+import TermsConsent from '@/components/TermsConsent';
 
 const DEFAULT_LEARNING_MODE = 'In-studio (Bengaluru)';
 const GENDERS = ['Male', 'Female', 'Non-binary', 'Prefer not to say'];
@@ -53,6 +54,7 @@ export default function EnrollmentForm({
   const [emergencyContactPhone, setEmergencyContactPhone] = useState('');
   const [goals, setGoals] = useState('');
 
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [stageText, setStageText] = useState('');
   const [error, setError] = useState('');
@@ -115,6 +117,11 @@ export default function EnrollmentForm({
   const startRazorpayPayment = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    if (!termsAccepted) {
+      setError('Please read and agree to the Terms & Conditions before proceeding to payment.');
+      return;
+    }
 
     const cleanAadhaar = aadhaarNumber.replace(/\D/g, '');
     if (cleanAadhaar.length !== 12) {
@@ -438,9 +445,18 @@ export default function EnrollmentForm({
         </label>
       </fieldset>
 
+      <TermsConsent
+        variant="training"
+        checked={termsAccepted}
+        onChange={next => {
+          setTermsAccepted(next);
+          if (next) setError('');
+        }}
+      />
+
       {error && <p className="pm-pay-error" role="alert">{error}</p>}
 
-      <button type="submit" className="pm-btn pm-pay-submit" disabled={busy || disabled}>
+      <button type="submit" className="pm-btn pm-pay-submit" disabled={busy || disabled || !termsAccepted}>
         {busy ? <><Loader2 size={16} className="pm-spin" /> {stageText || 'Processing…'}</>
           : disabled ? 'Online enrollment currently paused'
             : <><CreditCard size={16} /> Pay {formatInr(offering.price_inr)} with Razorpay</>}

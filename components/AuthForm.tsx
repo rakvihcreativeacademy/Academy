@@ -1,7 +1,19 @@
 "use client";
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Loader2,
+  Lock,
+  Mail,
+  Phone,
+  User,
+} from 'lucide-react';
 import { authenticate } from '@/actions/auth';
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/client';
@@ -21,6 +33,20 @@ function safeNextPath(next: string) {
   return '/';
 }
 
+function getPasswordStrength(pw: string): { score: number; label: string; tone: 'weak' | 'fair' | 'good' | 'strong' } {
+  if (!pw) return { score: 0, label: '', tone: 'weak' };
+  let score = 0;
+  if (pw.length >= 8) score += 1;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score += 1;
+  if (/\d/.test(pw)) score += 1;
+  if (/[^A-Za-z0-9]/.test(pw) || pw.length >= 12) score += 1;
+  if (pw.length < 8) return { score: 1, label: 'Min 8 characters', tone: 'weak' };
+  if (score <= 1) return { score: 1, label: 'Weak', tone: 'weak' };
+  if (score === 2) return { score: 2, label: 'Fair', tone: 'fair' };
+  if (score === 3) return { score: 3, label: 'Good', tone: 'good' };
+  return { score: 4, label: 'Strong', tone: 'strong' };
+}
+
 export default function AuthForm({
   next = '',
   adminMode = false,
@@ -34,8 +60,14 @@ export default function AuthForm({
 }) {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [passwordValue, setPasswordValue] = useState('');
+  const [confirmValue, setConfirmValue] = useState('');
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState('');
+
+  const strength = registerMode ? getPasswordStrength(passwordValue) : null;
+  const passwordsMatch = registerMode && confirmValue.length > 0 && passwordValue === confirmValue;
+  const passwordsMismatch = registerMode && confirmValue.length > 0 && passwordValue !== confirmValue;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -137,108 +169,123 @@ export default function AuthForm({
 
   return (
     <form
-      className={`panel space-y-5${registerMode ? ' auth-form--register' : ''}`}
+      className={`panel af-form${registerMode ? ' auth-form--register' : ''}`}
       onSubmit={handleSubmit}
     >
       <input type="hidden" name="mode" value={adminMode ? 'admin' : 'signin'} />
       <input type="hidden" name="next" value={next} />
 
       {registerMode && (
-        <label>
-          Name
-          <input name="name" required maxLength={100} autoComplete="name" placeholder="Your full name" />
+        <label className="af-field af-field--full">
+          <span className="af-label">Full name</span>
+          <span className="af-input-wrap">
+            <User size={16} className="af-ico" aria-hidden="true" />
+            <input name="name" required maxLength={100} autoComplete="name" placeholder="Your full name" />
+          </span>
         </label>
       )}
 
-      <label>
-        Email
-        <input
-          type="email"
-          name="email"
-          required
-          autoComplete="email"
-          placeholder="you@example.com"
-        />
+      <label className="af-field">
+        <span className="af-label">Email address</span>
+        <span className="af-input-wrap">
+          <Mail size={16} className="af-ico" aria-hidden="true" />
+          <input
+            type="email"
+            name="email"
+            required
+            autoComplete="email"
+            placeholder="you@example.com"
+          />
+        </span>
       </label>
 
       {registerMode && (
-        <label>
-          Phone number
-          <input type="tel" name="phone" required maxLength={32} autoComplete="tel" placeholder="+91 98765 43210" />
+        <label className="af-field">
+          <span className="af-label">Phone number</span>
+          <span className="af-input-wrap">
+            <Phone size={16} className="af-ico" aria-hidden="true" />
+            <input type="tel" name="phone" required maxLength={32} autoComplete="tel" placeholder="+91 98765 43210" />
+          </span>
         </label>
       )}
 
-      <label>
-        Password
-        <span style={{ position: 'relative', display: 'block' }}>
+      <label className="af-field">
+        <span className="af-label">Password</span>
+        <span className="af-input-wrap has-trail">
+          <Lock size={16} className="af-ico" aria-hidden="true" />
           <input
             name="password"
             type={showPassword ? 'text' : 'password'}
             required
             minLength={8}
             maxLength={128}
+            value={passwordValue}
+            onChange={e => setPasswordValue(e.target.value)}
             autoComplete={registerMode ? 'new-password' : 'current-password'}
-            placeholder="Enter your password"
-            style={{ width: '100%', paddingRight: 48 }}
+            placeholder={registerMode ? 'Min 8 characters' : 'Enter your password'}
           />
           <button
             type="button"
+            className="af-eye"
             onClick={() => setShowPassword(v => !v)}
             aria-label={showPassword ? 'Hide password' : 'Show password'}
             aria-pressed={showPassword}
-            style={{
-              position: 'absolute',
-              right: 12,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              display: 'grid',
-              placeItems: 'center',
-              width: 34,
-              height: 34,
-              borderRadius: '50%',
-              border: 0,
-              background: 'transparent',
-              color: 'var(--pm-mute)',
-              cursor: 'pointer',
-            }}
           >
-            {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
         </span>
+        {registerMode && strength && passwordValue.length > 0 && (
+          <span className={`af-strength is-${strength.tone}`} aria-live="polite">
+            <span className="af-strength-bars" aria-hidden="true">
+              {[1, 2, 3, 4].map(step => (
+                <i key={step} className={step <= strength.score ? 'on' : ''} />
+              ))}
+            </span>
+            <span className="af-strength-txt">{strength.label}</span>
+          </span>
+        )}
       </label>
 
       {registerMode && (
-        <label>
-          Confirm password
-          <input
-            type={showPassword ? 'text' : 'password'}
-            name="confirmPassword"
-            required
-            minLength={8}
-            maxLength={128}
-            autoComplete="new-password"
-            placeholder="Enter your password again"
-          />
+        <label className="af-field">
+          <span className="af-label">Confirm password</span>
+          <span className={`af-input-wrap${passwordsMatch ? ' is-valid' : passwordsMismatch ? ' is-invalid' : ''}`}>
+            <KeyRound size={16} className="af-ico" aria-hidden="true" />
+            <input
+              type={showPassword ? 'text' : 'password'}
+              name="confirmPassword"
+              required
+              minLength={8}
+              maxLength={128}
+              value={confirmValue}
+              onChange={e => setConfirmValue(e.target.value)}
+              autoComplete="new-password"
+              placeholder="Re-enter password"
+            />
+            {passwordsMatch && <CheckCircle2 size={16} className="af-match-ico ok" aria-label="Passwords match" />}
+            {passwordsMismatch && <AlertCircle size={16} className="af-match-ico err" aria-label="Passwords do not match" />}
+          </span>
         </label>
       )}
 
       {feedback && (
-        <p role="status" className="notice">
-          {feedback}
+        <p role="status" className="notice af-notice">
+          <AlertCircle size={16} aria-hidden="true" />
+          <span>{feedback}</span>
         </p>
       )}
 
-      <button disabled={busy} className="button w-full">
+      <button disabled={busy} className="button af-submit w-full">
         {busy ? (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            <Loader2 size={17} className="pm-spin" /> {registerMode ? 'Creating account…' : 'Signing in…'}
+          <span className="af-submit-inner">
+            <Loader2 size={17} className="pm-spin" />
+            <span>{registerMode ? 'Creating account…' : 'Signing in…'}</span>
           </span>
-        ) : registerMode ? (
-          'Create account'
-        ) : adminMode ? (
-          'Sign in to admin panel ↗'
         ) : (
-          'Sign in ↗'
+          <span className="af-submit-inner">
+            <span>{registerMode ? 'Create Account' : adminMode ? 'Sign in to Admin Panel' : 'Sign In'}</span>
+            <ArrowRight size={16} className="af-submit-arrow" aria-hidden="true" />
+          </span>
         )}
       </button>
     </form>

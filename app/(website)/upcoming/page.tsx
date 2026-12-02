@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { ArrowUpRight, BellRing, CalendarClock, Sparkles } from 'lucide-react';
+import { ArrowUpRight, BellRing, CalendarClock, Clapperboard } from 'lucide-react';
 import Link from '@/components/SiteLink';
 import { isCourseEnabled, resolveCourseStatus } from '@/lib/cms/schema';
 import { getPageContent } from '@/lib/cms/server';
@@ -26,7 +26,7 @@ export default async function UpcomingPage() {
   const live = all.find(course => resolveCourseStatus(course) === 'live');
 
   return (
-    <main className={`pm-page ${styles.page} ${fontVars} ${heroFontVars}`}>
+    <main className={`pm-page upcoming-page ${styles.page} ${fontVars} ${heroFontVars}`}>
       {/* hero */}
       <NeonHero
         word="Upcoming"
@@ -76,7 +76,7 @@ export default async function UpcomingPage() {
 
           {/* closing CTA */}
           <div className={styles.cta}>
-            <Sparkles size={22} aria-hidden="true" />
+            <Clapperboard size={22} aria-hidden="true" />
             <h2>Don&rsquo;t want to wait?</h2>
             <p>Start today with our live Professional Video Editing course: 45 days, live project training and trainer assistance.</p>
             <Link className={styles.btn} href="/courses#video-editing">View the live course <ArrowUpRight size={18} /></Link>

@@ -6,16 +6,20 @@ import NeonScene from '@/components/p/NeonScene';
 import Words from '@/components/v/Words';
 import { mission, site } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'About us' };
+export const metadata: Metadata = {
+  title: 'About us',
+  description:
+    'Your Story. Your Voice. Your Stage. Your Studio. Premium Podcast Studio, Content Creation, Photography, Videography and Digital Production by RAKVIH Digital, a sub-brand of RAKVIH Solutions Private Limited.',
+};
 
 export default function About() {
   return <main className="pm-page">
     <NeonHero
       word="About"
-      pill="Learn. Create. Innovate. Grow."
-      title="Empowering Talent."
-      italic="Building Digital Futures."
-      lede="A specialised digital education, creative training and skill development brand of RAKVIH SOLUTIONS PRIVATE LIMITED, and part of RAKVIH Foundation."
+      pill="About RAKVIH Digital"
+      title="Your Story. Your Voice."
+      italic="Your Stage. Your Studio."
+      lede="Premium Podcast Studio | Content Creation | Photography | Videography | Digital Production"
       visual={<NeonScene variant="flowSpiral" />}
     >
       <Link href="/contact" className="pm-btn">Talk to us <ArrowUpRight size={15} /></Link>
@@ -30,11 +34,12 @@ export default function About() {
         <div className="pm-stack">
           <div data-v>
             <p className="pm-label rule" style={{ marginBottom: 28 }}>(01) — <b>About us</b></p>
-            <h2 className="pm-h2" style={{ fontSize: 'clamp(30px,3.4vw,54px)' }}><Words text="Empowering Talent." /> <em><Words text="Building Digital Futures." start={2} /></em></h2>
+            <h2 className="pm-h2" style={{ fontSize: 'clamp(30px,3.4vw,54px)' }}><Words text="Your Story. Your Voice." /> <em><Words text="Your Stage. Your Studio." start={4} /></em></h2>
           </div>
-          <p className="pm-lede">RAKVIH Digital is a specialised digital education, creative training and skill development brand of RAKVIH SOLUTIONS PRIVATE LIMITED and part of RAKVIH Foundation, dedicated to empowering individuals with practical knowledge and professional skills across various digital platforms.</p>
-          <p className="pm-lede">We provide industry-oriented training programmes designed for students, freshers, working professionals, aspiring content creators, freelancers and entrepreneurs who wish to build successful careers in the rapidly evolving digital industry.</p>
-          <p className="pm-lede">Our training approach combines theoretical knowledge, practical learning, hands-on experience and industry exposure, enabling individuals to transform their passion into professional opportunities.</p>
+          <p className="pm-label" style={{ letterSpacing: '.04em', textTransform: 'none', fontSize: '0.92rem', lineHeight: 1.55 }}>
+            <b>Premium Podcast Studio | Content Creation | Photography | Videography | Digital Production</b>
+          </p>
+          <p className="pm-lede">RAKVIH Digital, a sub-brand of RAKVIH Solutions Private Limited, provides a professionally designed creative production environment for creators, influencers, entrepreneurs, educators, doctors, brands and businesses. From podcasts and interviews to product shoots and brand campaigns, we offer infrastructure, equipment, technical assistance and post-production under one roof.</p>
         </div>
       </div>
     </section>

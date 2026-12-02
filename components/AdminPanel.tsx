@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from 'react';
 import Link from '@/components/SiteLink';
 import { toast } from 'sonner';
 import {
-  Inbox, Sparkles, CalendarDays, GraduationCap, Mic, Clapperboard, FolderOpen, Search, Download, Phone, Mail,
+  Inbox, Bell, CalendarDays, GraduationCap, Mic, Clapperboard, FolderOpen, Search, Download, Phone, Mail,
   MessageCircle, Trash2, ChevronDown, ExternalLink, LogOut,
 } from 'lucide-react';
 import type { Project } from '@/lib/types';
@@ -37,7 +37,7 @@ export default function AdminPanel({ email, enquiries, projects, signOut, initia
   const weekAgo = Date.now() - 7 * 864e5;
   const stats = [
     { icon: Inbox, label: 'Total enquiries', value: rows.length },
-    { icon: Sparkles, label: 'New (not contacted)', value: rows.filter(r => r.status === 'new').length, hot: true },
+    { icon: Bell, label: 'New (not contacted)', value: rows.filter(r => r.status === 'new').length, hot: true },
     { icon: CalendarDays, label: 'Last 7 days', value: rows.filter(r => +new Date(r.created_at) > weekAgo).length },
     { icon: GraduationCap, label: 'Enrolled', value: rows.filter(r => r.status === 'enrolled').length },
     { icon: Mic, label: 'Studio bookings', value: rows.filter(r => r.type === 'studio').length },

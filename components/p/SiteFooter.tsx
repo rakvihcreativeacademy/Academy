@@ -1,5 +1,5 @@
 import DigitalWordmark from './DigitalWordmark';
-import { ArrowUpRight, Facebook, Instagram, Linkedin, Mail, MapPin, MessageCircle, Phone, Youtube } from 'lucide-react';
+import { ArrowUpRight, Facebook, Globe, Instagram, Linkedin, Mail, MapPin, MessageCircle, Phone, Youtube } from 'lucide-react';
 import Link from '@/components/SiteLink';
 import { nav, site, whatsappLink } from '@/lib/site';
 import { courses } from '@/lib/courses';
@@ -43,8 +43,13 @@ export default function SiteFooter() {
                 <DigitalWordmark lazy />
               </span>
             </Link>
-            <p>{site.promise} Creative education, a premium podcast studio, production services and technology solutions under one brand.</p>
-            <p className={styles.parent}>{site.parent}</p>
+            <p className={styles.tagline}>Your Story. Your Voice. Your Stage. Your Studio.</p>
+            <p className={styles.services}>
+              Premium Podcast Studio | Content Creation | Photography | Videography | Digital Production
+            </p>
+            <p className={styles.desc}>
+              RAKVIH Digital, a sub-brand of RAKVIH Solutions Private Limited, provides a professionally designed creative production environment for creators, influencers, entrepreneurs, educators, doctors, brands and businesses. From podcasts and interviews to product shoots and brand campaigns, we offer infrastructure, equipment, technical assistance and post-production under one roof.
+            </p>
             <div className={styles.social}>
               {site.social.filter(s => s.href).map(s => (
                 <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}>{socialIcons[s.label]}</a>
@@ -64,13 +69,42 @@ export default function SiteFooter() {
           </nav>
 
           <div className={styles.col}>
-            <h3>Get in touch</h3>
-            <a href={hello} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} /> {site.whatsappDisplay}</a>
-            <a href={`tel:+${site.whatsapp}`}><Phone size={16} /> Call us</a>
-            {site.email && <a href={`mailto:${site.email}`}><Mail size={16} /> {site.email}</a>}
-            <p><MapPin size={16} /> {site.location}</p>
+            <h3>Contact and bookings</h3>
+            <p className={styles.addressLine}>
+              <MapPin size={16} aria-hidden="true" />
+              <span>{site.address}</span>
+            </p>
+            <a href={`tel:${site.bookingPhone.replace(/\s+/g, '')}`}>
+              <Phone size={16} aria-hidden="true" />
+              <span>{site.bookingPhone}</span>
+            </a>
+            <div className={styles.inlineLinks}>
+              <a href={`mailto:${site.email}`}>
+                <Mail size={15} aria-hidden="true" />
+                <span>{site.email}</span>
+              </a>
+              <span className={styles.pipe} aria-hidden="true">|</span>
+              <a href={site.website} target="_blank" rel="noopener noreferrer">
+                <Globe size={15} aria-hidden="true" />
+                <span>{site.websiteDisplay}</span>
+              </a>
+            </div>
             <Link href="/contact#enquire" className={styles.apply}>Contact us <ArrowUpRight size={16} /></Link>
           </div>
+        </div>
+
+        {/* brand closing strip */}
+        <div className={styles.closingStrip}>
+          <p className={styles.closingLine}>
+            Create. Record. Inspire. <em>Grow with RAKVIH Digital.</em>
+          </p>
+          <p className={styles.closingMeta}>
+            <span>RAKVIH DIGITAL</span>
+            <i aria-hidden="true">•</i>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <i aria-hidden="true">•</i>
+            <a href={`tel:+${site.whatsapp}`}>+91 8549941515</a>
+          </p>
         </div>
 
         {/* bottom bar */}

@@ -17,9 +17,10 @@ export const revalidate = 300;
 
 const jumps: HeroJump[] = [
   { id: 'workflow', label: 'Studio Workflow' },
-  { id: 'packages', label: '2 Packages' },
+  { id: 'packages', label: '5 Packages' },
+  { id: 'gst-pricing', label: 'Pricing + GST' },
   { id: 'facilities', label: 'Studio Setup' },
-  { id: 'who-can-book', label: 'Who Can Book' },
+  { id: 'services', label: 'Our Services' },
   { id: 'enquire', label: 'Book a Slot' },
 ];
 
@@ -49,7 +50,7 @@ export default async function PodcastStudioPage() {
           <ArrowUpRight size={15} />
         </Link>
         <Link className="pm-btn ghost on-dark" href="#packages">
-          Explore 2 Packages
+          Explore 5 Packages
         </Link>
       </NeonHero>
 

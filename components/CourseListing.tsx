@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import {
   Search, ArrowUpRight, CreditCard, Clock, X, ChevronDown,
   Scissors, Sliders, Palette, AudioLines, Film, Camera, Aperture, Focus,
-  Frame, Compass, Sun, Lightbulb, Mic, Volume2, Sparkles, Clapperboard,
+  Frame, Compass, Sun, Lightbulb, Mic, Volume2, Cpu, Clapperboard,
   FileText, LayoutGrid, Video, Smartphone, Megaphone, Wand2, Layers,
   Captions, Workflow, User, Package, Calendar, Briefcase, Eye, Radio,
   SlidersHorizontal, Check, BookOpen, LockKeyhole, Award, Users,
@@ -133,7 +133,7 @@ function ModuleIcon({ label }: { label: string }) {
   else if (s.includes('colour') || s.includes('color') || s.includes('grading')) Icon = Palette;
   else if (s.includes('transition') || s.includes('pacing')) Icon = Sliders;
   else if (s.includes('ai-powered') || s.includes('workflow')) Icon = Workflow;
-  else if (s.includes('ai ')) Icon = Sparkles;
+  else if (s.includes('ai ')) Icon = Cpu;
   else if (s.includes('reels') || s.includes('social media') || s.includes('influencer')) Icon = Smartphone;
   else if (s.includes('wedding') || s.includes('event')) Icon = Calendar;
   else if (s.includes('commercial') || s.includes('corporate') || s.includes('advertisements')) Icon = Megaphone;

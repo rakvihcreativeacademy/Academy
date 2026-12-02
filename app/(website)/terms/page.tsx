@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from '@/components/SiteLink';
 import LegalPage, { type LegalSection } from '@/components/p/LegalPage';
 import { site } from '@/lib/site';
+import { STUDIO_TERMS, TRAINING_TERMS } from '@/lib/terms';
 
 export const metadata: Metadata = { title: 'Terms & Conditions' };
 
@@ -9,23 +10,22 @@ const sections: LegalSection[] = [
   { id: 'about', title: 'About these terms', body: <>
     <p>These terms apply to your use of this website, operated by {site.name}, a division of RAKVIH Solutions Pvt. Ltd., {site.location}. By using the website you agree to these terms. If you do not agree, please do not use the website.</p>
   </> },
+  { id: 'studio', title: 'Podcast Studio & Production – Terms & Conditions', body: <>
+    <p><em>A Sub-brand of RAKVIH Solutions Private Limited</em></p>
+    <p>By booking the studio or production services offered by RAKVIH Digital, clients agree to the following Terms and Conditions:</p>
+    <ol>
+      {STUDIO_TERMS.map(term => (
+        <li key={term.title}><strong>{term.title} —</strong> {term.body}</li>
+      ))}
+    </ol>
+  </> },
   { id: 'training', title: 'Training – Terms & Conditions', body: <>
     <p><em>A Sub-brand of RAKVIH Solutions Private Limited</em></p>
     <p>By enrolling in any training program offered by RAKVIH Digital, students agree to the following Terms and Conditions:</p>
     <ol>
-      <li><strong>Admission:</strong> Admission is confirmed only upon successful payment of the applicable registration or training fees.</li>
-      <li><strong>Non-Refundable Fee:</strong> Once payment is completed, all registration fees, advance payments and training fees are strictly non-refundable in cases of voluntary cancellation, withdrawal, non-attendance or personal reasons, subject to applicable law.</li>
-      <li><strong>Non-Transferable Fee:</strong> Fees paid cannot be transferred to another individual, course or batch without prior management approval.</li>
-      <li><strong>Payment Policy:</strong> Students opting for installments must complete payments within the agreed timelines. Failure to do so may result in suspension of training.</li>
-      <li><strong>Training Schedule:</strong> RAKVIH Digital reserves the right to modify batch timings, trainers and training schedules with reasonable notice.</li>
-      <li><strong>Attendance:</strong> Students must maintain regular attendance and complete the required assignments and practical sessions. Missed classes are not guaranteed replacement sessions.</li>
-      <li><strong>Discipline:</strong> Students must maintain professional conduct. Misconduct or violation of academy policies may result in termination of admission.</li>
-      <li><strong>Equipment Responsibility:</strong> Students shall be responsible for repair or replacement costs arising from damage caused by their negligence or misuse of training equipment.</li>
-      <li><strong>Training Materials:</strong> Unauthorized copying, recording, sharing or commercial use of training materials is strictly prohibited.</li>
-      <li><strong>Certification:</strong> Course completion certificates will be issued upon successful completion of training, assessments and clearance of outstanding fees.</li>
-      <li><strong>Placement Assistance:</strong> RAKVIH Digital does not guarantee employment, internships, freelance projects or salary packages.</li>
-      <li><strong>Course Cancellation:</strong> If RAKVIH Digital cancels a course, appropriate rescheduling, alternative training or refunds shall be provided in accordance with applicable law.</li>
-      <li><strong>Jurisdiction:</strong> All disputes shall be governed by Indian law and subject to the jurisdiction of competent courts in Bengaluru, Karnataka, without restricting statutory consumer rights.</li>
+      {TRAINING_TERMS.map(term => (
+        <li key={term.title}><strong>{term.title}:</strong> {term.body}</li>
+      ))}
     </ol>
   </> },
   { id: 'services', title: 'Our services', body: <>
@@ -40,9 +40,6 @@ const sections: LegalSection[] = [
       <li>Certificates issued are {site.name} course-completion certificates, unless an external accreditation is expressly stated for a specific course.</li>
       <li>Career guidance and placement assistance are offered subject to available opportunities. We do not guarantee employment, placements or earnings.</li>
     </ul>
-  </> },
-  { id: 'studio', title: 'Podcast studio and production', body: <>
-    <p>Studio bookings and production projects are subject to availability, confirmation and the specific rates, payment, cancellation and usage terms we agree with you. Please take care of the studio, its equipment and other users while on our premises.</p>
   </> },
   { id: 'accounts', title: 'Student accounts', body: <>
     <p>You are responsible for keeping your login details safe and for activity under your account. Please give accurate information. We may suspend or remove accounts that are misused or that breach these terms.</p>
@@ -85,7 +82,7 @@ const sections: LegalSection[] = [
 ];
 
 export default function Terms() {
-  return <LegalPage scene="flowMesh" eyebrow="Terms & Conditions" title="Terms & Conditions" updated="19 November 2026"
-    intro={`The terms for using the ${site.name} website, sending enquiries and using the student portal.`}
+  return <LegalPage scene="flowMesh" eyebrow="Terms & Conditions" title="Terms & Conditions" updated="2 December 2026"
+    intro={`The terms for using the ${site.name} website, booking our podcast studio, enrolling in courses and using the student portal.`}
     sections={sections} />;
 }

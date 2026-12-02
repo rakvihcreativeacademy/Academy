@@ -12,11 +12,14 @@ export const site = {
   campaign: 'Create. Capture. Edit. Inspire.',
   closing: 'Learn the Art. Master the Technology. Create Your Future.',
   location: 'Bengaluru, Karnataka, India',
+  address: 'VNR Complex, 3rd Cross Road, Near Priyadarshini Hotel, Yeshwanthpur, Bengaluru – 560022',
   /** WhatsApp number that receives every enquiry (digits only, with country code). */
   whatsapp: '918549941515',
   whatsappDisplay: '+91 85499 41515',
-  email: '', // TODO: official email (hidden on the site until set)
-  website: '', // TODO: website domain (hidden on the site until set)
+  bookingPhone: '+91 82963 92047',
+  email: 'office@rakvih.in',
+  website: 'https://rakvihdigital.in',
+  websiteDisplay: 'rakvihdigital.in',
   social: [ // TODO: placeholder links — replace with the real RAKVIH Digital profiles
     { label: 'Instagram', href: 'https://www.instagram.com/' },
     { label: 'Facebook', href: 'https://www.facebook.com/' },

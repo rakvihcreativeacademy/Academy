@@ -9,7 +9,6 @@ import {
   Loader2,
   LockKeyhole,
   LogIn,
-  Sparkles,
   Users,
   UserPlus,
   X,
@@ -245,7 +244,7 @@ export default function VideoEditingDetailsModal({
 
                     <div className="pm-syl-deliv">
                       <span className="pm-syl-col-label">
-                        <Sparkles size={12} /> Practical Deliverable
+                        <Award size={12} /> Practical Deliverable
                       </span>
                       <p>{item.deliverable}</p>
                     </div>

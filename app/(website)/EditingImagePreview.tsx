@@ -18,7 +18,7 @@ export default function EditingImagePreview() {
   return (
     <div className={styles.vidFrame}>
       <div className={styles.vidInner}>
-        <img key={step.image} src={`/images/banners/${step.image}?v=3`} alt={step.alt} width={step.width} height={step.height} loading="lazy" decoding="async" />
+        <img key={step.image} src={`/images/banners/${step.image}?v=4`} alt={step.alt} width={step.width} height={step.height} loading="lazy" decoding="async" />
         <div className={styles.vidChips} role="group" aria-label="Video editing steps">
           {steps.map(({ label, icon: Icon }, index) => (
             <button key={label} type="button" aria-pressed={index === active} onClick={() => setActive(index)}>

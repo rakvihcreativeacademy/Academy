@@ -12,7 +12,7 @@ export const revalidate = 300;
 export default async function Page() {
   const { banner: b } = await getPageContent('careers');
   return (
-    <main className="pm-page managed-page">
+    <main className="pm-page managed-page careers-page">
       <NeonHero
         word="Careers"
         pill={b.eyebrow || 'Careers'}
