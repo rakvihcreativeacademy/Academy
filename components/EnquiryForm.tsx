@@ -4,13 +4,13 @@ import { toast } from 'sonner';
 import { Send, CheckCircle2, Loader2 } from 'lucide-react';
 import { courses } from '@/lib/courses';
 import { submitEnquiry } from '@/actions/enquiries';
-import { enquiryTypes, learningModes, type EnquiryType } from '@/lib/site';
+import { enquiryTypes, type EnquiryType } from '@/lib/site';
 
 const optionsFor: Record<EnquiryType, string[]> = {
   admission: courses.map(c =>
     c.slug === 'video-editing'
       ? `${c.title} (Live — Enrolling Now)`
-      : `${c.title} (Upcoming)`,
+      : `${c.title} (Coming Soon)`,
   ),
   studio: [
     'Podcast studio rental (Hourly / Half-days / Full-days)',
@@ -126,11 +126,13 @@ export default function EnquiryForm({
     );
   }
 
-  const baseOptions = type === 'admission' && courseOptions ? courseOptions : optionsFor[type];
+  const baseOptions = type === 'admission' && courseOptions && courseOptions.length > 0 ? courseOptions : optionsFor[type];
   // match the requested course to an option (options may carry a suffix such as "(Live — Enrolling Now)")
   const matched = type === 'admission' && course ? baseOptions.find(o => o === course) ?? baseOptions.find(o => o.toLowerCase().startsWith(course.toLowerCase())) : undefined;
   const options = type === 'admission' && course && !matched ? [course, ...baseOptions] : baseOptions;
   const selected = type === 'admission' ? (matched ?? course) : '';
+  const liveCourses = options.filter(o => /live/i.test(o));
+  const comingSoonCourses = options.filter(o => !/live/i.test(o));
 
   return (
     <form className="panel enquiry-form" onSubmit={onSubmit}>
@@ -177,7 +179,24 @@ export default function EnquiryForm({
         </label>
       </div>
 
-      {allowTypeSwitch ? (
+      {type === 'admission' ? (
+        <label>
+          {interestLabel.admission}
+          <select name="interest" key={type + course} defaultValue={selected} required>
+            <option value="">Select a course</option>
+            {liveCourses.length > 0 && (
+              <optgroup label="Live — Enrolling Now">
+                {liveCourses.map(c => <option key={c} value={c}>{c}</option>)}
+              </optgroup>
+            )}
+            {comingSoonCourses.length > 0 && (
+              <optgroup label="Coming Soon">
+                {comingSoonCourses.map(c => <option key={c} value={c}>{c}</option>)}
+              </optgroup>
+            )}
+          </select>
+        </label>
+      ) : allowTypeSwitch ? (
         // the category buttons at the top already say what this is about, so no second dropdown
         <input type="hidden" name="interest" value={course || enquiryTypes[type]} />
       ) : (
@@ -190,26 +209,15 @@ export default function EnquiryForm({
         </label>
       )}
 
-      {(type === 'admission' || type === 'studio') && (
-        <div className="form-row">
-          <label>
-            {type === 'studio' ? 'Preferred recording date / time' : 'Preferred batch / month'}
-            <input
-              name="preferred"
-              maxLength={120}
-              placeholder={type === 'studio' ? 'e.g. This Saturday, afternoon' : 'e.g. Weekend batch, next month'}
-            />
-          </label>
-          {type === 'admission' ? (
-            <label>
-              Learning mode
-              <select name="learning_mode" defaultValue="">
-                <option value="">Select (optional)</option>
-                {learningModes.map(m => <option key={m} value={m}>{m}</option>)}
-              </select>
-            </label>
-          ) : <span />}
-        </div>
+      {type === 'studio' && (
+        <label>
+          Preferred recording date / time
+          <input
+            name="preferred"
+            maxLength={120}
+            placeholder="e.g. This Saturday, afternoon"
+          />
+        </label>
       )}
 
       <label>

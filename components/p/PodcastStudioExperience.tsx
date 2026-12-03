@@ -37,10 +37,7 @@ import {
   APPLICANT_ROLES,
   DURATION_OPTIONS,
   PODCAST_PACKAGES,
-  RECORDING_FORMATS,
   SETUP_ADDONS,
-  SPEAKER_COUNTS,
-  STUDIO_AUDIENCES,
   STUDIO_FACILITY_PILLARS,
   STUDIO_SERVICES,
   STUDIO_SESSION_FLOW,
@@ -48,6 +45,8 @@ import {
   computeStudioPricing,
   formatExactInr,
   formatPackageInr,
+  isCompanyRole,
+  validateIndianGstin,
   type FacilityPillar,
   type PackageId,
   type StudioAudienceCard,
@@ -97,8 +96,9 @@ type BookingConfirmation = {
   packageName: string;
   packagePrice: number;
   applicantRole: string;
-  format: string;
-  speakers: string;
+  altPhone?: string;
+  companyName?: string;
+  gstin?: string;
   preferred: string;
   orderId: string;
   paymentId: string;
@@ -143,16 +143,18 @@ export default function PodcastStudioExperience({
   }, [authChecked, isSignedIn]);
 
   const [selectedPkgId, setSelectedPkgId] = useState<PackageId>('creator-growth');
-  const [applicantRole, setApplicantRole] = useState<string>(APPLICANT_ROLES[0]);
+  const [applicantRole, setApplicantRole] = useState<string>(APPLICANT_ROLES[1]);
   const [showName, setShowName] = useState('');
-  const [format, setFormat] = useState<string>(PODCAST_PACKAGES[3].defaultFormat);
-  const [speakers, setSpeakers] = useState<string>(SPEAKER_COUNTS[1]);
+  const [companyName, setCompanyName] = useState('');
+  const [companyAddress, setCompanyAddress] = useState('');
+  const [gstin, setGstin] = useState('');
   const [duration, setDuration] = useState<string>(PODCAST_PACKAGES[3].defaultDuration);
   const [preferredDate, setPreferredDate] = useState('');
   const [timeSlot, setTimeSlot] = useState<string>(TIME_SLOTS[1]);
   const [addons, setAddons] = useState<string[]>(PODCAST_PACKAGES[3].defaultAddons);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [altPhone, setAltPhone] = useState('');
   const [email, setEmail] = useState('');
   const [notes, setNotes] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -283,6 +285,11 @@ export default function PodcastStudioExperience({
     () => computeStudioPricing(selectedPackage.priceInr),
     [selectedPackage.priceInr],
   );
+  const isCompanyBooking = isCompanyRole(applicantRole);
+  const gstinCheck = useMemo(
+    () => (gstin.trim() ? validateIndianGstin(gstin) : null),
+    [gstin],
+  );
 
   const freeSlotsCount = useMemo(
     () => TIME_SLOTS.filter(slot => !bookedSlots.includes(slot)).length,
@@ -294,7 +301,6 @@ export default function PodcastStudioExperience({
     const pkg = PODCAST_PACKAGES.find(p => p.id === pkgId);
     if (!pkg) return;
     setSelectedPkgId(pkg.id);
-    setFormat(pkg.defaultFormat);
     setDuration(pkg.defaultDuration);
     setAddons(pkg.defaultAddons);
     setConfirmed(null);
@@ -304,11 +310,6 @@ export default function PodcastStudioExperience({
       window.setTimeout(() => setFormPulse(false), 1100);
       formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  }
-
-  function selectAudienceAndJump(audience: StudioAudienceCard) {
-    setApplicantRole(audience.roleLabel);
-    applyPackage(audience.recommendedPackage, true);
   }
 
   function toggleAddon(item: string) {
@@ -328,6 +329,10 @@ export default function PodcastStudioExperience({
     const cleanName = name.trim();
     const cleanEmail = email.trim();
     const cleanPhone = phone.trim().replace(/\s+/g, ' ');
+    const cleanAltPhone = altPhone.trim().replace(/\s+/g, ' ');
+    const cleanCompanyName = isCompanyBooking ? companyName.trim() : '';
+    const cleanCompanyAddress = isCompanyBooking ? companyAddress.trim() : '';
+    const cleanGstin = gstin.trim().toUpperCase().replace(/\s+/g, '');
 
     if (cleanName.length < 2) {
       setError('Please enter your full name (at least 2 characters).');
@@ -337,9 +342,24 @@ export default function PodcastStudioExperience({
       setError('Please enter a valid mobile / WhatsApp number (digits, +, spaces or hyphens).');
       return;
     }
+    if (cleanAltPhone && !/^[+()0-9 -]{8,20}$/.test(cleanAltPhone)) {
+      setError('Please enter a valid alternative phone number or leave it blank.');
+      return;
+    }
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       setError('Please enter a valid email address.');
       return;
+    }
+    if (isCompanyBooking && cleanCompanyName.length < 2) {
+      setError('Please enter your company name.');
+      return;
+    }
+    if (cleanGstin) {
+      const check = validateIndianGstin(cleanGstin);
+      if (!check.valid) {
+        setError(check.error || 'Please enter a valid 15-character GSTIN or leave it blank.');
+        return;
+      }
     }
     if (!preferredDate) {
       setError('Please pick your preferred recording date.');
@@ -370,11 +390,13 @@ export default function PodcastStudioExperience({
             packageId: selectedPackage.id,
             name: cleanName,
             phone: cleanPhone,
+            altPhone: cleanAltPhone,
             email: cleanEmail,
             applicantRole,
+            companyName: cleanCompanyName,
+            companyAddress: cleanCompanyAddress,
+            gstin: cleanGstin,
             showName: showName.trim(),
-            recordingFormat: format,
-            speakersCount: speakers,
             slotDuration: duration,
             preferredDate,
             preferredTime: timeSlot,
@@ -448,20 +470,25 @@ export default function PodcastStudioExperience({
             const whatsappText = [
               `Hello ${site.name}, I just booked and paid for the Podcast Studio via Razorpay:`,
               `Name: ${cleanName}`,
+              cleanAltPhone ? `Alt Phone: ${cleanAltPhone}` : '',
+              cleanCompanyName ? `Company: ${cleanCompanyName}` : '',
+              cleanGstin ? `GSTIN: ${cleanGstin}` : '',
               `Package: ${selectedPackage.name} (Total paid: ${formatExactInr(selectedPricing.totalInr)} incl. 18% GST)`,
               `Razorpay Payment ID: ${paymentId}`,
               `Order ID: ${orderId}`,
-              `Format: ${format} · ${speakers}`,
               `Preferred Slot: ${preferredDate} (${timeSlot})`,
-            ].join('\n');
+            ]
+              .filter(Boolean)
+              .join('\n');
 
             setConfirmed({
               name: cleanName,
               packageName: selectedPackage.name,
               packagePrice: selectedPricing.totalInr,
               applicantRole,
-              format,
-              speakers,
+              altPhone: cleanAltPhone || undefined,
+              companyName: cleanCompanyName || undefined,
+              gstin: cleanGstin || undefined,
               preferred: `${preferredDate} · ${timeSlot}`,
               orderId,
               paymentId,
@@ -648,7 +675,7 @@ export default function PodcastStudioExperience({
                 <tbody>
                   <tr>
                     <th scope="row">Price (₹)</th>
-                    <td className={styles.comparePriceCell}>3,000</td>
+                    <td className={styles.comparePriceCell}>2,999</td>
                     <td className={styles.comparePriceCell}>11,999</td>
                     <td className={styles.comparePriceCell}>16,999</td>
                     <td className={`${styles.comparePriceCell} ${styles.compareColFeatured}`}>34,999</td>
@@ -766,11 +793,12 @@ export default function PodcastStudioExperience({
                   <span className={styles.additionalBadge}>Standalone editing</span>
                 </div>
                 <div className={styles.additionalPriceRow}>
-                  <strong>₹6,000</strong>
+                  <strong>₹5,999</strong>
                   <span>per episode · excl. 18% GST</span>
+                  <span className={styles.durationHighlight}>Up to 45 mins / episode</span>
                 </div>
                 <p>
-                  Includes one edited podcast up to 45 minutes, audio enhancement, colour correction, intro and outro integration, one thumbnail and three reels.
+                  Includes one edited podcast <strong>up to 45 minutes</strong>, audio enhancement, colour correction, intro and outro integration, one thumbnail and three reels.
                 </p>
               </article>
 
@@ -1048,14 +1076,14 @@ export default function PodcastStudioExperience({
                   </div>
                   <div>
                     <dt>Applicant profile</dt>
-                    <dd>{confirmed.applicantRole}</dd>
+                    <dd>{confirmed.applicantRole}{confirmed.companyName ? ` · ${confirmed.companyName}` : ''}</dd>
                   </div>
-                  <div>
-                    <dt>Format &amp; speakers</dt>
-                    <dd>
-                      {confirmed.format} · {confirmed.speakers}
-                    </dd>
-                  </div>
+                  {(confirmed.gstin || confirmed.altPhone) && (
+                    <div>
+                      <dt>{confirmed.gstin ? 'GSTIN (ITC Invoice)' : 'Alternative Phone'}</dt>
+                      <dd>{confirmed.gstin || confirmed.altPhone}</dd>
+                    </div>
+                  )}
                   <div>
                     <dt>Preferred slot</dt>
                     <dd>{confirmed.preferred}</dd>
@@ -1190,6 +1218,18 @@ export default function PodcastStudioExperience({
 
                   <div className={styles.row}>
                     <label>
+                      Alternative phone number <small>(optional)</small>
+                      <input
+                        name="altPhone"
+                        type="tel"
+                        maxLength={20}
+                        autoComplete="tel"
+                        value={altPhone}
+                        onChange={e => setAltPhone(e.target.value)}
+                        placeholder="+91 98765 43210"
+                      />
+                    </label>
+                    <label>
                       Email address *
                       <input
                         name="email"
@@ -1202,6 +1242,9 @@ export default function PodcastStudioExperience({
                         placeholder="you@example.com"
                       />
                     </label>
+                  </div>
+
+                  <div className={styles.row}>
                     <label>
                       Who are you booking as? *
                       <select
@@ -1216,45 +1259,83 @@ export default function PodcastStudioExperience({
                         ))}
                       </select>
                     </label>
+                    <label>
+                      Podcast / Show or Brand Name <small>(optional)</small>
+                      <input
+                        name="showName"
+                        maxLength={120}
+                        value={showName}
+                        onChange={e => setShowName(e.target.value)}
+                        placeholder="e.g. The Founder Table / Channel name"
+                      />
+                    </label>
                   </div>
 
                   <label>
-                    Podcast / Show or Brand Name <small>(optional)</small>
+                    GSTIN number <small>(optional)</small>
                     <input
-                      name="showName"
-                      maxLength={120}
-                      value={showName}
-                      onChange={e => setShowName(e.target.value)}
-                      placeholder="e.g. The Founder Table / Company or Channel name"
+                      name="gstin"
+                      maxLength={15}
+                      value={gstin}
+                      onChange={e => setGstin(e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, ''))}
+                      placeholder="e.g. 29ABCDE1234F1Z5"
+                      style={{ textTransform: 'uppercase', letterSpacing: '0.06em' }}
                     />
                   </label>
+                  {gstin.trim() && (
+                    gstinCheck?.valid ? (
+                      <p className={styles.gstBadgeOk}>
+                        <CheckCircle2 size={14} aria-hidden="true" />
+                        <span>
+                          Valid GSTIN · {gstinCheck.stateName} ({gstinCheck.stateCode})
+                        </span>
+                      </p>
+                    ) : (
+                      <p className={styles.gstBadgeErr} role="alert">
+                        <AlertCircle size={14} aria-hidden="true" />
+                        <span>{gstinCheck?.error}</span>
+                      </p>
+                    )
+                  )}
+
+                  {isCompanyBooking && (
+                    <div className={styles.companyBox}>
+                      <div className={styles.companyBoxHead}>
+                        <Building2 size={15} aria-hidden="true" />
+                        <span>Company Details</span>
+                      </div>
+                      <div className={styles.row}>
+                        <label>
+                          Company name *
+                          <input
+                            name="companyName"
+                            required
+                            maxLength={150}
+                            autoComplete="organization"
+                            value={companyName}
+                            onChange={e => setCompanyName(e.target.value)}
+                            placeholder="e.g. Acme Media Pvt. Ltd."
+                          />
+                        </label>
+                        <label>
+                          Company billing address <small>(optional)</small>
+                          <input
+                            name="companyAddress"
+                            maxLength={300}
+                            autoComplete="street-address"
+                            value={companyAddress}
+                            onChange={e => setCompanyAddress(e.target.value)}
+                            placeholder="Registered office / billing address"
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                {/* Session & Technical Specs */}
+                {/* Session & Schedule */}
                 <div className={styles.fieldGroup}>
-                  <span className={styles.groupLabel}>03 · Session &amp; technical setup</span>
-                  <div className={styles.row}>
-                    <label>
-                      Recording format *
-                      <select name="format" value={format} onChange={e => setFormat(e.target.value)}>
-                        {RECORDING_FORMATS.map(item => (
-                          <option key={item} value={item}>
-                            {item}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label>
-                      Speakers / mics needed *
-                      <select name="speakers" value={speakers} onChange={e => setSpeakers(e.target.value)}>
-                        {SPEAKER_COUNTS.map(count => (
-                          <option key={count} value={count}>
-                            {count}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
+                  <span className={styles.groupLabel}>03 · Session schedule &amp; preferences</span>
 
                   <div className={styles.row}>
                     <label>
@@ -1418,6 +1499,12 @@ export default function PodcastStudioExperience({
                       <span>GST (18%)</span>
                       <span>{formatExactInr(selectedPricing.gstInr)}</span>
                     </div>
+                    {gstinCheck?.valid && (
+                      <div className={styles.payBreakdownGstin}>
+                        <span>GSTIN</span>
+                        <span>{gstinCheck.normalized}</span>
+                      </div>
+                    )}
                     <div className={styles.payBreakdownTotal}>
                       <strong>Total payable</strong>
                       <strong>{formatExactInr(selectedPricing.totalInr)}</strong>

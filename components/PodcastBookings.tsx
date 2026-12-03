@@ -12,6 +12,7 @@ import {
   Copy,
   CreditCard,
   Eye,
+  FileText,
   IndianRupee,
   Mail,
   MessageCircle,
@@ -23,6 +24,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { deletePodcastBooking, updatePodcastBooking } from '@/actions/podcast-bookings';
+import { openPodcastGstInvoice } from '@/lib/podcast-invoice';
 import { formatPackageInr } from '@/lib/podcast-studio';
 import { whatsappLink } from '@/lib/site';
 import { AdminModal, ExportButtons } from '@/components/AdminTableKit';
@@ -36,8 +38,13 @@ export type PodcastBooking = {
   package_price_inr: number;
   name: string;
   phone: string;
+  alt_phone?: string | null;
   email: string;
   applicant_role: string;
+  company_name?: string | null;
+  company_address?: string | null;
+  gstin?: string | null;
+  gstin_valid?: boolean | null;
   show_name: string | null;
   recording_format: string;
   speakers_count: string;
@@ -142,7 +149,10 @@ export default function PodcastBookings({
       return [
         r.name,
         r.phone,
+        r.alt_phone ?? '',
         r.email,
+        r.company_name ?? '',
+        r.gstin ?? '',
         r.package_name,
         r.applicant_role,
         r.show_name ?? '',
@@ -357,7 +367,7 @@ export default function PodcastBookings({
                   </div>
                 </div>
 
-                {/* ── Row 3: Session Schedule & Technical Setup Grid ── */}
+                {/* ── Row 3: Session Schedule & Company / GST Details Grid ── */}
                 <dl className={own.specs}>
                   <div>
                     <dt>Preferred Date</dt>
@@ -371,12 +381,42 @@ export default function PodcastBookings({
                     <dt>Duration</dt>
                     <dd>{r.slot_duration}</dd>
                   </div>
-                  <div>
-                    <dt>Format &amp; Speakers</dt>
-                    <dd>
-                      {r.recording_format} · {r.speakers_count}
-                    </dd>
-                  </div>
+                  {r.alt_phone && (
+                    <div>
+                      <dt>Alternative Phone</dt>
+                      <dd>{r.alt_phone}</dd>
+                    </div>
+                  )}
+                  {r.company_name && (
+                    <div>
+                      <dt>Company Name</dt>
+                      <dd>{r.company_name}</dd>
+                    </div>
+                  )}
+                  {r.gstin && (
+                    <div>
+                      <dt>GSTIN (ITC Invoice)</dt>
+                      <dd>
+                        <span className={own.mono}>{r.gstin}</span>
+                        {r.gstin_valid ? ' · Verified ✓' : ''}
+                      </dd>
+                    </div>
+                  )}
+                  {r.company_address && (
+                    <div>
+                      <dt>Company Address</dt>
+                      <dd>{r.company_address}</dd>
+                    </div>
+                  )}
+                  {r.recording_format && r.recording_format !== 'Not specified' && (
+                    <div>
+                      <dt>Format &amp; Speakers</dt>
+                      <dd>
+                        {r.recording_format}
+                        {r.speakers_count && r.speakers_count !== 'Not specified' ? ` · ${r.speakers_count}` : ''}
+                      </dd>
+                    </div>
+                  )}
                 </dl>
 
                 {r.addons.length > 0 && (
@@ -412,6 +452,11 @@ export default function PodcastBookings({
                     <a href={`tel:${r.phone.replace(/\s/g, '')}`} className={own.contactBtn}>
                       <Phone size={14} /> {r.phone}
                     </a>
+                    {r.alt_phone && (
+                      <a href={`tel:${r.alt_phone.replace(/\s/g, '')}`} className={own.contactBtn}>
+                        <Phone size={14} /> Alt: {r.alt_phone}
+                      </a>
+                    )}
                     <a href={`mailto:${r.email}`} className={own.contactBtn}>
                       <Mail size={14} /> {r.email}
                     </a>
@@ -477,6 +522,18 @@ export default function PodcastBookings({
                         <CheckCircle2 size={14} /> {isPaid ? 'Confirm Slot' : 'Approve & Mark Paid'}
                       </button>
                     )}
+
+                    <button
+                      type="button"
+                      className={own.contactBtn}
+                      onClick={() => {
+                        const opened = openPodcastGstInvoice(r);
+                        if (!opened) toast.error('Allow pop-ups to open the GST invoice.');
+                      }}
+                      title="Open printable GST Tax Invoice"
+                    >
+                      <FileText size={14} /> GST Invoice
+                    </button>
 
                     <button
                       type="button"
@@ -585,11 +642,14 @@ export default function PodcastBookings({
             { label: 'Razorpay Order ID', value: r => r.razorpay_order_id },
             { label: 'Name', value: r => r.name },
             { label: 'Phone', value: r => r.phone },
+            { label: 'Alt Phone', value: r => r.alt_phone ?? '' },
             { label: 'Email', value: r => r.email },
             { label: 'Role', value: r => r.applicant_role },
+            { label: 'Company Name', value: r => r.company_name ?? '' },
+            { label: 'Company Address', value: r => r.company_address ?? '' },
+            { label: 'GSTIN', value: r => r.gstin ?? '' },
+            { label: 'GSTIN Valid', value: r => (r.gstin ? (r.gstin_valid ? 'Yes' : 'No') : '') },
             { label: 'Show / Brand', value: r => r.show_name },
-            { label: 'Format', value: r => r.recording_format },
-            { label: 'Speakers', value: r => r.speakers_count },
             { label: 'Duration', value: r => r.slot_duration },
             { label: 'Preferred date', value: r => r.preferred_date },
             { label: 'Preferred time', value: r => r.preferred_time },
@@ -623,7 +683,12 @@ export default function PodcastBookings({
                 const amountInr = r.amount_paise ? Math.round(r.amount_paise / 100) : r.package_price_inr;
                 return (
                   <tr key={r.id}>
-                    <td><strong>{r.name}</strong><small className="adm-phone">{r.phone}</small><small>{r.email}</small></td>
+                    <td>
+                      <strong>{r.name}</strong>
+                      {r.company_name && <small>{r.company_name}{r.gstin ? ` · GSTIN: ${r.gstin}` : ''}</small>}
+                      <small className="adm-phone">{r.phone}{r.alt_phone ? ` / ${r.alt_phone}` : ''}</small>
+                      <small>{r.email}</small>
+                    </td>
                     <td className="adm-wrap">{r.package_name}</td>
                     <td>{fmtDate(r.preferred_date)}<small>{r.preferred_time}</small></td>
                     <td className="num">{formatPackageInr(amountInr)}</td>

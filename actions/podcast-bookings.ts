@@ -5,7 +5,12 @@ import { z } from 'zod';
 import { configured } from '@/lib/supabase/config';
 import { createServiceClient } from '@/lib/supabase/service';
 import { requireAdmin } from '@/lib/cms/server';
-import { PODCAST_PACKAGES, podcastBookingSchema } from '@/lib/podcast-studio';
+import {
+  PODCAST_PACKAGES,
+  isCompanyRole,
+  podcastBookingSchema,
+  validateIndianGstin,
+} from '@/lib/podcast-studio';
 import {
   BOOKED_SLOT_CONFLICT_MESSAGE,
   isPodcastSlotBooked,
@@ -34,23 +39,51 @@ export async function submitPodcastBooking(
     if (await isPodcastSlotBooked(db, parsed.data.preferredDate, parsed.data.preferredTime)) {
       return { ok: false, error: BOOKED_SLOT_CONFLICT_MESSAGE };
     }
-    const { error } = await db.from('podcast_bookings').insert({
+    const d = parsed.data;
+    const companySelected = isCompanyRole(d.applicantRole);
+    const gstCheck = d.gstin ? validateIndianGstin(d.gstin) : { valid: false, normalized: '' };
+    const companyName = companySelected ? d.companyName.trim() || null : null;
+    const companyAddress = companySelected ? d.companyAddress.trim() || null : null;
+    const gstin = gstCheck.normalized || null;
+    const gstinValid = Boolean(gstin && gstCheck.valid);
+
+    const basePayload = {
       package_id: pkg.id,
       package_name: pkg.name,
       package_price_inr: pkg.priceInr,
-      name: parsed.data.name,
-      phone: parsed.data.phone,
-      email: parsed.data.email,
-      applicant_role: parsed.data.applicantRole,
-      show_name: parsed.data.showName || null,
-      recording_format: parsed.data.recordingFormat,
-      speakers_count: parsed.data.speakersCount,
-      slot_duration: parsed.data.slotDuration,
-      preferred_date: parsed.data.preferredDate,
-      preferred_time: parsed.data.preferredTime,
-      addons: parsed.data.addons,
-      notes: parsed.data.notes || null,
+      name: d.name,
+      phone: d.phone,
+      email: d.email,
+      applicant_role: d.applicantRole,
+      show_name: d.showName || null,
+      recording_format: d.recordingFormat || 'Not specified',
+      speakers_count: d.speakersCount || 'Not specified',
+      slot_duration: d.slotDuration,
+      preferred_date: d.preferredDate,
+      preferred_time: d.preferredTime,
+      addons: d.addons,
+      notes: d.notes || null,
+    };
+
+    let { error } = await db.from('podcast_bookings').insert({
+      ...basePayload,
+      alt_phone: d.altPhone || null,
+      company_name: companyName,
+      company_address: companyAddress,
+      gstin,
+      gstin_valid: gstinValid,
     });
+
+    if (error && error.code === '42703') {
+      const extraLines = [
+        d.altPhone ? `Alt Phone: ${d.altPhone}` : '',
+        companyName ? `Company: ${companyName}` : '',
+        companyAddress ? `Company Address: ${companyAddress}` : '',
+        gstin ? `GSTIN: ${gstin}${gstinValid ? ' (Verified for ITC)' : ''}` : '',
+      ].filter(Boolean);
+      const mergedNotes = [extraLines.join(' | '), d.notes || ''].filter(Boolean).join('\n\n').slice(0, 1500);
+      ({ error } = await db.from('podcast_bookings').insert({ ...basePayload, notes: mergedNotes || null }));
+    }
 
     if (error) {
       if (error.code === '42P01') {

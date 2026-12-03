@@ -57,8 +57,8 @@ html.neon body:has(.pm-site) {
   border: 1px solid #8b5cff40 !important;
   box-shadow: 0 0 60px -24px #7b39fcb0, 0 30px 70px -40px #000 !important;
 }
-:root.neon .pm-site .pm-form-card :is(.enquiry-form, .panel) { background: transparent !important; border: 0 !important; box-shadow: none !important; }
-:root.neon .pm-site :is(.enquiry-form, .panel):not(.pm-form-card *) {
+:root.neon .pm-site :is(.pm-form-card, .pm-contact) :is(.enquiry-form, .panel) { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+:root.neon .pm-site :is(.enquiry-form, .panel):not(.pm-form-card *):not(.pm-contact *) {
   background: linear-gradient(180deg, #13102a, #0b0918) !important;
   border: 1px solid #8b5cff40 !important;
   box-shadow: 0 0 60px -24px #7b39fcb0, 0 30px 70px -40px #000 !important;
@@ -286,13 +286,141 @@ html.neon .pm-site .pm-btn.ghost:hover svg { color: #fff !important; }
   display: none !important;
 }
 
-/* Redesigned Contact page form submit button */
-:root.neon .pm-site .pm-contact form :is(.button, button[type='submit']):not(#_):not(#_) {
+/* Redesigned Contact page Direct Enquiry form (overrides premium.css & verdant.css cleanly) */
+:root.neon .pm-site .pm-contact .enquiry-form {
+  display: grid !important;
+  gap: 18px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+:root.neon .pm-site .pm-contact .enquiry-form .type-switch {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  padding: 6px !important;
+  margin: 0 0 4px !important;
+  border-radius: 16px !important;
+  background: rgba(7, 5, 18, .82) !important;
+  border: 1px solid rgba(139, 92, 255, .32) !important;
+}
+:root.neon .pm-site .pm-contact .enquiry-form .type-switch button {
+  min-height: 44px !important;
+  padding: 10px 14px !important;
+  border-radius: 11px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: #c8c2e6 !important;
+  font-family: var(--font-sans-src), system-ui, sans-serif !important;
+  font-size: .86rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  cursor: pointer;
+  transition: background .25s ease, color .25s ease, box-shadow .25s ease;
+}
+:root.neon .pm-site .pm-contact .enquiry-form .type-switch button:hover {
+  color: #fff !important;
+  background: rgba(139, 92, 255, .16) !important;
+  border-color: rgba(139, 92, 255, .32) !important;
+}
+:root.neon .pm-site .pm-contact .enquiry-form .type-switch button.active {
+  background: linear-gradient(90deg, #7b39fc, #3a8bff) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  box-shadow: 0 8px 24px -8px rgba(123, 57, 252, .9) !important;
+}
+:root.neon .pm-site .pm-contact .enquiry-form .form-row {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+:root.neon .pm-site .pm-contact .enquiry-form label {
+  display: grid !important;
+  gap: 8px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-family: var(--font-sans-src), system-ui, sans-serif !important;
+  font-size: .86rem !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: #e4e0ff !important;
+}
+:root.neon .pm-site .pm-contact .enquiry-form :is(input, select, textarea) {
+  width: 100% !important;
+  min-height: 48px !important;
+  padding: 12px 15px !important;
+  margin: 0 !important;
+  border: 1px solid rgba(139, 92, 255, .36) !important;
+  border-radius: 13px !important;
+  background: #080614 !important;
+  background-color: #080614 !important;
+  color: #ffffff !important;
+  font-family: var(--font-sans-src), system-ui, sans-serif !important;
+  font-size: .95rem !important;
+  font-weight: 450 !important;
+  line-height: 1.45 !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease !important;
+}
+:root.neon .pm-site .pm-contact .enquiry-form select {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%233ad6ff' stroke-width='1.8'><path d='m1 1 5 5 5-5'/></svg>") !important;
+  background-position: right 15px center !important;
+  background-repeat: no-repeat !important;
+  padding-right: 40px !important;
+}
+:root.neon .pm-site .pm-contact .enquiry-form textarea {
+  min-height: 112px !important;
+  resize: vertical !important;
+}
+:root.neon .pm-site .pm-contact .enquiry-form :is(input, textarea)::placeholder {
+  color: #7d77a3 !important;
+}
+:root.neon .pm-site .pm-contact .enquiry-form :is(input, select, textarea):focus {
+  outline: none !important;
+  border-color: #3ad6ff !important;
+  background: #0b081c !important;
+  box-shadow: 0 0 0 3px rgba(58, 214, 255, .2) !important;
+}
+:root.neon .pm-site .pm-contact .enquiry-form :is(.button, .whatsapp-submit, button[type='submit']) {
+  height: 54px !important;
+  min-height: 54px !important;
+  padding: 12px 24px !important;
+  margin-top: 4px !important;
+  border: 0 !important;
+  border-radius: 14px !important;
   background: linear-gradient(90deg, #7b39fc, #3a8bff) !important;
   color: #fff !important;
-  border: 0 !important;
-  box-shadow: 0 0 0 1px #ffffff1f inset, 0 14px 40px -10px #7b39fcc0 !important;
+  font-family: var(--font-sans-src), system-ui, sans-serif !important;
+  font-size: 1rem !important;
+  font-weight: 650 !important;
+  box-shadow: 0 0 0 1px #ffffff24 inset, 0 14px 40px -10px #7b39fcc0 !important;
+  transition: transform .25s ease, box-shadow .25s ease, filter .25s ease !important;
 }
-:root.neon .pm-site .pm-contact form :is(.button, button[type='submit']):not(#_):not(#_) * {
+:root.neon .pm-site .pm-contact .enquiry-form :is(.button, .whatsapp-submit, button[type='submit'])::before {
+  display: none !important;
+}
+:root.neon .pm-site .pm-contact .enquiry-form :is(.button, .whatsapp-submit, button[type='submit']):hover {
+  transform: translateY(-2px) !important;
+  filter: brightness(1.08) !important;
+  box-shadow: 0 0 0 1px #ffffff38 inset, 0 18px 46px -10px rgba(58, 214, 255, .72) !important;
+}
+:root.neon .pm-site .pm-contact .enquiry-form :is(.button, .whatsapp-submit, button[type='submit']) * {
   color: #fff !important;
+}
+:root.neon .pm-site .pm-contact .enquiry-form .form-note {
+  margin: -4px 0 0 !important;
+  color: #9e98be !important;
+  font-size: .82rem !important;
+  text-align: center !important;
+}
+@media (max-width: 600px) {
+  :root.neon .pm-site .pm-contact .enquiry-form .type-switch,
+  :root.neon .pm-site .pm-contact .enquiry-form .form-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
 }

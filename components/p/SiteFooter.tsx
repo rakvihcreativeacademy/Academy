@@ -78,17 +78,18 @@ export default function SiteFooter() {
               <Phone size={16} aria-hidden="true" />
               <span>{site.bookingPhone}</span>
             </a>
-            <div className={styles.inlineLinks}>
-              <a href={`mailto:${site.email}`}>
-                <Mail size={15} aria-hidden="true" />
-                <span>{site.email}</span>
-              </a>
-              <span className={styles.pipe} aria-hidden="true">|</span>
-              <a href={site.website} target="_blank" rel="noopener noreferrer">
-                <Globe size={15} aria-hidden="true" />
-                <span>{site.websiteDisplay}</span>
-              </a>
-            </div>
+            <a href={`mailto:${site.email}`}>
+              <Mail size={15} aria-hidden="true" />
+              <span>{site.email}</span>
+            </a>
+            <a href={`mailto:${site.secondaryEmail}`}>
+              <Mail size={15} aria-hidden="true" />
+              <span>{site.secondaryEmail}</span>
+            </a>
+            <a href={site.website} target="_blank" rel="noopener noreferrer">
+              <Globe size={15} aria-hidden="true" />
+              <span>{site.websiteDisplay}</span>
+            </a>
             <Link href="/contact#enquire" className={styles.apply}>Contact us <ArrowUpRight size={16} /></Link>
           </div>
         </div>
@@ -103,7 +104,9 @@ export default function SiteFooter() {
             <i aria-hidden="true">•</i>
             <a href={`mailto:${site.email}`}>{site.email}</a>
             <i aria-hidden="true">•</i>
-            <a href={`tel:+${site.whatsapp}`}>+91 8549941515</a>
+            <a href={`mailto:${site.secondaryEmail}`}>{site.secondaryEmail}</a>
+            <i aria-hidden="true">•</i>
+            <a href={`tel:${site.bookingPhone.replace(/\s+/g, '')}`}>{site.bookingPhone}</a>
           </p>
         </div>
 

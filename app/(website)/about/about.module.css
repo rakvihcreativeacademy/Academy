@@ -75,40 +75,47 @@
 }
 
 .aboutMissionList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 16px;
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-top: 0 !important;
+  display: grid !important;
+  gap: 14px !important;
 }
 
 .aboutMissionList li {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: start;
-  gap: 14px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  border: 1px solid rgba(139, 92, 255, .24);
-  background: rgba(139, 92, 255, .07);
-  font-size: clamp(16px, 1.22vw, 18.5px);
-  line-height: 1.62;
-  color: #e9e6fb;
+  display: grid !important;
+  grid-template-columns: 42px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 18px !important;
+  padding: 18px 22px !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(139, 92, 255, .28) !important;
+  background: linear-gradient(155deg, rgba(24, 19, 52, .78), rgba(11, 9, 26, .9)) !important;
+  font-size: clamp(16px, 1.22vw, 18.5px) !important;
+  line-height: 1.62 !important;
+  color: #ece9ff !important;
+  transition: border-color .25s ease, transform .25s ease;
+}
+
+.aboutMissionList li:hover {
+  border-color: rgba(58, 214, 255, .5) !important;
+  transform: translateY(-2px);
 }
 
 .aboutMissionList li span {
-  display: inline-grid;
-  place-items: center;
-  min-width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, rgba(123, 57, 252, .32), rgba(58, 214, 255, .18));
-  border: 1px solid rgba(139, 92, 255, .45);
-  color: #3ad6ff;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: .04em;
-  margin-top: 2px;
+  display: inline-grid !important;
+  place-items: center !important;
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, rgba(123, 57, 252, .34), rgba(58, 214, 255, .2)) !important;
+  border: 1px solid rgba(58, 214, 255, .42) !important;
+  color: #3ad6ff !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  letter-spacing: .05em !important;
+  line-height: 1 !important;
 }
 
 .aboutCtaLabel {

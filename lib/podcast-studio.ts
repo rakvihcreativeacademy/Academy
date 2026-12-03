@@ -225,7 +225,7 @@ export const PODCAST_PACKAGES: StudioPackage[] = [
     code: '01',
     name: 'Studio Essential',
     badge: 'Space Only',
-    priceInr: 3000,
+    priceInr: 2999,
     billingLabel: '/ hour',
     durationLabel: 'Excl. 18% GST · Own equipment',
     idealFor: 'Independent creators with their own equipment',
@@ -382,9 +382,70 @@ export const SETUP_ADDONS = [
 ] as const;
 
 export const APPLICANT_ROLES = [
+  'Company',
   ...STUDIO_AUDIENCES.map(a => a.roleLabel),
   'Other / Independent Creator',
 ] as const;
+
+export const COMPANY_ROLES = new Set<string>(['Company', 'Corporate / Brand Team']);
+
+export function isCompanyRole(role: string) {
+  return COMPANY_ROLES.has(role);
+}
+
+const GST_STATE_CODES: Record<string, string> = {
+  '01': 'Jammu & Kashmir', '02': 'Himachal Pradesh', '03': 'Punjab', '04': 'Chandigarh',
+  '05': 'Uttarakhand', '06': 'Haryana', '07': 'Delhi', '08': 'Rajasthan',
+  '09': 'Uttar Pradesh', '10': 'Bihar', '11': 'Sikkim', '12': 'Arunachal Pradesh',
+  '13': 'Nagaland', '14': 'Manipur', '15': 'Mizoram', '16': 'Tripura',
+  '17': 'Meghalaya', '18': 'Assam', '19': 'West Bengal', '20': 'Jharkhand',
+  '21': 'Odisha', '22': 'Chhattisgarh', '23': 'Madhya Pradesh', '24': 'Gujarat',
+  '26': 'Dadra & Nagar Haveli and Daman & Diu', '27': 'Maharashtra', '28': 'Andhra Pradesh',
+  '29': 'Karnataka', '30': 'Goa', '31': 'Lakshadweep', '32': 'Kerala',
+  '33': 'Tamil Nadu', '34': 'Puducherry', '35': 'Andaman & Nicobar Islands',
+  '36': 'Telangana', '37': 'Andhra Pradesh', '38': 'Ladakh',
+  '97': 'Other Territory', '99': 'Centre Jurisdiction',
+};
+
+const GSTIN_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+
+/** Instant Indian 15-character GSTIN format, state code, and mod-36 check-digit validator. */
+export function validateIndianGstin(raw: string): {
+  valid: boolean;
+  normalized: string;
+  stateCode?: string;
+  stateName?: string;
+  error?: string;
+} {
+  const normalized = raw.trim().toUpperCase().replace(/\s+/g, '');
+  if (!normalized) return { valid: false, normalized: '' };
+  if (normalized.length !== 15) {
+    return { valid: false, normalized, error: 'GSTIN must be exactly 15 characters (e.g. 29ABCDE1234F1Z5).' };
+  }
+  const stateCode = normalized.slice(0, 2);
+  const stateName = GST_STATE_CODES[stateCode];
+  if (!stateName) {
+    return { valid: false, normalized, error: `Invalid GST state code "${stateCode}".` };
+  }
+  if (!GSTIN_REGEX.test(normalized)) {
+    return { valid: false, normalized, error: 'Invalid GSTIN format. Expected 2-digit state + 10-char PAN + entity + Z + check digit.' };
+  }
+
+  let sum = 0;
+  for (let i = 0; i < 14; i++) {
+    const code = GSTIN_CHARS.indexOf(normalized[i]);
+    if (code < 0) return { valid: false, normalized, error: 'GSTIN contains invalid characters.' };
+    const factor = i % 2 === 0 ? 1 : 2;
+    const product = code * factor;
+    sum += Math.floor(product / 36) + (product % 36);
+  }
+  const expectedChar = GSTIN_CHARS[(36 - (sum % 36)) % 36];
+  if (normalized[14] !== expectedChar) {
+    return { valid: false, normalized, error: 'GSTIN check digit is invalid. Please double-check the number.' };
+  }
+  return { valid: true, normalized, stateCode, stateName };
+}
 
 export const STUDIO_GST_RATE = 0.18;
 
@@ -419,26 +480,55 @@ export function formatExactInr(amount: number) {
   }).format(amount);
 }
 
-export const podcastBookingSchema = z.object({
-  packageId: z.enum([
-    'studio-essential',
-    'creator-basic',
-    'podcast-professional',
-    'creator-growth',
-    'elite-production',
-  ]),
-  name: z.string().trim().min(2, 'Please enter your full name.').max(120),
-  phone: z.string().trim().regex(/^[+()0-9 -]{8,20}$/, 'Please enter a valid mobile / WhatsApp number.'),
-  email: z.email('Please enter a valid email address.').max(254),
-  applicantRole: z.enum(APPLICANT_ROLES),
-  showName: z.string().trim().max(120).default(''),
-  recordingFormat: z.enum(RECORDING_FORMATS),
-  speakersCount: z.enum(SPEAKER_COUNTS),
-  slotDuration: z.enum(DURATION_OPTIONS),
-  preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Please pick a valid recording date.'),
-  preferredTime: z.enum(TIME_SLOTS),
-  addons: z.array(z.enum(SETUP_ADDONS)).max(10).default([]),
-  notes: z.string().trim().max(1500).default(''),
-});
+export const podcastBookingSchema = z
+  .object({
+    packageId: z.enum([
+      'studio-essential',
+      'creator-basic',
+      'podcast-professional',
+      'creator-growth',
+      'elite-production',
+    ]),
+    name: z.string().trim().min(2, 'Please enter your full name.').max(120),
+    phone: z.string().trim().regex(/^[+()0-9 -]{8,20}$/, 'Please enter a valid mobile / WhatsApp number.'),
+    altPhone: z
+      .string()
+      .trim()
+      .max(20)
+      .refine(v => !v || /^[+()0-9 -]{8,20}$/.test(v), 'Please enter a valid alternative phone number.')
+      .default(''),
+    email: z.email('Please enter a valid email address.').max(254),
+    applicantRole: z.enum(APPLICANT_ROLES),
+    companyName: z.string().trim().max(150).default(''),
+    companyAddress: z.string().trim().max(300).default(''),
+    gstin: z.string().trim().max(15).default(''),
+    showName: z.string().trim().max(120).default(''),
+    recordingFormat: z.string().trim().max(80).default('Not specified'),
+    speakersCount: z.string().trim().max(60).default('Not specified'),
+    slotDuration: z.enum(DURATION_OPTIONS),
+    preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Please pick a valid recording date.'),
+    preferredTime: z.enum(TIME_SLOTS),
+    addons: z.array(z.enum(SETUP_ADDONS)).max(10).default([]),
+    notes: z.string().trim().max(1500).default(''),
+  })
+  .superRefine((data, ctx) => {
+    if (isCompanyRole(data.applicantRole) && data.companyName.trim().length < 2) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['companyName'],
+        message: 'Please enter your company name.',
+      });
+    }
+    if (data.gstin.trim()) {
+      const check = validateIndianGstin(data.gstin);
+      if (!check.valid) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['gstin'],
+          message: check.error || 'Please enter a valid 15-character GSTIN or leave it blank.',
+        });
+      }
+    }
+  });
 
 export type PodcastBookingInput = z.infer<typeof podcastBookingSchema>;

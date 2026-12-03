@@ -2454,16 +2454,63 @@
   gap: 16px !important;
 }
 
-/* ── Center previously right-corner section headings ("Everything we produce under one roof.", etc.) ── */
+/* ── Desktop: badge pill on LEFT, heading text dead CENTER across all Podcast Studio headers ── */
 .flowHead,
 .servicesHead,
 .gstTableHead,
 .additionalHead,
 .compareTableHead {
   display: grid !important;
-  justify-items: center !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 10px 24px !important;
+  width: 100% !important;
+}
+.flowHead > :first-child,
+.servicesHead > :first-child,
+.gstTableHead > :first-child,
+.additionalHead > :first-child,
+.compareTableHead > :first-child {
+  grid-column: 1 !important;
+  justify-self: start !important;
+}
+.flowHead > :nth-child(2),
+.servicesHead > :nth-child(2),
+.gstTableHead > :nth-child(2),
+.additionalHead > :nth-child(2),
+.compareTableHead > :nth-child(2) {
+  grid-column: 2 !important;
+  justify-self: center !important;
   text-align: center !important;
-  gap: 10px !important;
+}
+.compareTableHead > p {
+  grid-column: 1 / -1 !important;
+  justify-self: center !important;
+  text-align: center !important;
+}
+@media (max-width: 960px) {
+  .flowHead,
+  .servicesHead,
+  .gstTableHead,
+  .additionalHead,
+  .compareTableHead {
+    grid-template-columns: minmax(0, 1fr) !important;
+    justify-items: center !important;
+    text-align: center !important;
+  }
+  .flowHead > :first-child,
+  .servicesHead > :first-child,
+  .gstTableHead > :first-child,
+  .additionalHead > :first-child,
+  .compareTableHead > :first-child,
+  .flowHead > :nth-child(2),
+  .servicesHead > :nth-child(2),
+  .gstTableHead > :nth-child(2),
+  .additionalHead > :nth-child(2),
+  .compareTableHead > :nth-child(2) {
+    grid-column: 1 !important;
+    justify-self: center !important;
+  }
 }
 .servicesGrid {
   justify-content: center;
@@ -2750,4 +2797,78 @@
     padding-left: 14px;
     box-shadow: 1px 0 0 rgba(139, 92, 255, .24);
   }
+}
+
+/* ── Company & GST Billing Details box inside Booking Form ── */
+.companyBox {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(58, 214, 255, .32);
+  background: linear-gradient(145deg, rgba(123, 57, 252, .12), rgba(58, 214, 255, .06));
+}
+.companyBoxHead {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--neon);
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.gstBadgeOk,
+.gstBadgeErr,
+.gstHint {
+  margin: -4px 0 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: .8rem;
+  line-height: 1.45;
+}
+.gstBadgeOk {
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(34, 197, 94, .14);
+  border: 1px solid rgba(74, 222, 128, .38);
+  color: #86efac;
+  font-weight: 550;
+}
+.gstBadgeOk svg {
+  flex: none;
+  margin-top: 2px;
+  color: #4ade80;
+}
+.gstBadgeErr {
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(255, 77, 109, .14);
+  border: 1px solid rgba(255, 77, 109, .42);
+  color: #ffc2cd;
+}
+.gstBadgeErr svg {
+  flex: none;
+  margin-top: 2px;
+  color: #fb7185;
+}
+.gstHint {
+  color: #9e99bd;
+}
+.payBreakdownGstin {
+  color: #86efac !important;
+  font-weight: 600;
+}
+.durationHighlight {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(58, 214, 255, .45);
+  background: linear-gradient(135deg, rgba(123, 57, 252, .26), rgba(58, 214, 255, .18));
+  color: #eafaff !important;
+  font-size: .78rem !important;
+  font-weight: 700 !important;
+  letter-spacing: .03em;
 }
