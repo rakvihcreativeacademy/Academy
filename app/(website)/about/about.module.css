@@ -135,3 +135,58 @@
     max-height: 340px !important;
   }
 }
+
+/* ── text beside the edit-suite photo: balanced column, 2-line heading, service pills ── */
+.aboutText { max-width: 620px; gap: 18px !important; }
+.aboutTitle { margin: 0; font-size: clamp(28px, 2.9vw, 46px) !important; line-height: 1.08 !important; letter-spacing: -.035em; text-wrap: balance; }
+.aboutTitle em { display: block; }
+.aboutTagline { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; font-size: 13.5px; line-height: 1; }
+.aboutTagline li { padding: 8px 13px; border: 1px solid rgba(139, 92, 255, .32); border-radius: 999px; background: rgba(123, 57, 252, .1); color: #e4e0ff; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+:global(:root[data-theme="light"]:not(.neon)) .aboutTagline li { color: #2c2d25; background: rgba(91, 43, 208, .06); }
+.aboutBody { font-size: clamp(15.5px, 1.1vw, 17.5px) !important; line-height: 1.7 !important; max-width: 58ch; margin: 0 !important; }
+@media (max-width: 900px) {
+  .aboutText { max-width: none; }
+  .aboutTagline { gap: 6px; font-size: 12.5px; }
+  .aboutTagline li { padding: 7px 11px; }
+}
+
+/* ── closing CTA: glowing glass card ── */
+.cta {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; justify-items: center; gap: 26px; text-align: center;
+  padding: clamp(44px, 6vw, 84px) clamp(22px, 5vw, 72px);
+  border: 1px solid rgba(139, 92, 255, .32); border-radius: 32px;
+  background: linear-gradient(160deg, rgba(123, 57, 252, .16), rgba(58, 139, 255, .05) 55%, rgba(5, 4, 13, .6)), #0a0820;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 40px 80px -40px rgba(123, 57, 252, .6);
+}
+.ctaGlow { position: absolute; z-index: -1; left: 50%; top: -40%; width: 70%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(123, 57, 252, .45), rgba(58, 139, 255, .16) 55%, transparent 75%); filter: blur(10px); pointer-events: none; }
+.ctaGrid { position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: .5;
+  background-image: linear-gradient(rgba(139, 92, 255, .12) 1px, transparent 1px), linear-gradient(90deg, rgba(139, 92, 255, .12) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(70% 70% at 50% 40%, #000 20%, transparent 75%); mask-image: radial-gradient(70% 70% at 50% 40%, #000 20%, transparent 75%); }
+.ctaLines { position: absolute; z-index: -1; left: -10%; right: -10%; bottom: -30px; height: 180px; pointer-events: none; opacity: .55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 180' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%238b5cff' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%233ad6ff'/%3E%3Cstop offset='1' stop-color='%23ff6ad5' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg stroke='url(%23g)' stroke-width='1.2'%3E%3Cpath d='M0 120 C300 40 500 170 800 90 S1100 60 1200 110'/%3E%3Cpath d='M0 140 C300 60 500 190 800 110 S1100 80 1200 130' opacity='.6'/%3E%3Cpath d='M0 160 C300 80 500 210 800 130 S1100 100 1200 150' opacity='.35'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.ctaBadges { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ctaBadges li { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 1px solid rgba(139, 92, 255, .4); border-radius: 999px;
+  background: rgba(60, 40, 130, .3); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  color: #c9c4e6; font-size: 13px; font-weight: 500; letter-spacing: .01em; }
+.ctaBadges b { color: #fff; font-weight: 700; }
+.ctaDot { width: 7px; height: 7px; border-radius: 50%; background: #3ad6ff; box-shadow: 0 0 10px #3ad6ff; }
+.ctaTitle { margin: 0; max-width: 20ch; color: #fff; font-size: clamp(30px, 4vw, 58px) !important; font-weight: 700; line-height: 1.06; letter-spacing: -.04em; text-wrap: balance; }
+.ctaTitle em { display: block; font-family: var(--f-serif, Georgia), serif; font-style: italic; font-weight: 400; letter-spacing: -.01em;
+  background: linear-gradient(90deg, #a98bff, #3ad6ff, #c04bff); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.ctaBtn { display: inline-flex; align-items: center; gap: 12px; margin-top: 4px; padding: 8px 8px 8px 26px; border-radius: 999px;
+  background: linear-gradient(90deg, #7b39fc, #3a8bff); color: #fff !important; font-size: 16px; font-weight: 600; text-decoration: none;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .14) inset, 0 16px 40px -12px rgba(123, 57, 252, .8); transition: transform .25s, box-shadow .25s; }
+.ctaBtn:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(255, 255, 255, .22) inset, 0 20px 50px -12px rgba(58, 214, 255, .7); }
+.ctaBtnIco { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, .16); transition: transform .25s; }
+.ctaBtn:hover .ctaBtnIco { transform: rotate(45deg); }
+@media (max-width: 600px) {
+  .cta { gap: 20px; border-radius: 24px; }
+  .ctaBadges li { font-size: 12px; padding: 8px 13px; }
+  .ctaTitle { font-size: clamp(26px, 7.6vw, 34px) !important; }
+}
+:global(.is-safari) .ctaBadges li { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.ctaTitle { max-width: 24ch; font-family: var(--f-display, var(--font-sans-src)), system-ui, sans-serif !important; font-size: clamp(28px, 3.4vw, 50px) !important; }
+

@@ -413,3 +413,28 @@
       linear-gradient(180deg, transparent 80%, #05040d 100%) !important;
   }
 }
+
+/* ── "Jump to" ‹ › buttons (desktop + mobile): shown only when more links are hidden that way ── */
+.dockRow { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
+.dockRow .dockLinks { flex: 1 1 auto; min-width: 0; scroll-behavior: smooth; }
+.dockBtn {
+  position: absolute; top: 50%; z-index: 2; translate: 0 -50%;
+  display: grid; place-items: center; width: 34px; height: 34px; padding: 0;
+  border: 1px solid rgba(255, 255, 255, .22); border-radius: 50%;
+  background: linear-gradient(90deg, #7b39fc, #3a8bff); color: #fff; cursor: pointer;
+  box-shadow: 0 8px 20px -8px #7b39fcc0, 0 0 0 4px rgba(10, 8, 24, .85);
+  transition: transform .2s, box-shadow .2s;
+}
+.dockBtn:hover { transform: scale(1.08); box-shadow: 0 10px 24px -8px #3ad6ffb0, 0 0 0 4px rgba(10, 8, 24, .85); }
+.dockBtn:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+.dockNext { right: 2px; }
+.dockPrev { left: 2px; }
+/* soft fade under each button so cut-off links don't collide with it */
+.dockRow:has(.dockNext)::after, .dockRow:has(.dockPrev)::before { content: ''; position: absolute; top: 0; bottom: 0; width: 64px; z-index: 1; pointer-events: none; }
+.dockRow:has(.dockNext)::after { right: 0; background: linear-gradient(90deg, transparent, rgba(16, 12, 36, .95) 70%); border-radius: 0 999px 999px 0; }
+.dockRow:has(.dockPrev)::before { left: 0; background: linear-gradient(270deg, transparent, rgba(16, 12, 36, .95) 70%); border-radius: 999px 0 0 999px; }
+@media (max-width: 760px) {
+  .dockBtn { width: 32px; height: 32px; }
+  .dockRow:has(.dockNext)::after { border-radius: 0 12px 12px 0; }
+  .dockRow:has(.dockPrev)::before { border-radius: 12px 0 0 12px; }
+}

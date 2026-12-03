@@ -27,18 +27,18 @@ export default function About() {
       <div className={`pm-wrap pm-split ${styles.aboutSplit}`}>
         <figure className={`pm-plate ${styles.aboutPlate}`} data-v>
           <div className={`pm-plate-img ${styles.aboutPlateImg}`}>
-            <img src="/images/banners/about-color-grading-studio.jpg" alt="Colourist grading a film using a professional control panel in the RAKVIH Digital studio" loading="lazy" data-parallax="0.05" />
+            <img src="/abouts.jpeg" alt="Colourist grading a film using a professional control panel in the RAKVIH Digital studio" loading="eager" decoding="async" data-parallax="0.05" />
           </div>
           <figcaption><span>Plate 01 — The edit suite </span><span>RAKVIH Solutions Pvt. Ltd.</span></figcaption>
         </figure>
-        <div className="pm-stack">
+        <div className={`pm-stack ${styles.aboutText}`}>
           <div data-v>
             <p className={`pm-label rule ${styles.aboutLabel}`} style={{ marginBottom: 20 }}>(01) — <b>About us</b></p>
-            <h2 className="pm-h2" style={{ fontSize: 'clamp(30px,3.2vw,50px)' }}><Words text="Your Story. Your Voice." /> <em><Words text="Your Stage. Your Studio." start={4} /></em></h2>
+            <h2 className={`pm-h2 ${styles.aboutTitle}`}><Words text="Your Story. Your Voice." /> <em><Words text="Your Stage. Your Studio." start={4} /></em></h2>
           </div>
-          <p className={styles.aboutTagline}>
-            Premium Podcast Studio | Content Creation | Photography | Videography | Digital Production
-          </p>
+          <ul className={styles.aboutTagline} aria-label="What we do">
+            {['Premium Podcast Studio', 'Content Creation', 'Photography', 'Videography', 'Digital Production'].map(t => <li key={t}>{t}</li>)}
+          </ul>
           <p className={`pm-lede ${styles.aboutBody}`}>RAKVIH Digital, a sub-brand of RAKVIH Solutions Private Limited, provides a professionally designed creative production environment for creators, influencers, entrepreneurs, educators, doctors, brands and businesses. From podcasts and interviews to product shoots and brand campaigns, we offer infrastructure, equipment, technical assistance and post-production under one roof.</p>
         </div>
       </div>
@@ -76,10 +76,18 @@ export default function About() {
     </section>
 
     <section className="pm-sec pm-dark2" data-dark>
-      <div className="pm-wrap pm-cta-band" data-v>
-        <p className={`pm-label on-dark ${styles.aboutCtaLabel}`}><span className="pm-dot" /> A sub-brand of RAKVIH SOLUTIONS PRIVATE LIMITED | Part of RAKVIH Foundation</p>
-        <h2 className="pm-h2">Empowering Individuals Through Digital Education, <em>Creativity and Innovation.</em></h2>
-        <div className="pm-row on-dark"><Link href="/contact" className="pm-btn">Contact us <ArrowUpRight size={15} /></Link></div>
+      <div className="pm-wrap" data-v>
+        <div className={styles.cta}>
+          <span className={styles.ctaGlow} aria-hidden="true" />
+          <span className={styles.ctaGrid} aria-hidden="true" />
+          <span className={styles.ctaLines} aria-hidden="true" />
+          <ul className={styles.ctaBadges}>
+            <li><span className={styles.ctaDot} />A sub-brand of <b>RAKVIH Solutions Pvt. Ltd.</b></li>
+            <li>Part of <b>RAKVIH Foundation</b></li>
+          </ul>
+          <h2 className={styles.ctaTitle}>Empowering Individuals Through Digital Education, <em>Creativity and Innovation.</em></h2>
+          <Link href="/contact" className={styles.ctaBtn}>Contact us <span className={styles.ctaBtnIco}><ArrowUpRight size={16} /></span></Link>
+        </div>
       </div>
     </section>
   </main>;

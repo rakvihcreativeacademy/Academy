@@ -59,5 +59,6 @@
 :global(.is-safari) .thread, :global(.is-safari) .ray { will-change: stroke-dashoffset; }
 :global(.is-safari) .orb { mix-blend-mode: normal; }
 :global(.is-safari) .grain { display: none; }
-/* Terms infinity loop on phones: bigger so it reads behind the centred text */
-@media (max-width: 760px) { :global(.terms-page) .svg { transform: scale(1.45); transform-origin: 52% 52%; } }
+/* Terms seal on phones: a little bigger so it frames the centred text */
+@media (max-width: 760px) { :global(.terms-page) .svg { transform: scale(1.15); transform-origin: 52% 50%; } }
+@media (min-width: 761px) { :global(.terms-page) .svg { transform: scale(.8); transform-origin: 52% 50%; } }

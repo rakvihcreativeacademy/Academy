@@ -428,3 +428,11 @@ html.neon .pm-site .pm-btn.ghost:hover svg { color: #fff !important; }
 /* dark pages: paint the root too, so iPhone Safari's overscroll / toolbar areas and the first paint are never white */
 html.neon { background-color: #05040d; }
 html.neon body { background-color: #05040d; }
+
+/* About page speed: don't keep content invisible while the page's scripts start up —
+   sections and headline words show straight away and just fade in with CSS */
+html.js .pm-site .about-page [data-v]:not([data-shown]) { opacity: 1 !important; translate: none !important; clip-path: none !important; }
+html.js .about-page [data-v]:not([data-shown]) .vw-m .vw { opacity: 1 !important; filter: none !important; transform: none !important; }
+.about-page > section:not([data-hero]) { animation: about-in .6s ease-out both; }
+@keyframes about-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .about-page > section { animation: none; } }

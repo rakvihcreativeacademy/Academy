@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { heroFontVars } from '@/lib/fonts';
 import styles from './NeonHero.module.css';
+import DockScroller from './DockScroller';
 
 export type HeroJump = { id: string; label: string };
 
@@ -35,12 +36,14 @@ export default function NeonHero({ word, pill, title, italic, lede, image, visua
         <nav className={`pm-wrap ${styles.dockWrap}`} aria-label={`${word}: jump to`}>
           <div className={styles.dock}>
             <span className={styles.dockLabel}><ArrowDown size={14} /> Jump to</span>
-            <div className={styles.dockLinks}>
-              {jumps.map((j, i) => (
-                <a key={j.id} href={`#${j.id}`} style={{ '--i': i } as CSSProperties}>
-                  <b>{String(i + 1).padStart(2, '0')}</b>{j.label}
-                </a>
-              ))}
+            <div className={styles.dockRow}>
+              <DockScroller className={styles.dockLinks} btnClass={styles.dockBtn} prevClass={styles.dockPrev} nextClass={styles.dockNext}>
+                {jumps.map((j, i) => (
+                  <a key={j.id} href={`#${j.id}`} style={{ '--i': i } as CSSProperties}>
+                    <b>{String(i + 1).padStart(2, '0')}</b>{j.label}
+                  </a>
+                ))}
+              </DockScroller>
             </div>
           </div>
         </nav>

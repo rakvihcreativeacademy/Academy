@@ -154,16 +154,16 @@ function shapePaths(shape: Shape): { d: string[]; core: [number, number] | null;
       }
       return { d, core: [420, 520] };
     case 'seal': { // guilloché rosette, like the fine woven pattern on certificates and banknotes
-      const bands: [number, number, number][] = [[92, 16, 10], [168, 24, 16], [246, 28, 22]]; // [base radius, wave depth, waves per turn]
+      const bands: [number, number, number][] = [[72, 10, 14], [134, 13, 22], [196, 15, 30]]; // [base radius, wave depth, waves per turn]
       bands.forEach(([rb, amp, k], bi) => {
         for (let ph = 0; ph < 6; ph++) { let p = '';
-          for (let s2 = 0; s2 <= 360; s2++) { const t = (s2 / 360) * Math.PI * 2, r = rb + amp * Math.sin(k * t + (ph / 6) * Math.PI * 2 / 1.5 + bi);
+          for (let s2 = 0; s2 <= 360; s2++) { const t = (s2 / 360) * Math.PI * 2, r = rb + amp * Math.sin(k * t + ph * (Math.PI / 6) + bi);
             p += `${s2 ? 'L' : 'M'}${f1(420 + Math.cos(t) * r)} ${f1(500 + Math.sin(t) * r)} `; }
           d.push(p.trim() + 'Z'); }
       });
-      [56, 130, 210, 290].forEach(r => d.push(`M${420 - r} 500 a${r} ${r} 0 1 0 ${r * 2} 0 a${r} ${r} 0 1 0 ${-r * 2} 0`)); // fine framing rings
-      for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; // short ticks round the outside, like a seal edge
-        d.push(`M${f1(420 + Math.cos(a) * 300)} ${f1(500 + Math.sin(a) * 300)} L${f1(420 + Math.cos(a) * 318)} ${f1(500 + Math.sin(a) * 318)}`); }
+      [44, 104, 166, 228].forEach(r => d.push(`M${420 - r} 500 a${r} ${r} 0 1 0 ${r * 2} 0 a${r} ${r} 0 1 0 ${-r * 2} 0`)); // fine framing rings
+      for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2; // short ticks round the outside, like a seal edge
+        d.push(`M${f1(420 + Math.cos(a) * 236)} ${f1(500 + Math.sin(a) * 236)} L${f1(420 + Math.cos(a) * 250)} ${f1(500 + Math.sin(a) * 250)}`); }
       return { d, core: [420, 500], spin: true };
     }
     case 'mesh': // perspective wavy grid
