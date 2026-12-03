@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="en-IN" data-theme="light" data-scroll-behavior="smooth" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${brand.variable}`}>
     <head><meta name="theme-color" content="#f2efe6" /><meta name="color-scheme" content="light" /><script dangerouslySetInnerHTML={{ __html: "if(typeof Node==='function'){var R=Node.prototype.removeChild,I=Node.prototype.insertBefore;Node.prototype.removeChild=function(c){return c&&c.parentNode!==this?c:R.apply(this,arguments)};Node.prototype.insertBefore=function(n,r){return r&&r.parentNode!==this?I.call(this,n,null):I.apply(this,arguments)}};var d=document.documentElement;d.classList.add('js');var u=navigator.userAgent;if(/iP(hone|ad|od)/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)||(/Safari/.test(u)&&!/Chrome|Chromium|Edg|OPR|Android/.test(u)))d.classList.add('is-safari');if(!/^\\/(login|privacy|terms|dashboard|admin|auth)/.test(location.pathname))d.classList.add('hdr-media');if(/^\\/(courses|podcast-studio|upcoming|careers|contact|login|register|about|projects|admissions|privacy|terms)(\\/|$)/.test(location.pathname)){d.setAttribute('data-theme','dark');d.classList.add('neon');var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.setAttribute('content','#05040d');var cs=document.querySelector('meta[name=color-scheme]');if(cs)cs.setAttribute('content','dark')}try{if(sessionStorage.getItem('rk-l'))d.classList.add('vl-skip');sessionStorage.setItem('rk-l','1')}catch(e){}" }} /></head>
-    <body>
+    <body
       <Providers>{children}</Providers>
     </body>
   </html>;
