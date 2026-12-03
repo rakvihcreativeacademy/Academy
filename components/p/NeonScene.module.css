@@ -49,3 +49,5 @@
 @media (prefers-reduced-motion: reduce) { .spinSlow, .ray { animation: none !important; } }
 
 @media (max-width: 760px) { .svg { height: 62% !important; } .stage { background-position: top; } }
+/* Courses & Contact banners on mobile: art fills the whole banner (text is centred on it) */
+@media (max-width: 760px) { :global(.courses-page) .svg, :global(.pm-contact) .svg { height: 100% !important; } }
