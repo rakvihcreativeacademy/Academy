@@ -129,13 +129,6 @@ export default function CourseManager({ doc, change, readOnly, connected, onUplo
               <Field label="Course title" value={cur.title} onChange={v => upd({ title: v })} />
               <Field label="Short description" multiline value={cur.description} onChange={v => upd({ description: v })} />
               <Field label="What students learn (one topic per line)" multiline value={cur.details.join('\n')} onChange={v => upd({ details: v.split('\n') })} />
-              <div className={styles.two}>
-                <label>Page anchor (slug)
-                  <span className={styles.slugRow}><input value={cur.slug ?? ''} onChange={e => upd({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })} placeholder="e.g. video-editing" />
-                    <button type="button" onClick={() => upd({ slug: slugify(cur.title) })}>From title</button></span>
-                </label>
-                <Field label="Button link (optional)" value={cur.href} onChange={v => upd({ href: v })} />
-              </div>
               <div className={styles.imgBox}><p>Course image</p><ImageField onBusy={onUploadBusy} value={cur.image} disabled={!connected || readOnly} onChange={v => upd({ image: v })} /></div>
             </fieldset>
             {!editing ? (

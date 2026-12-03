@@ -17,6 +17,7 @@ import {
   formatPackageInr,
   type PackageId,
 } from '@/lib/podcast-studio';
+import styles from './WebsiteRegistrations.module.css';
 import own from './AdminPodcastOffers.module.css';
 
 const QUICK_PERCENTS = [5, 10, 15, 20, 25, 30, 40, 50] as const;
@@ -180,9 +181,9 @@ export default function AdminPodcastOffers({
   };
 
   return (
-    <section className={own.wrap} aria-labelledby="po-title">
-      <header className={own.head}>
-        <p className={own.eyebrow}>PODCAST STUDIO · PRICING &amp; OFFERS</p>
+    <section className={`${styles.wrap} ${own.wrap}`} aria-labelledby="po-title">
+      <header className={styles.head}>
+        <p className={styles.eyebrow}>PODCAST STUDIO · PRICING &amp; OFFERS</p>
         <h2 id="po-title">Podcast Studio Offers &amp; Discounts</h2>
         <p>
           Launch percentage discounts (like 5%, 20%, or 30% OFF) across all 5 Podcast Studio packages or set custom offers per package. Changes go live immediately on the Podcast Studio page and Razorpay checkout.
@@ -196,7 +197,7 @@ export default function AdminPodcastOffers({
       )}
 
       {/* Stats */}
-      <div className={own.stats}>
+      <div className={`${styles.stats} ${own.stats}`}>
         <article>
           <Sparkles size={19} />
           <b>
