@@ -54,7 +54,7 @@ import {
 import { applyPodcastDiscount, type PodcastDiscountMap } from '@/lib/podcast-discounts';
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/client';
-import { site, whatsappLink } from '@/lib/site';
+import { site } from '@/lib/site';
 import TermsConsent from '@/components/TermsConsent';
 import styles from './PodcastStudioExperience.module.css';
 
@@ -103,7 +103,6 @@ type BookingConfirmation = {
   preferred: string;
   orderId: string;
   paymentId: string;
-  whatsappText: string;
 };
 
 function splitSlotLabel(slot: string) {
@@ -346,7 +345,7 @@ export default function PodcastStudioExperience({
       return;
     }
     if (!/^[+()0-9 -]{8,20}$/.test(cleanPhone)) {
-      setError('Please enter a valid mobile / WhatsApp number (digits, +, spaces or hyphens).');
+      setError('Please enter a valid mobile number (digits, +, spaces or hyphens).');
       return;
     }
     if (cleanAltPhone && !/^[+()0-9 -]{8,20}$/.test(cleanAltPhone)) {
@@ -493,20 +492,6 @@ export default function PodcastStudioExperience({
 
             const orderId = verifyData.booking?.orderId || response.razorpay_order_id;
             const paymentId = verifyData.booking?.paymentId || response.razorpay_payment_id;
-            const whatsappText = [
-              `Hello ${site.name}, I just booked and paid for the Podcast Studio via Razorpay:`,
-              `Name: ${cleanName}`,
-              cleanAltPhone ? `Alt Phone: ${cleanAltPhone}` : '',
-              cleanCompanyName ? `Company: ${cleanCompanyName}` : '',
-              cleanGstin ? `GSTIN: ${cleanGstin}` : '',
-              `Package: ${selectedPackage.name} (Total paid: ${formatExactInr(selectedPricing.totalInr)} incl. 18% GST)`,
-              `Razorpay Payment ID: ${paymentId}`,
-              `Order ID: ${orderId}`,
-              `Preferred Slot: ${preferredDate} (${timeSlot})`,
-            ]
-              .filter(Boolean)
-              .join('\n');
-
             setConfirmed({
               name: cleanName,
               packageName: selectedPackage.name,
@@ -518,7 +503,6 @@ export default function PodcastStudioExperience({
               preferred: `${preferredDate} · ${timeSlot}`,
               orderId,
               paymentId,
-              whatsappText,
             });
             toast.success('Payment verified! Your Podcast Studio slot is booked.');
           } catch {
@@ -870,16 +854,8 @@ export default function PodcastStudioExperience({
                 <p>
                   Custom quotations are available for additional reels, editing, custom sets, product photography, model shoots, corporate and brand videos, and monthly content production. Teleprompter requirements are subject to confirmation.
                 </p>
-                <a
-                  href={whatsappLink(
-                    `Hello ${site.name}, I'd like a custom quotation for podcast editing or additional studio production services.`,
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.additionalCta}
-                >
-                  <MessageCircle size={15} aria-hidden="true" />
-                  <span>Request a custom quote on WhatsApp</span>
+                <a href="/contact?type=podcast#enquire" className={styles.additionalCta}>
+                  <span>Request a custom quote</span>
                   <ArrowUpRight size={15} aria-hidden="true" />
                 </a>
               </article>
@@ -1095,19 +1071,9 @@ export default function PodcastStudioExperience({
             </ol>
 
             <div className={styles.contactStrip}>
-              <a href={`tel:+${site.whatsapp}`}>
+              <a href={`tel:${site.bookingPhone.replace(/\s+/g, '')}`}>
                 <Phone size={15} aria-hidden="true" />
-                <span>{site.whatsappDisplay}</span>
-              </a>
-              <a
-                href={whatsappLink(
-                  `Hello ${site.name}, I'd like to enquire about booking the Podcast Studio (${selectedPackage.name}).`,
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <MessageCircle size={15} aria-hidden="true" />
-                <span>WhatsApp Studio Desk</span>
+                <span>{site.bookingPhone}</span>
               </a>
               <span>
                 <MapPin size={15} aria-hidden="true" />
@@ -1127,7 +1093,7 @@ export default function PodcastStudioExperience({
                 <h3>Booking confirmed, {confirmed.name}!</h3>
                 <p>
                   Thank you! Your Razorpay payment has been verified and your studio slot is reserved.{' '}
-                  <strong>Our studio team will reach out via call or WhatsApp</strong> ahead of your session.
+                  <strong>Our studio team will reach out via call or email</strong> ahead of your session.
                 </p>
 
                 <dl className={styles.receiptGrid}>
@@ -1162,16 +1128,6 @@ export default function PodcastStudioExperience({
                 </dl>
 
                 <div className={styles.successActions}>
-                  <a
-                    href={whatsappLink(confirmed.whatsappText)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.waBtn}
-                  >
-                    <MessageCircle size={17} />
-                    <span>Share confirmation on WhatsApp</span>
-                    <ArrowUpRight size={15} />
-                  </a>
                   <button
                     type="button"
                     className={styles.resetBtn}
@@ -1276,7 +1232,7 @@ export default function PodcastStudioExperience({
                       />
                     </label>
                     <label>
-                      Mobile / WhatsApp number *
+                      Mobile number *
                       <input
                         name="phone"
                         type="tel"

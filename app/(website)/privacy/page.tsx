@@ -63,7 +63,7 @@ const sections: LegalSection[] = [
   { id: 'contact', title: 'Contact us', body: <>
     <p>For any privacy question or request, contact {site.name}:</p>
     <ul>
-      <li>WhatsApp / phone: <a href={`tel:+${site.whatsapp}`}>{site.whatsappDisplay}</a></li>
+      <li>Phone: <a href={`tel:${site.bookingPhone.replace(/\s+/g, '')}`}>{site.bookingPhone}</a></li>
       {site.email && <li>Email: <a href={`mailto:${site.email}`}>{site.email}</a></li>}
       <li>Location: {site.location}</li>
     </ul>

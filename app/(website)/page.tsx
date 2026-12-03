@@ -80,7 +80,7 @@ const faqs = [
   { q: 'What is the live project?', a: 'You will edit a real project from raw footage to final export, with your trainer guiding and reviewing your work at each stage.' },
   { q: 'Do I get a certificate?', a: 'Yes. When you complete the program you receive a RAKVIH course-completion certificate.' },
   { q: 'Is a job guaranteed after the course?', a: 'No. We offer placement assistance, subject to available opportunities. The live project and your final edits give you portfolio work to show.' },
-  { q: 'How do I join the next batch?', a: 'Use the Join button on this page, or message us on WhatsApp and we will share the batch dates.' },
+  { q: 'How do I join the next batch?', a: 'Use the Join button on this page, or reach out via our Contact page and we will share the batch dates.' },
 ];
 
 const editingSkills = [

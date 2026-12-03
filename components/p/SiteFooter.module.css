@@ -195,7 +195,7 @@
 .legal { display: inline-flex; gap: 22px; }
 .bottom a:hover { color: #fff; }
 
-@media (min-width: 761px) { .bottom { padding-right: 84px; } } /* room for the WhatsApp button */
+@media (min-width: 761px) { .bottom { padding-right: 0; } }
 @media (max-width: 960px) {
   .cta { grid-template-columns: minmax(0, 1fr); }
   .grid { grid-template-columns: 1fr 1fr; }

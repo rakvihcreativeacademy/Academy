@@ -142,13 +142,23 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
+  pointer-events: none;
+}
+.heroScene::-webkit-media-controls,
+.heroScene::-webkit-media-controls-panel,
+.heroScene::-webkit-media-controls-play-button,
+.heroScene::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 .hero::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: linear-gradient(90deg, #000f 0%, #000c 31%, #0002 68%, transparent), linear-gradient(0deg, #000a, transparent 34%);
+  background: linear-gradient(90deg, #0009 0%, #0006 31%, #0001 68%, transparent), linear-gradient(0deg, #0008, transparent 34%);
 }
 /* faint perspective grid floor */
 .heroGrid {
@@ -547,7 +557,10 @@
     border-radius: 8px;
   }
   .heroPill span { padding: 3px 7px; font-size: 10.5px; border-radius: 5px; }
-  .heroScene { object-position: center center; }
+  .heroScene {
+    object-fit: cover;
+    object-position: center center;
+  }
   .hero::before {
     background: linear-gradient(0deg, #000 0%, #000e 34%, #0006 58%, #0001 100%);
   }
@@ -635,7 +648,7 @@
   .heroSub { animation: rise 1s var(--ease) .28s both; }
   .heroBtns { animation: rise 1s var(--ease) .42s both; }
   .heroStats { animation: rise 1s var(--ease) .56s both; }
-  .heroScene { animation: fade 1.8s ease both; }
+  /* Keep hero poster visible immediately with zero fade-in delay */
 
   /* scroll reveals (Motion.tsx sets data-shown) */
   :global(html.js) .head[data-v]:not([data-shown]),
