@@ -521,13 +521,29 @@
   .stepsSide { justify-items: stretch; }
 }
 @media (max-width: 760px) {
+  .hero {
+    align-items: flex-start;
+    min-height: 100svh;
+    padding-block: calc(var(--pm-head, 72px) + 24px) 40px;
+  }
   .heroInner { text-align: center; }
   .heroCopy { margin-inline: auto; }
-  .heroScene { object-position: 56% center; }
-  .hero::before { background: #000a; }
+  .heroScene { object-position: center center; }
+  .hero::before {
+    background:
+      linear-gradient(180deg, #0005 0%, #0008 32%, #000e 66%, #000 100%),
+      linear-gradient(90deg, #0005, transparent 80%);
+  }
   .home .heroTitle, .heroSub { margin-inline: auto; }
-  .heroStats { justify-content: center; gap: 10px 22px; }
+  .heroStats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-content: center;
+    gap: 10px 12px;
+  }
+  .heroStats li { min-width: 0; text-align: center; }
   .heroStats strong { font-size: 1.3rem; }
+  .heroStats span { font-size: .72rem; }
   .heroBtns { justify-content: center; }
   .scrollCue { display: none; }
   .phases { grid-template-columns: minmax(0, 1fr); }
@@ -553,6 +569,21 @@
   .vidChips button { gap: 4px; padding: 6px 8px; font-size: .8rem; }
   .vidChips button svg { width: 12px; }
   .faq details p { padding-left: 22px; }
+}
+@media (max-width: 480px) {
+  .heroCopy { width: 100%; }
+  .home .heroTitle { font-size: clamp(2.25rem, 10.5vw, 2.8rem); }
+  .heroSub { max-width: 34ch; font-size: .96rem; line-height: 1.55; }
+  .heroBtns { display: grid; grid-template-columns: minmax(0, 1fr); width: min(100%, 320px); margin-inline: auto; }
+  .heroPrimary, .heroSecondary { width: 100%; }
+  .heroStats { margin-top: 30px; padding-top: 15px; }
+}
+@media (max-width: 360px) {
+  .home .heroTitle { font-size: 2.15rem; }
+  .heroPill { gap: 7px; padding-right: 10px; font-size: 12.5px; }
+  .heroStats { column-gap: 6px; }
+  .heroStats strong { font-size: 1.15rem; }
+  .heroStats span { font-size: .66rem; }
 }
 
 /* ── motion ───────────────────────────────────────────── */

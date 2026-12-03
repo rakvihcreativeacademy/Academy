@@ -7,6 +7,7 @@ import {
 import { fontVars, heroFontVars } from '@/lib/fonts';
 import Link from '@/components/SiteLink';
 import HomeCoursesCta from '@/components/p/HomeCoursesCta';
+import HomeHeroVideo from '@/components/p/HomeHeroVideo';
 import HomePlanJoinButton from '@/components/p/HomePlanJoinButton';
 import NotifyButton from '@/components/p/NotifyButton';
 import ScrollToSectionButton from '@/components/p/ScrollToSectionButton';
@@ -117,18 +118,7 @@ export default async function Home() {
     <main className={`${styles.home} ${fontVars} ${heroFontVars}`} data-home-page>
       {/* ── Hero ─────────────────────────────────────────────── */}
       <section className={styles.hero} aria-labelledby="home-title" data-media>
-        <video
-          className={styles.heroScene}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster="/images/banners/edit-suite-with-editor.jpg"
-          aria-hidden="true"
-        >
-          <source src="/video/hero-editor.mp4" type="video/mp4" />
-        </video>
+        <HomeHeroVideo className={styles.heroScene} />
         <span className={styles.heroGrid} aria-hidden="true" />
         <div className={`pm-wrap ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
