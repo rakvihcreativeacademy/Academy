@@ -1,7 +1,7 @@
 import DigitalWordmark from './DigitalWordmark';
-import { ArrowUpRight, Facebook, Globe, Instagram, Linkedin, Mail, MapPin, MessageCircle, Phone, Youtube } from 'lucide-react';
+import { ArrowUpRight, Facebook, Globe, Instagram, Linkedin, Mail, MapPin, Phone, Youtube } from 'lucide-react';
 import Link from '@/components/SiteLink';
-import { nav, site, whatsappLink } from '@/lib/site';
+import { nav, site } from '@/lib/site';
 import { courses } from '@/lib/courses';
 import styles from './SiteFooter.module.css';
 
@@ -14,7 +14,6 @@ const socialIcons: Record<string, React.ReactNode> = {
 
 /** Site-wide black footer. */
 export default function SiteFooter() {
-  const hello = whatsappLink(`Hello ${site.name}, I'd like to know more.`);
   const year = new Date().getFullYear();
 
   return (
@@ -27,7 +26,6 @@ export default function SiteFooter() {
             <p className={styles.ctaTitle}>Not sure which course fits you? <em>Ask us.</em></p>
           </div>
           <div className={styles.ctaBtns}>
-            <a className={styles.btnWa} href={hello} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} /> Chat on WhatsApp</a>
             <Link className={styles.btnSun} href="/contact">Contact us <ArrowUpRight size={18} /></Link>
           </div>
         </div>

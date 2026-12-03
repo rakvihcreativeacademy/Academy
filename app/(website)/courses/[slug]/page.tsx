@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowUpRight, Award, BookOpen, CalendarDays, Check, ChevronRight, Clock, IndianRupee, LockKeyhole, MapPin, MessageCircle, Wrench } from 'lucide-react';
+import { ArrowUpRight, Award, BookOpen, CalendarDays, Check, ChevronRight, Clock, IndianRupee, LockKeyhole, MapPin, Phone, Wrench } from 'lucide-react';
 import Link from '@/components/SiteLink';
 import NeonHero from '@/components/p/NeonHero';
 import NeonScene, { type SceneVariant } from '@/components/p/NeonScene';
@@ -10,7 +10,7 @@ import JsonLd from '@/components/JsonLd';
 import { courses } from '@/lib/courses';
 import { formatInr } from '@/lib/payments';
 import { getVideoEditingOffering } from '@/lib/payments-server';
-import { site, whatsappLink } from '@/lib/site';
+import { site } from '@/lib/site';
 import { abs, breadcrumbSchema, faqSchema, pageMeta } from '@/lib/seo';
 import styles from './course.module.css';
 
@@ -37,18 +37,18 @@ function faqsFor(title: string, isVideo: boolean, fee: string) {
   const where = `Classes are held offline at our Bengaluru studio: ${site.address}.`;
   return isVideo ? [
     { q: 'What software will I learn?', a: 'The course is built around Adobe Premiere Pro, covering editing, colour correction and grading, and sound editing.' },
-    { q: 'How long is the course and what does it cost?', a: `It is a 45-day training program. The current course fee is ${fee}. Message us on WhatsApp for the next batch dates.` },
+    { q: 'How long is the course and what does it cost?', a: `It is a 45-day training program. The current course fee is ${fee}. Contact us for the next batch dates.` },
     { q: 'What is the live project?', a: 'You edit a real project from raw footage to final export, with your trainer guiding and reviewing your work at each stage.' },
     { q: 'Do I get a certificate?', a: 'Yes. When you complete the program you receive a RAKVIH Digital course-completion certificate.' },
     { q: 'Where are the classes held?', a: where },
     { q: 'Is a job guaranteed after the course?', a: 'No. We offer placement assistance, subject to available opportunities. The live project and your final edits give you portfolio work to show.' },
-    { q: 'How do I join?', a: 'Use the Enroll now button on this page to apply and pay online, or message us on WhatsApp and our team will help you.' },
+    { q: 'How do I join?', a: 'Use the Enroll now button on this page to apply and pay online, or reach out via our Contact page and our team will help you.' },
   ] : [
     { q: `When does the ${title} course start?`, a: 'This course is coming soon. Tap Notify me on this page and we will tell you as soon as admissions open.' },
     { q: 'What will I learn?', a: 'The topics are listed on this page. The full schedule, duration and fee are shared when the batch is announced.' },
     { q: 'Where are the classes held?', a: where },
     { q: 'Is a job guaranteed after the course?', a: 'No. We offer placement assistance, subject to available opportunities, and help you build portfolio work during training.' },
-    { q: 'How can I ask a question before admissions open?', a: `Message us on WhatsApp at ${site.whatsappDisplay} or use the contact page.` },
+    { q: 'How can I ask a question before admissions open?', a: `Call us at ${site.bookingPhone} or use the contact page.` },
   ];
 }
 
@@ -107,7 +107,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
       {canEnroll
         ? <Link href="/admissions#apply" className="pm-btn">Enroll now <ArrowUpRight size={15} /></Link>
         : !isVideo && <NotifyButton course={c.title} className="pm-btn" />}
-      <a href={whatsappLink(`Hello ${site.name}, I'd like to know more about the ${c.title} course.`)} target="_blank" rel="noopener noreferrer" className="pm-btn ghost on-dark"><MessageCircle size={15} /> Ask on WhatsApp</a>
+      <Link href="/contact" className="pm-btn ghost on-dark">Contact us <ArrowUpRight size={15} /></Link>
     </NeonHero>
 
     <section className={styles.sec}>
@@ -165,7 +165,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
               {canEnroll
                 ? <Link href="/admissions#apply" className={styles.primary}>Enroll now <ArrowUpRight size={16} /></Link>
                 : !isVideo && <NotifyButton course={c.title} className={styles.primary} />}
-              <a href={whatsappLink(`Hello ${site.name}, I have a question about the ${c.title} course.`)} target="_blank" rel="noopener noreferrer" className={styles.ghost}><MessageCircle size={15} /> WhatsApp {site.whatsappDisplay}</a>
+              <a href={`tel:${site.bookingPhone.replace(/\s+/g, '')}`} className={styles.ghost}><Phone size={15} /> Call {site.bookingPhone}</a>
               <p className={styles.addr}><MapPin size={14} aria-hidden="true" /> {site.address}</p>
             </div>
 

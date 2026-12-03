@@ -310,7 +310,7 @@ export default function EnrollmentForm({
         <h3>Registration confirmed for {receipt.course_title}</h3>
         <p className="pm-small">
           Thank you, <strong>{receipt.student_name}</strong>! Your Razorpay payment has been verified.{' '}
-          <strong>Our team will reach out via call or WhatsApp</strong> with your batch onboarding details.
+          <strong>Our team will reach out via call or email</strong> with your batch onboarding details.
         </p>
         <dl className="pm-pay-receipt">
           <div><dt>Programme fee paid</dt><dd>{formatInr(Math.round(receipt.amount_paise / 100))}</dd></div>
@@ -356,7 +356,7 @@ export default function EnrollmentForm({
             <input type="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" />
           </label>
           <label>
-            Phone / WhatsApp *
+            Phone number *
             <input type="tel" required pattern="^[+()0-9 -]{8,20}$" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 98765 43210" />
           </label>
         </div>
