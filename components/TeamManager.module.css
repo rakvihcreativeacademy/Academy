@@ -86,3 +86,5 @@
 .list .empty { grid-column: 1 / -1; }
 @media (max-width: 900px) { .fields { grid-template-columns: minmax(0, 1fr); } .create .levels { grid-template-columns: minmax(0, 1fr); } }
 .createHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(139,92,255,.18); } .createHead button { min-width: 0 !important; }
+
+.lvlNa { display: inline-flex; align-items: center; justify-content: center; height: 32px; color: #5d5878; font-size: .9rem; }

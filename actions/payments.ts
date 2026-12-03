@@ -44,7 +44,7 @@ export async function saveVideoEditingOffering(input: {
     if (error) return { ok: false, error: 'Could not save fee settings. Ensure supabase/004_payments.sql has been run.' };
     revalidatePath('/courses');
     revalidatePath('/admissions');
-    revalidatePath('/admin/payments');
+    revalidatePath('/admin/course-registrations');
     revalidatePath('/admin');
     return { ok: true };
   } catch (e) {
@@ -65,7 +65,7 @@ export async function updateCoursePayment(paymentId: string, patch: { status?: s
     const { db } = await adminDb();
     const { error } = await db.from('course_payments').update(parsed.data).eq('id', paymentId);
     if (error) return { ok: false, error: 'Could not update registration record.' };
-    revalidatePath('/admin/payments');
+    revalidatePath('/admin/course-registrations');
     revalidatePath('/admin/students');
     return { ok: true };
   } catch (e) {
@@ -79,7 +79,7 @@ export async function deleteCoursePayment(paymentId: string): Promise<Result> {
     const { db } = await adminDb('registrations');
     const { error } = await db.from('course_payments').delete().eq('id', paymentId);
     if (error) return { ok: false, error: 'Could not delete registration record.' };
-    revalidatePath('/admin/payments');
+    revalidatePath('/admin/course-registrations');
     revalidatePath('/admin/students');
     return { ok: true };
   } catch (e) {
@@ -120,7 +120,7 @@ export async function approveCourseRegistration(paymentId: string, notes?: strin
     if (notes !== undefined) patch.notes = notes.slice(0, 2000);
     const { error } = await db.from('course_payments').update(patch).eq('id', paymentId);
     if (error) return { ok: false, error: 'Could not approve registration.' };
-    revalidatePath('/admin/payments');
+    revalidatePath('/admin/course-registrations');
     revalidatePath('/admin/students');
     return { ok: true };
   } catch (e) {
@@ -136,7 +136,7 @@ export async function rejectCourseRegistration(paymentId: string, notes?: string
     if (notes !== undefined) patch.notes = notes.slice(0, 2000);
     const { error } = await db.from('course_payments').update(patch).eq('id', paymentId);
     if (error) return { ok: false, error: 'Could not reject registration.' };
-    revalidatePath('/admin/payments');
+    revalidatePath('/admin/course-registrations');
     revalidatePath('/admin/students');
     return { ok: true };
   } catch (e) {

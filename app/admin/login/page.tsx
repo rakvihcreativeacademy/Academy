@@ -46,7 +46,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
         <i className="al2-af tl" /><i className="al2-af tr" /><i className="al2-af bl" /><i className="al2-af br" />
         <div className="al2-card" aria-labelledby="al2-h">
           <div className="al2-card-head">
-            <span className="al2-seal"><img src="/brand/rakvih-r-neon.png" alt="RAKVIH" width={34} height={34} /></span>
+            <span className="al2-seal"><img src="/icons.png" alt="RAKVIH" width={34} height={34} /></span>
             <div>
               <p className="al2-kicker dim"><i /> Authorised access</p>
               <h2 id="al2-h">Admin sign in</h2>

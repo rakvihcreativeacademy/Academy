@@ -142,7 +142,7 @@ export async function POST(req: Request) {
       );
     }
 
-    revalidatePath('/admin/payments');
+    revalidatePath('/admin/course-registrations');
 
     return NextResponse.json({
       ok: true,

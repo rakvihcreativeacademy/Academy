@@ -8,7 +8,7 @@ export const metadata = { title: 'Course Registrations' };
 export const dynamic = 'force-dynamic';
 
 export default async function AdminPaymentsPage() {
-  const { db, access } = await requirePageAccess('registrations', '/admin/payments');
+  const { db, access } = await requirePageAccess('registrations', '/admin/course-registrations');
   const [offeringRes, paymentsRes] = await Promise.all([
     db.from('course_offerings').select('*').eq('slug', 'video-editing').maybeSingle(),
     db.from('course_payments').select('*').order('created_at', { ascending: false }).limit(200),

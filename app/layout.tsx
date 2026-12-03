@@ -27,9 +27,9 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
   // No alternates.canonical here: every page sets its own, otherwise all pages would point at the home page.
   icons: {
-    icon: '/brand/rakvih-mark.png?v=3',
-    shortcut: '/brand/rakvih-mark.png?v=3',
-    apple: '/brand/rakvih-mark.png?v=3',
+    icon: '/icons.png?v=4',
+    shortcut: '/icons.png?v=4',
+    apple: '/icons.png?v=4',
   },
 };
 

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { requireOwner } from '@/lib/cms/server';
 import { createServiceClient } from '@/lib/supabase/service';
-import { SECTION_KEYS, type AdminSection } from '@/lib/admin-access';
+import { SECTION_KEYS, isViewOnly, type AdminSection } from '@/lib/admin-access';
 
 type Result = { ok: true; message?: string } | { ok: false; error: string };
 
@@ -44,7 +44,7 @@ export async function createSubAdmin(input: { name: string; email: string; passw
       user_id: created.user.id,
       role: 'sub_admin',
       permissions: data.permissions,
-      edit_permissions: data.edit.filter(k => data.permissions.includes(k)),
+      edit_permissions: data.edit.filter(k => data.permissions.includes(k) && !isViewOnly(k)),
       display_name: data.name,
       email: data.email,
       created_by: owner.id,
@@ -63,7 +63,7 @@ export async function updateSubAdminAccess(userId: string, permissions: string[]
   try {
     const id = z.uuid().parse(userId);
     const perms = sections.parse(permissions);
-    const editPerms = sections.parse(edit).filter(k => perms.includes(k));
+    const editPerms = sections.parse(edit).filter(k => perms.includes(k) && !isViewOnly(k));
     const { db } = await requireOwner();
     const { data, error } = await db.from('admins')
       .update({ permissions: perms, edit_permissions: editPerms, updated_at: new Date().toISOString() })

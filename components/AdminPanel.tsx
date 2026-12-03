@@ -42,7 +42,7 @@ export default function AdminPanel({ email, enquiries, projects, signOut, initia
     { icon: GraduationCap, label: 'Enrolled', value: rows.filter(r => r.status === 'enrolled').length },
     { icon: Mic, label: 'Studio bookings', value: rows.filter(r => r.type === 'studio').length },
     { icon: FolderOpen, label: 'Published projects', value: items.filter(p => p.status === 'published').length },
-  ];
+  ].filter(s => tab !== 'enquiries' || s.label !== 'Published projects');
 
   const filtered = useMemo(() => rows.filter(r =>
     (type === 'all' || r.type === type) && (status === 'all' || r.status === status) &&

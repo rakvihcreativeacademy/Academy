@@ -11,7 +11,7 @@ export type SiteStats = {
 
 export async function getSiteStats(): Promise<{ ok: true; stats: SiteStats } | { ok: false; error: string }> {
   try {
-    const { db } = await requireAdmin();
+    const { db } = await requireAdmin('visitors', 'view');
     const { data, error } = await db.rpc('admin_site_stats');
     if (error || !data) return { ok: false, error: 'Run supabase/010_site_analytics.sql in the Supabase SQL editor to start counting visitors.' };
     return { ok: true, stats: data as SiteStats };

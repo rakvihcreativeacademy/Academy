@@ -120,3 +120,13 @@ body:has(.admin-area) [data-sonner-toast]{background:#100d21!important;color:#de
 :root .admin-area .adm-reg-row.open{background:rgba(222,218,244,.025)!important}
 :root .admin-area .adm-review-btn{background:rgba(222,218,244,.04)!important}
 :root .admin-area .adm-review-btn:hover,:root .admin-area .adm-review-btn.active{color:#07060e!important}
+
+/* Student & client enquiries: all counts in one row */
+.workspace .admin-stats:not(#_){grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+@media(max-width:760px){.workspace .admin-stats:not(#_){grid-template-columns:1fr 1fr!important}}
+
+/* Courses manager: sticky "unpublished changes" bar */
+.cms-unsaved{position:sticky;bottom:16px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding:12px 14px 12px 18px;border:1px solid #8b5cff88;border-radius:16px;background:#120d2bf0;backdrop-filter:blur(10px);box-shadow:0 18px 40px -16px #000,0 0 30px -12px #7b39fcb0;color:#fff;font-size:.9rem;font-weight:600}
+.cms-unsaved>span{display:inline-flex;align-items:center;gap:10px}
+.cms-unsaved i{width:9px;height:9px;border-radius:50%;background:#e85fb8;box-shadow:0 0 10px #e85fb8}
+.cms-unsaved>div{display:flex;gap:8px}

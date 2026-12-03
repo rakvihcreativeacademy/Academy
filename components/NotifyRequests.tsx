@@ -53,10 +53,12 @@ export default function NotifyRequests({ rows: initial, setupNeeded }: { rows: N
       </div>
       <div className={styles.panel}>
         <div className={styles.tools}>
-          <label className={styles.search}><Search size={16} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search name, phone, course" /></label>
-          <select value={course} onChange={e => setCourse(e.target.value)} aria-label="Filter by course" style={{ minHeight: 40, borderRadius: 12, background: '#0a0818', color: '#fff', border: '1px solid #8b5cff55', padding: '0 12px' }}>
-            <option value="all">All courses</option>{courses.map(c => <option key={c}>{c}</option>)}
-          </select>
+          <div style={{ display: 'flex', flex: '1 1 420px', gap: 8, minWidth: 0 }}>
+            <label className={styles.search} style={{ maxWidth: 'none' }}><Search size={16} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search name, phone, course" /></label>
+            <select value={course} onChange={e => setCourse(e.target.value)} aria-label="Filter by course" style={{ flex: '0 1 220px', minWidth: 0, minHeight: 42, borderRadius: 12, background: '#0a0818', color: '#fff', border: '1px solid #8b5cff55', padding: '0 12px', font: 'inherit' }}>
+              <option value="all">All courses</option>{courses.map(c => <option key={c}>{c}</option>)}
+            </select>
+          </div>
           <div className={styles.filter} role="group" aria-label="Filter by status">
             {(['all', ...STATUSES] as const).map(k => <button key={k} type="button" aria-pressed={view === k} className={view === k ? styles.on : undefined} onClick={() => setView(k)}>{cap(k)}<b>{counts[k]}</b></button>)}
           </div>

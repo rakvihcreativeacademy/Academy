@@ -1,7 +1,7 @@
 'use client';
 import { useId, useState, useTransition, type FormEvent } from 'react';
 import { Eye, KeyRound, Pencil, ShieldCheck, Trash2, UserPlus, Users } from 'lucide-react';
-import { ADMIN_SECTIONS, type AdminSection } from '@/lib/admin-access';
+import { ADMIN_SECTIONS, isViewOnly, type AdminSection } from '@/lib/admin-access';
 import { createSubAdmin, removeSubAdmin, resetSubAdminPassword, updateSubAdminAccess } from '@/actions/team';
 import styles from './TeamManager.module.css';
 
@@ -20,7 +20,7 @@ function SectionPicker({ value, onChange }: { value: AccessMap; onChange: (v: Ac
       <div className={styles.bulk}>
         <span>Select all:</span>
         <button type="button" onClick={() => onChange(Object.fromEntries(ADMIN_SECTIONS.map(x => [x.key, 'view'])))}><Eye size={13} /> View all</button>
-        <button type="button" onClick={() => onChange(Object.fromEntries(ADMIN_SECTIONS.map(x => [x.key, 'edit'])))}><Pencil size={13} /> Edit all</button>
+        <button type="button" onClick={() => onChange(Object.fromEntries(ADMIN_SECTIONS.map(x => [x.key, isViewOnly(x.key) ? 'view' : 'edit'])))}><Pencil size={13} /> Edit all</button>
         <button type="button" className={styles.bulkClear} onClick={() => onChange({})}>Clear</button>
       </div>
       <div className={styles.levelsHead}><span>Section</span><span>View only</span><span>Edit</span></div>
@@ -29,7 +29,7 @@ function SectionPicker({ value, onChange }: { value: AccessMap; onChange: (v: Ac
         return (
           <div key={s.key} className={`${styles.levelRow} ${cur !== 'none' ? styles.on : ''}`}>
             <span><b>{s.label}</b><small>{s.hint}</small></span>
-            {(['view', 'edit'] as const).map(l => (
+            {(['view', 'edit'] as const).map(l => l === 'edit' && isViewOnly(s.key) ? <span key={l} className={styles.lvlNa} title="Numbers only, nothing to edit">—</span> : (
               <label key={l} className={`${styles.lvl} ${cur === l ? styles[`lvl_${l}`] : ''}`} title={cur === l ? 'Click again to remove access' : l === 'view' ? 'Can open and read, cannot change anything' : 'Can view and make changes'}>
                 <input type="checkbox" name={`${uid}-${s.key}-${l}`} checked={cur === l} onChange={() => set(s.key, cur === l ? 'none' : l)} />
                 {l === 'view' ? <><Eye size={13} /> View</> : <><Pencil size={13} /> Edit</>}

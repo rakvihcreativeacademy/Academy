@@ -67,7 +67,7 @@ export async function POST(req: Request) {
       );
     }
 
-    revalidatePath('/admin/payments');
+    revalidatePath('/admin/course-registrations');
     revalidatePath('/admin/students');
 
     return NextResponse.json({

@@ -1,7 +1,7 @@
 'use client';
 import { useReadOnly } from '@/components/AdminReadOnly';
 import { useMemo, useState, useTransition } from 'react';
-import { MessageCircle, Phone, Search, Trash2 } from 'lucide-react';
+import { Briefcase, CalendarDays, CheckCircle2, MessageCircle, Phone, Search, Sparkles, Trash2 } from 'lucide-react';
 import { deleteCareerEnquiry, updateCareerEnquiry } from '@/actions/careers';
 import { whatsappLink } from '@/lib/site';
 import styles from './WebsiteRegistrations.module.css';
@@ -36,6 +36,12 @@ export default function CareerEnquiries({ rows: initial, setupNeeded }: { rows: 
         <h2 id="ce-title">Career enquiries</h2>
         <p>Messages sent from the Careers form on the website. Each one also opened in WhatsApp for the visitor.</p>
       </header>
+      <div className={styles.stats}>
+        <article><Briefcase size={18} /><b>{rows.length}</b><span>Total enquiries</span></article>
+        <article><Sparkles size={18} /><b>{counts.new}</b><span>New (not contacted)</span></article>
+        <article><CheckCircle2 size={18} /><b>{counts.contacted}</b><span>Contacted</span></article>
+        <article><CalendarDays size={18} /><b>{rows.filter(r => Date.now() - new Date(r.created_at).getTime() < 7 * 864e5).length}</b><span>Last 7 days</span></article>
+      </div>
       {setupNeeded && <p className={styles.error}>Run <code>supabase/009_career_enquiries.sql</code> in the Supabase SQL editor, then reload.</p>}
       {msg && <p className={styles.error} role="alert">{msg}</p>}
       <div className={styles.panel}>

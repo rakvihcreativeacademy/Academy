@@ -1,4 +1,4 @@
-import { Activity, Briefcase, CreditCard, GraduationCap, Inbox, Mic, PlaySquare, ShieldCheck, Users, type LucideIcon } from 'lucide-react';
+import { Activity, Briefcase, CreditCard, GraduationCap, Inbox, Mic, PlaySquare, ShieldCheck, Users, type LucideIcon, BellRing } from 'lucide-react';
 import { canAccess, type AdminAccess, type AdminSection } from '@/lib/admin-access';
 import { getPageContent } from '@/lib/cms/server';
 import { isCourseEnabled, resolveCourseStatus } from '@/lib/cms/schema';
@@ -21,8 +21,8 @@ export default async function DashboardReport({ db, access }: { db: Db; access: 
   const can = (s: AdminSection | AdminSection[]) => canAccess(access, s);
   const jobs: Promise<Card | null>[] = [];
 
-  // Visitors (everyone)
-  jobs.push((async () => {
+  // Visitors (owner, or sub-admins with Visitors access)
+  if (can('visitors')) jobs.push((async () => {
     const { data, error } = await db.rpc('admin_site_stats');
     const s = (data ?? {}) as { active_now?: number; today?: number; week?: number; daily?: { day: string; visitors: number }[] };
     return { key: 'visitors', title: 'Visitors', href: '/admin/visitors', icon: Activity, main: n(s.active_now ?? 0), mainLabel: 'on the site now', error: Boolean(error),
@@ -50,7 +50,7 @@ export default async function DashboardReport({ db, access }: { db: Db; access: 
     const rows = (pay?.data ?? []) as { approval_status: string | null; status: string }[];
     const approved = rows.filter(r => r.approval_status === 'approved').length;
     const rejected = rows.filter(r => r.approval_status === 'rejected').length;
-    return { key: 'registrations', title: 'Course Registrations', href: '/admin/payments', icon: CreditCard, main: rows.length, mainLabel: 'registrations', error: Boolean(pay?.error),
+    return { key: 'registrations', title: 'Course Registrations', href: '/admin/course-registrations', icon: CreditCard, main: rows.length, mainLabel: 'registrations', error: Boolean(pay?.error),
       stats: [{ label: 'Paid', value: rows.filter(r => r.status === 'paid').length }],
       split: [{ label: 'Approved', value: approved, kind: 'good' }, { label: 'Pending', value: rows.length - approved - rejected, kind: 'warning' }, { label: 'Rejected', value: rejected, kind: 'critical' }] };
   })());
@@ -114,6 +114,15 @@ export default async function DashboardReport({ db, access }: { db: Db; access: 
       stats: [],
       split: (() => { const ro = subs.filter(s => (s.permissions?.length ?? 0) > 0 && (s.edit_permissions?.length ?? 0) === 0).length;
         return [{ label: 'Main admins', value: rows.length - subs.length, kind: 'good' as const }, { label: 'Sub-admins (edit)', value: subs.length - ro, kind: 'warning' as const }, { label: 'Sub-admins (view only)', value: ro, kind: 'critical' as const }]; })() };
+  })());
+
+  // Notify requests ("Notify me" on upcoming courses) — sits next to Team & access
+  if (can('courses')) jobs.push((async () => {
+    const { data, error } = await db.from('course_notify_requests').select('status, created_at').limit(5000);
+    const rows = (data ?? []) as { status: string; created_at: string }[];
+    return { key: 'notify', title: 'Notify Requests', href: '/admin/notify-requests', icon: BellRing, main: rows.length, mainLabel: 'people waiting', error: Boolean(error),
+      stats: [{ label: 'Today', value: rows.filter(r => isToday(r.created_at)).length, tone: 'info' }],
+      split: [{ label: 'New', value: rows.filter(r => r.status === 'new').length, kind: 'warning' }, { label: 'Notified', value: rows.filter(r => r.status === 'notified').length, kind: 'good' }, { label: 'Enrolled', value: rows.filter(r => r.status === 'enrolled').length, kind: 'critical' }, { label: 'Closed', value: rows.filter(r => r.status === 'closed').length, kind: 'neutral' }] };
   })());
 
   const all = (await Promise.all(jobs)).filter((c): c is Card => Boolean(c));

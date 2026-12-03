@@ -5,6 +5,10 @@ const config: NextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
   },
+  async redirects() {
+    // old admin address for Course Registrations
+    return [{ source: '/admin/payments', destination: '/admin/course-registrations', permanent: true }];
+  },
   async headers() {
     // Preview / staging deployments must never appear in Google next to the live site.
     const isPreview = Boolean(process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production') || process.env.SITE_ENV === 'staging';
