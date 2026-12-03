@@ -520,31 +520,68 @@
   .stepTab, .stepOn, .stepOn:hover, .stepTab:hover { transform: none; }
   .stepsSide { justify-items: stretch; }
 }
-@media (max-width: 760px) {
+@media (max-width: 768px) {
   .hero {
-    align-items: flex-start;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
     min-height: 100svh;
-    padding-block: calc(var(--pm-head, 72px) + 24px) 40px;
+    padding-block: calc(var(--pm-head, 72px) + 24px) clamp(24px, 4svh, 38px);
   }
-  .heroInner { text-align: center; }
-  .heroCopy { margin-inline: auto; }
+  .heroInner {
+    position: relative;
+    z-index: 1;
+    align-self: stretch;
+    width: 100%;
+    margin-top: 0;
+    text-align: center;
+  }
+  .heroCopy { width: 100%; max-width: 520px; margin-inline: auto; }
+  .heroPill {
+    display: inline-flex;
+    margin-inline: auto;
+    min-height: 28px;
+    padding: 3px 10px 3px 3px;
+    gap: 6px;
+    font-size: 11px;
+    border-radius: 8px;
+  }
+  .heroPill span { padding: 3px 7px; font-size: 10.5px; border-radius: 5px; }
   .heroScene { object-position: center center; }
   .hero::before {
-    background:
-      linear-gradient(180deg, #0005 0%, #0008 32%, #000e 66%, #000 100%),
-      linear-gradient(90deg, #0005, transparent 80%);
+    background: linear-gradient(0deg, #000 0%, #000e 34%, #0006 58%, #0001 100%);
   }
-  .home .heroTitle, .heroSub { margin-inline: auto; }
+  .home .heroTitle {
+    max-width: none;
+    margin: 10px auto 0;
+    white-space: nowrap;
+    font-size: clamp(1.22rem, 5.8vw, 1.9rem);
+    letter-spacing: -.04em;
+  }
+  .heroSub {
+    max-width: 34ch;
+    margin: 8px auto 0;
+    font-size: .8rem;
+    line-height: 1.48;
+  }
+  .heroBtns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: min(100%, 310px);
+    margin: 14px auto 0;
+  }
   .heroStats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     justify-content: center;
-    gap: 10px 12px;
+    gap: 8px 10px;
+    margin: 16px 0 0;
+    padding: 10px 0 0;
   }
   .heroStats li { min-width: 0; text-align: center; }
-  .heroStats strong { font-size: 1.3rem; }
-  .heroStats span { font-size: .72rem; }
-  .heroBtns { justify-content: center; }
+  .heroStats strong { font-size: 1.08rem; }
+  .heroStats span { font-size: .65rem; }
   .scrollCue { display: none; }
   .phases { grid-template-columns: minmax(0, 1fr); }
   .phases li { min-height: 0; }
@@ -571,15 +608,19 @@
   .faq details p { padding-left: 22px; }
 }
 @media (max-width: 480px) {
-  .heroCopy { width: 100%; }
-  .home .heroTitle { font-size: clamp(2.25rem, 10.5vw, 2.8rem); }
-  .heroSub { max-width: 34ch; font-size: .96rem; line-height: 1.55; }
-  .heroBtns { display: grid; grid-template-columns: minmax(0, 1fr); width: min(100%, 320px); margin-inline: auto; }
-  .heroPrimary, .heroSecondary { width: 100%; }
-  .heroStats { margin-top: 30px; padding-top: 15px; }
+  .home .heroTitle {
+    max-width: none;
+    white-space: nowrap;
+    font-size: clamp(1.16rem, 5.6vw, 1.42rem);
+    letter-spacing: -.045em;
+  }
+  .heroSub { max-width: 34ch; font-size: .78rem; line-height: 1.46; }
+  .heroBtns { width: min(100%, 300px); margin: 14px auto 0; }
+  .heroStats { margin-top: 16px; padding-top: 10px; }
 }
 @media (max-width: 360px) {
-  .home .heroTitle { font-size: 2.15rem; }
+  .home .heroTitle { font-size: clamp(1.05rem, 5.5vw, 1.2rem); }
+  .heroPrimary, .heroSecondary { font-size: 11px; }
   .heroPill { gap: 7px; padding-right: 10px; font-size: 12.5px; }
   .heroStats { column-gap: 6px; }
   .heroStats strong { font-size: 1.15rem; }
@@ -985,3 +1026,27 @@ main > .sec:nth-of-type(even)::after { bottom: -140px; left: -120px; background:
 .home .plansSec .planCard { padding: clamp(18px, 2vw, 24px) !important; gap: 10px !important; }
 .home .plansSec .simpleList { margin: 0 0 8px !important; }
 .home .plansSec .simpleList li { padding: 8px 0 !important; font-size: .9rem !important; }
+
+/* Mobile hero compact buttons (placed last to override desktop .heroPrimary !important rules) */
+@media (max-width: 768px) {
+  .home .heroPrimary,
+  .home .heroSecondary {
+    width: 100%;
+    min-height: 36px !important;
+    padding: 7px 10px !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    gap: 5px !important;
+  }
+  .home .heroPrimary svg,
+  .home .heroSecondary svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .home .heroTitle { font-size: 1.1rem !important; }
+  .home .heroPrimary,
+  .home .heroSecondary { font-size: 11px !important; padding: 6px 8px !important; }
+}
