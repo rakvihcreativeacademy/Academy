@@ -83,3 +83,27 @@
   .meter { top: auto !important; bottom: 12% !important; left: 6% !important; right: 6% !important; height: 12% !important; }
   .chart { left: 6% !important; right: 6% !important; top: 14% !important; bottom: 14% !important; }
 }
+
+/* ── Performance: tiles light up with a GPU-friendly opacity fade instead of animating background + box-shadow
+   (those repaint every frame and made Safari/iPhone stutter). Same look. ── */
+.tile { animation-name: tileLift; will-change: transform; }
+.tile::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; background: linear-gradient(145deg, #3a8bff, #8b5cff); box-shadow: 0 0 24px -4px #3ad6ffaa; opacity: 0; animation: tileLit 4.5s ease-in-out infinite; animation-delay: var(--d); will-change: opacity; }
+.tileSoon { animation-name: tileFloat; }
+.tileSoon::before { display: none; }
+.tileSoon b { z-index: 1; }
+@keyframes tileLift { 0%, 100% { transform: translateZ(0); } 40% { transform: translateZ(22px); } }
+@keyframes tileLit { 0%, 100% { opacity: 0; } 40% { opacity: 1; } }
+
+/* ── Safari / iPhone: drop per-frame SVG/CSS filters on moving layers (glow comes from the static glow layers instead) ── */
+:global(.is-safari) .wave { filter: none; will-change: transform; }
+:global(.is-safari) .wave path { stroke-width: 2.4px; }
+:global(.is-safari) .trend { filter: none; }
+:global(.is-safari) .gBar b { box-shadow: inset 0 1px 0 #ffffff66; will-change: transform; }
+:global(.is-safari) .rise { box-shadow: none; }
+:global(.is-safari) .eqReflect { filter: none; opacity: .6; }
+:global(.is-safari) .tile { border-width: 1px; }
+@media (max-width: 760px) {
+  /* fewer animated tiles on phones: the outer ring is off-screen anyway */
+  :global(.is-safari) .tile:nth-child(9n+1), :global(.is-safari) .tile:nth-child(9n) { animation: none; }
+  :global(.is-safari) .tile:nth-child(9n+1)::before, :global(.is-safari) .tile:nth-child(9n)::before { animation: none; }
+}

@@ -349,3 +349,14 @@
     padding-bottom: 0 !important;
   }
 }
+
+/* ── Safari / iPhone performance: stop the continuous repaints in the banner ── */
+:global(.is-safari) .waves { animation: none; filter: none; }
+:global(.is-safari) .hero .title em { animation: none !important; background-position: 0 0 !important; }
+:global(.is-safari) .word { animation: none; }
+:global(.is-safari) .media img { animation: none; }
+:global(.is-safari) .media { transform: translateZ(0); }
+@media (max-width: 760px) {
+  /* frosted blur over moving art is the costliest thing on iPhone: use a solid tint instead */
+  :global(.is-safari) .pill, :global(.is-safari) .dock { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(28, 20, 64, .82); }
+}
