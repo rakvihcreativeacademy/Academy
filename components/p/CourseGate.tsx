@@ -34,7 +34,18 @@ export default function CourseGate({ what = 'courses', count, withPopup = true, 
     };
   }, [withPopup]);
 
-  useEffect(() => { if (!withPopup) return; const t = window.setTimeout(() => setPopup(true), 700); return () => clearTimeout(t); }, [withPopup]);
+  // auto-open shortly after load, but never on top of the login / register popup
+  useEffect(() => {
+    if (!withPopup) return;
+    const t = window.setTimeout(() => { if (!document.documentElement.classList.contains('rk-auth-open')) setPopup(true); }, 700);
+    return () => clearTimeout(t);
+  }, [withPopup]);
+  // login / register opened (from the header, bottom bar, anywhere): hide this popup and keep it closed
+  useEffect(() => {
+    const onAuth = (e: Event) => { if ((e as CustomEvent<boolean>).detail) setPopup(false); };
+    window.addEventListener('rk:auth-state', onAuth);
+    return () => window.removeEventListener('rk:auth-state', onAuth);
+  }, []);
   useEffect(() => {
     if (!popup) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPopup(false); };

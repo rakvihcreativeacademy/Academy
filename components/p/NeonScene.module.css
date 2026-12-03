@@ -50,7 +50,7 @@
 
 @media (max-width: 760px) { .svg { height: 62% !important; } .stage { background-position: top; } }
 /* Courses & Contact banners on mobile: art fills the whole banner (text is centred on it) */
-@media (max-width: 760px) { :global(.courses-page) .svg, :global(.pm-contact) .svg { height: 100% !important; } }
+@media (max-width: 760px) { :global(.courses-page) .svg, :global(.pm-contact) .svg, :global(.about-page) .svg, :global(.terms-page) .svg, :global(.privacy-page) .svg { height: 100% !important; } }
 
 /* ── Safari / iPhone: the moving neon threads sat inside an SVG blur "glow" filter that Safari re-renders every frame.
    Drop that filter (CSS beats the SVG attribute) and the slow spin; threads keep flowing. ── */

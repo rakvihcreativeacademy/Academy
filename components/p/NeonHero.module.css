@@ -233,14 +233,20 @@
   :global(.courses-page) .hero,
   :global(.podcast-studio-page) .hero,
   :global(.careers-page) .hero,
-  :global(.pm-contact) .hero {
+  :global(.pm-contact) .hero,
+  :global(.about-page) .hero,
+  :global(.terms-page) .hero,
+  :global(.privacy-page) .hero {
     background: #05040d !important;
   }
   :global(.upcoming-page) .hero .mediaVisual,
   :global(.courses-page) .hero .mediaVisual,
   :global(.podcast-studio-page) .hero .mediaVisual,
   :global(.careers-page) .hero .mediaVisual,
-  :global(.pm-contact) .hero .mediaVisual {
+  :global(.pm-contact) .hero .mediaVisual,
+  :global(.about-page) .hero .mediaVisual,
+  :global(.terms-page) .hero .mediaVisual,
+  :global(.privacy-page) .hero .mediaVisual {
     display: block !important;
     position: absolute !important; inset: 0 !important; z-index: -4 !important;
     width: 100% !important; height: 100% !important; margin: 0 !important;
@@ -253,7 +259,11 @@
   :global(.courses-page) .hero:has(.mediaVisual) .shade,
   :global(.podcast-studio-page) .hero:has(.mediaVisual) .shade,
   :global(.careers-page) .hero:has(.mediaVisual) .shade,
-  :global(.pm-contact) .hero:has(.mediaVisual) .shade {
+  :global(.courses-page) .hero:has(.mediaVisual) .shade,
+  :global(.pm-contact) .hero:has(.mediaVisual) .shade,
+  :global(.about-page) .hero:has(.mediaVisual) .shade,
+  :global(.terms-page) .hero:has(.mediaVisual) .shade,
+  :global(.privacy-page) .hero:has(.mediaVisual) .shade {
     background:
       linear-gradient(180deg, rgba(5, 4, 13, .10) 0%, rgba(5, 4, 13, 0) 30%, rgba(5, 4, 13, .78) 52%, #05040d 80%),
       radial-gradient(60% 40% at 10% 100%, #7b39fc33, transparent 70%) !important;
@@ -262,7 +272,10 @@
   :global(.courses-page) .hero .inner,
   :global(.podcast-studio-page) .hero .inner,
   :global(.careers-page) .hero .inner,
-  :global(.pm-contact) .hero .inner {
+  :global(.pm-contact) .hero .inner,
+  :global(.about-page) .hero .inner,
+  :global(.terms-page) .hero .inner,
+  :global(.privacy-page) .hero .inner {
     padding-top: 46svh !important;
   }
 }
@@ -273,7 +286,10 @@
   :global(.courses-page) .hero,
   :global(.podcast-studio-page) .hero,
   :global(.careers-page) .hero,
-  :global(.pm-contact) .hero {
+  :global(.pm-contact) .hero,
+  :global(.about-page) .hero,
+  :global(.terms-page) .hero,
+  :global(.privacy-page) .hero {
     justify-content: center !important;
     text-align: center !important;
   }
@@ -281,7 +297,10 @@
   :global(.courses-page) .hero .mediaVisual,
   :global(.podcast-studio-page) .hero .mediaVisual,
   :global(.careers-page) .hero .mediaVisual,
-  :global(.pm-contact) .hero .mediaVisual {
+  :global(.pm-contact) .hero .mediaVisual,
+  :global(.about-page) .hero .mediaVisual,
+  :global(.terms-page) .hero .mediaVisual,
+  :global(.privacy-page) .hero .mediaVisual {
     -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%) !important;
     mask-image: linear-gradient(180deg, #000 70%, transparent 100%) !important;
   }
@@ -290,7 +309,10 @@
   :global(.courses-page) .hero:has(.mediaVisual) .shade,
   :global(.podcast-studio-page) .hero:has(.mediaVisual) .shade,
   :global(.careers-page) .hero:has(.mediaVisual) .shade,
-  :global(.pm-contact) .hero:has(.mediaVisual) .shade {
+  :global(.pm-contact) .hero:has(.mediaVisual) .shade,
+  :global(.about-page) .hero:has(.mediaVisual) .shade,
+  :global(.terms-page) .hero:has(.mediaVisual) .shade,
+  :global(.privacy-page) .hero:has(.mediaVisual) .shade {
     background:
       radial-gradient(85% 42% at 50% 50%, rgba(5, 4, 13, .86) 0%, rgba(5, 4, 13, .6) 55%, rgba(5, 4, 13, .15) 100%),
       linear-gradient(180deg, transparent 75%, #05040d 100%) !important;
@@ -299,7 +321,10 @@
   :global(.courses-page) .hero .inner,
   :global(.podcast-studio-page) .hero .inner,
   :global(.careers-page) .hero .inner,
-  :global(.pm-contact) .hero .inner {
+  :global(.pm-contact) .hero .inner,
+  :global(.about-page) .hero .inner,
+  :global(.terms-page) .hero .inner,
+  :global(.privacy-page) .hero .inner {
     align-items: center !important;
     padding-top: 0 !important;
   }
@@ -308,11 +333,17 @@
   :global(.podcast-studio-page) .hero .title,
   :global(.careers-page) .hero .title,
   :global(.pm-contact) .hero .title,
+  :global(.about-page) .hero .title,
+  :global(.terms-page) .hero .title,
+  :global(.privacy-page) .hero .title,
   :global(.upcoming-page) .hero .lede,
   :global(.courses-page) .hero .lede,
   :global(.podcast-studio-page) .hero .lede,
   :global(.careers-page) .hero .lede,
-  :global(.pm-contact) .hero .lede {
+  :global(.pm-contact) .hero .lede,
+  :global(.about-page) .hero .lede,
+  :global(.terms-page) .hero .lede,
+  :global(.privacy-page) .hero .lede {
     text-align: center !important;
     margin-inline: auto;
   }
@@ -320,12 +351,18 @@
   :global(.courses-page) .hero .lede,
   :global(.podcast-studio-page) .hero .lede,
   :global(.careers-page) .hero .lede,
-  :global(.pm-contact) .hero .lede { max-width: 34ch; }
+  :global(.pm-contact) .hero .lede,
+  :global(.about-page) .hero .lede,
+  :global(.terms-page) .hero .lede,
+  :global(.privacy-page) .hero .lede { max-width: 34ch; }
 }
-/* Courses & Contact art is made of thin lines: lighter centre shade so it stays visible */
+/* Courses, Contact, About, Terms & Privacy art is made of thin lines: lighter centre shade so it stays visible */
 @media (max-width: 760px) {
   :global(.courses-page) .hero:has(.mediaVisual) .shade,
-  :global(.pm-contact) .hero:has(.mediaVisual) .shade {
+  :global(.pm-contact) .hero:has(.mediaVisual) .shade,
+  :global(.about-page) .hero:has(.mediaVisual) .shade,
+  :global(.terms-page) .hero:has(.mediaVisual) .shade,
+  :global(.privacy-page) .hero:has(.mediaVisual) .shade {
     background:
       radial-gradient(80% 34% at 50% 50%, rgba(5, 4, 13, .62) 0%, rgba(5, 4, 13, .3) 60%, transparent 100%),
       linear-gradient(180deg, transparent 75%, #05040d 100%) !important;
@@ -337,7 +374,10 @@
   :global(.courses-page) .hero,
   :global(.podcast-studio-page) .hero,
   :global(.careers-page) .hero,
-  :global(.pm-contact) .hero {
+  :global(.pm-contact) .hero,
+  :global(.about-page) .hero,
+  :global(.terms-page) .hero,
+  :global(.privacy-page) .hero {
     min-height: 0 !important;
     padding: calc(var(--pm-head, 72px) + 56px) 0 48px !important;
   }
@@ -345,7 +385,10 @@
   :global(.courses-page) .hero .inner,
   :global(.podcast-studio-page) .hero .inner,
   :global(.careers-page) .hero .inner,
-  :global(.pm-contact) .hero .inner {
+  :global(.pm-contact) .hero .inner,
+  :global(.about-page) .hero .inner,
+  :global(.terms-page) .hero .inner,
+  :global(.privacy-page) .hero .inner {
     padding-bottom: 0 !important;
   }
 }
@@ -360,3 +403,4 @@
   /* frosted blur over moving art is the costliest thing on iPhone: use a solid tint instead */
   :global(.is-safari) .pill, :global(.is-safari) .dock { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(28, 20, 64, .82); }
 }
+

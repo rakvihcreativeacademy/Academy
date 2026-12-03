@@ -424,3 +424,7 @@ html.neon .pm-site .pm-btn.ghost:hover svg { color: #fff !important; }
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+/* dark pages: paint the root too, so iPhone Safari's overscroll / toolbar areas and the first paint are never white */
+html.neon { background-color: #05040d; }
+html.neon body { background-color: #05040d; }

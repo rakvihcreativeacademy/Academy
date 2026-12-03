@@ -215,3 +215,48 @@
 .ctaBtns { flex-wrap: nowrap !important; }
 .ctaBtns > * { white-space: nowrap; flex: 0 0 auto !important; }
 @media (max-width: 560px) { .ctaBtns > * { flex: 1 1 0 !important; padding-inline: 12px; font-size: .9rem; } }
+
+/* phones: "Explore" and "Courses" side by side; brand block and contact details full width */
+@media (max-width: 560px) {
+  .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 18px; row-gap: 32px; }
+  .about, .grid > div.col { grid-column: 1 / -1; }
+  nav.col a { font-size: .84rem; line-height: 1.35; }
+  nav.col a:hover { transform: none; }
+}
+/* phones: Explore column only as wide as it needs, so every course name fits on one line */
+@media (max-width: 560px) {
+  .grid { grid-template-columns: auto minmax(0, 1fr); column-gap: 22px; }
+  nav.col { min-width: 0; }
+  nav[aria-label="Courses"].col a { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(.7rem, 3.35vw, .84rem); }
+  nav[aria-label="Courses"].col a.all { display: inline-flex; }
+}
+
+/* phones: closing strip centred and stacked cleanly (no bullets breaking across lines) */
+@media (max-width: 560px) {
+  .closingStrip { flex-direction: column; align-items: center; text-align: center; gap: 14px; padding-block: 24px 20px; }
+  .closingLine { font-size: 1.02rem; line-height: 1.35; }
+  .closingLine em { display: block; margin-top: 2px; }
+  .closingMeta { flex-direction: column; gap: 6px; font-size: .84rem; letter-spacing: .02em; }
+  .closingMeta i { display: none; }
+  .closingMeta span { margin-bottom: 2px; color: #fff; font-size: .74rem; font-weight: 700; letter-spacing: .16em; }
+  .closingMeta a { color: #cfc9ec; font-weight: 500; }
+}
+
+/* phones v2: compact closing strip in exactly 3 small lines
+   1) Create. Record. Inspire. Grow with RAKVIH Digital.
+   2) RAKVIH DIGITAL • office@… • phone
+   3) second email */
+@media (max-width: 560px) {
+  .closingStrip { gap: 8px; padding-block: 18px 16px; }
+  .closingLine { font-size: clamp(.72rem, 3.4vw, .86rem); line-height: 1.3; white-space: nowrap; }
+  .closingLine em { display: inline; margin: 0; }
+  .closingMeta { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 7px; font-size: clamp(.68rem, 3.1vw, .78rem); letter-spacing: .01em; }
+  .closingMeta span { margin: 0; order: 1; font-size: inherit; letter-spacing: .08em; }
+  .closingMeta i { display: inline; }
+  .closingMeta i:nth-of-type(1) { order: 2; }
+  .closingMeta a:nth-of-type(1) { order: 3; }
+  .closingMeta i:nth-of-type(3) { order: 4; }
+  .closingMeta a:nth-of-type(3) { order: 5; }
+  .closingMeta i:nth-of-type(2) { display: none; }
+  .closingMeta a:nth-of-type(2) { order: 6; flex-basis: 100%; text-align: center; }
+}

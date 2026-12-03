@@ -72,7 +72,7 @@ const sections: LegalSection[] = [
 ];
 
 export default function Privacy() {
-  return <LegalPage eyebrow="Privacy Policy" title="Privacy Policy" updated="19 November 2026"
+  return <LegalPage pageClass="privacy-page" eyebrow="Privacy Policy" title="Privacy Policy" updated="19 November 2026"
     intro={`How ${site.name} collects, uses and protects your information when you use this website, send an enquiry or use the student portal.`}
     sections={sections} />;
 }

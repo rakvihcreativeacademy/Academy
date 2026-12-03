@@ -11,7 +11,7 @@ import styles from './about.module.css';
 export const metadata: Metadata = pageMeta({ title: 'About RAKVIH Digital, Creative Education in Bengaluru', path: '/about', description: 'RAKVIH Digital is a creative education and media production brand of RAKVIH Solutions Pvt. Ltd. in Bengaluru. Our mission, vision and approach.' });
 
 export default function About() {
-  return <main className="pm-page">
+  return <main className="pm-page about-page">
     <NeonHero
       word="About"
       pill="About RAKVIH Digital"

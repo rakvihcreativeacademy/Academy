@@ -6,8 +6,8 @@ export type LegalSection = { id: string; title: string; body: React.ReactNode };
 import NeonHero from '@/components/p/NeonHero';
 import NeonScene, { type SceneVariant } from '@/components/p/NeonScene';
 
-export default function LegalPage({ eyebrow, title, intro, updated, sections, scene = 'flowRibbon' }: { eyebrow: string; title: string; intro: string; updated: string; sections: LegalSection[]; scene?: SceneVariant }) {
-  return <main className="lp">
+export default function LegalPage({ eyebrow, title, intro, updated, sections, scene = 'flowRibbon', pageClass = '' }: { pageClass?: string; eyebrow: string; title: string; intro: string; updated: string; sections: LegalSection[]; scene?: SceneVariant }) {
+  return <main className={`lp ${pageClass}`.trim()}>
     <NeonHero
       word={eyebrow}
       pill={`${eyebrow} · Last updated ${updated}`}

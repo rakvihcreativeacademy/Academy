@@ -107,3 +107,5 @@
   :global(.is-safari) .tile:nth-child(9n+1), :global(.is-safari) .tile:nth-child(9n) { animation: none; }
   :global(.is-safari) .tile:nth-child(9n+1)::before, :global(.is-safari) .tile:nth-child(9n)::before { animation: none; }
 }
+
+

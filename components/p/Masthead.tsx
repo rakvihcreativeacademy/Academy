@@ -95,6 +95,14 @@ export default function Masthead() {
 
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [student, setStudent] = useState<LoggedInStudent | null>(null);
+
+  // tell other popups (e.g. the course gate) when login/register is showing, so they stay out of the way
+  const authShowing = Boolean(authMode && !student);
+  useEffect(() => {
+    document.documentElement.classList.toggle('rk-auth-open', authShowing);
+    window.dispatchEvent(new CustomEvent('rk:auth-state', { detail: authShowing }));
+  }, [authShowing]);
+
   const [signingOut, setSigningOut] = useState(false);
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
   const [glide, setGlide] = useState(false);

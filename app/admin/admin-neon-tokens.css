@@ -295,3 +295,37 @@ dialog.adm-modal[open] { display: block; }
 :root .admin-area .overview-columns > aside { order: -1; }
 :root .admin-area .overview-columns > aside > div { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 :root .admin-area .overview-bottom-note { margin-top: 14px !important; }
+
+/* ── sidebar account area: live-site button + account card (avatar · email · role · logout) ── */
+.admin-area .workspace-account { display: grid; gap: 10px; padding: 16px 0 0; }
+.admin-area .workspace-account .wa-site {
+  display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px;
+  border: 1px solid var(--a-line2); border-radius: 11px; background: var(--a-panel2);
+  color: var(--a-soft); font: 500 13px/1 var(--a-font); text-decoration: none;
+  transition: border-color .25s, background .25s, color .25s;
+}
+.admin-area .workspace-account .wa-site:hover { border-color: var(--a-line3); background: var(--a-raise); color: var(--a-text); }
+.admin-area .workspace-account .wa-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--a-green); box-shadow: 0 0 0 3px rgba(74, 222, 128, .16), 0 0 10px rgba(74, 222, 128, .7); }
+.admin-area .workspace-account .wa-ext { margin-left: auto; color: var(--a-dim); }
+.admin-area .workspace-account .wa-site:hover .wa-ext { color: var(--a-olive-l); }
+
+.admin-area .workspace-account .wa-user {
+  display: flex; align-items: center; gap: 10px; padding: 9px 9px 9px 10px;
+  border: 1px solid var(--a-line); border-radius: 13px;
+  background: linear-gradient(145deg, rgba(123, 57, 252, .10), rgba(58, 139, 255, .03)), var(--a-panel);
+}
+.admin-area .workspace-account .wa-avatar {
+  flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, #7b39fc, #3a8bff); color: #fff; font: 700 13px/1 var(--a-font);
+  box-shadow: 0 6px 16px -6px #7b39fcc0;
+}
+.admin-area .workspace-account .wa-who { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.admin-area .workspace-account .wa-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--a-text); font: 600 12.5px/1.15 var(--a-font); }
+.admin-area .workspace-account .wa-who small { color: var(--a-dim); font: 500 11px/1 var(--a-font); letter-spacing: .02em; }
+.admin-area .workspace-account form { margin: 0; flex: none; }
+.admin-area .workspace-account .wa-out {
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  border: 1px solid var(--a-line2); border-radius: 9px; background: rgba(255, 255, 255, .03);
+  color: var(--a-mute); cursor: pointer; transition: color .2s, border-color .2s, background .2s;
+}
+.admin-area .workspace-account .wa-out:hover { color: var(--a-red); border-color: rgba(255, 122, 138, .45); background: rgba(255, 122, 138, .08); }

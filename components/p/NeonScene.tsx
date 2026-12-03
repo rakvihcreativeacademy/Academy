@@ -98,10 +98,10 @@ function SoftScene({ variant }: { variant: 'aurora' | 'prism' | 'dunes' | 'orbs'
 type Shape = 'converge' | 'vortex' | 'warp' | 'sine' | 'fountain' | 'spiral' | 'ribbon' | 'mesh';
 const FLOWS = {
   flow:       { shape: 'converge', c: ['#3ad6ff', '#8b5cff', '#ff6ad5'], core: '#c49bff', bg: '#120a33' }, // Contact
-  flowBlue:   { shape: 'vortex',   c: ['#2f6bff', '#3ad6ff', '#bfe8ff'], core: '#9be8ff', bg: '#06123a' }, // Courses
+  flowBlue:   { shape: 'vortex',   c: ['#2f6bff', '#3ad6ff', '#bfe8ff'], core: '#9be8ff', bg: '#06123a' },
   flowPink:   { shape: 'warp',     c: ['#8b5cff', '#ff6ad5', '#ffb3e6'], core: '#ffc4ef', bg: '#220a33' }, // Upcoming
   flowViolet: { shape: 'sine',     c: ['#5b3fd6', '#a98bff', '#e6d6ff'], core: '#d9c8ff', bg: '#150a3a' }, // Podcast
-  flowTeal:   { shape: 'fountain', c: ['#3ad6ff', '#3a8bff', '#8b5cff'], core: '#aef1ff', bg: '#04182a' }, // Careers
+  flowTeal:   { shape: 'fountain', c: ['#3ad6ff', '#3a8bff', '#8b5cff'], core: '#aef1ff', bg: '#04182a' }, // Courses
   flowSpiral: { shape: 'spiral',   c: ['#3ad6ff', '#8b5cff', '#c04bff'], core: '#d9c8ff', bg: '#0e0a33' }, // About
   flowRibbon: { shape: 'ribbon',   c: ['#7b39fc', '#3a8bff', '#9be8ff'], core: '#bfe8ff', bg: '#08103a' }, // Privacy
   flowMesh:   { shape: 'mesh',     c: ['#8b5cff', '#ff6ad5', '#3ad6ff'], core: '#ffc4ef', bg: '#1a0a33' }, // Terms
