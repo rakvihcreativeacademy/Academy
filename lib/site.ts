@@ -19,8 +19,8 @@ export const site = {
   bookingPhone: '+91 82963 92047',
   email: 'office@rakvih.in',
   secondaryEmail: 'rakvihcreativeacademy@gmail.com',
-  website: 'https://rakvihdigital.in',
-  websiteDisplay: 'rakvihdigital.in',
+  website: 'https://rakvihdigital.com',
+  websiteDisplay: 'rakvihdigital.com',
   // TODO: paste the real RAKVIH Digital profile URLs. Empty links stay hidden in the footer and out of
   // the search-engine data, so nobody is sent to a generic instagram.com home page.
   social: [

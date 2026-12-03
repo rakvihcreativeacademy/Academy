@@ -683,8 +683,29 @@
 .home .scrollNames em.soonTag { -webkit-text-fill-color: #c9c4e6 !important; background: transparent !important; }
 
 /* ── PLANS (two columns) ─────────────────────────────── */
-.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); max-width: 1040px; margin-inline: auto; }
-.planCard { position: relative; display: flex; flex-direction: column; gap: 14px; padding: clamp(24px, 3vw, 38px); border: 1px solid var(--line-2); border-radius: 28px; background: linear-gradient(180deg, var(--card-2), var(--card)); transition: transform .45s var(--ease), box-shadow .45s; }
+.plansSec {
+  scroll-margin-top: 76px;
+  padding-block: 14px 36px !important;
+}
+.plansSec .head {
+  margin-bottom: 18px !important;
+  gap: 6px !important;
+}
+.plansSec .head h2 {
+  font-size: clamp(1.85rem, 3vw, 2.55rem) !important;
+  line-height: 1.06 !important;
+}
+.plansSec .head p {
+  font-size: .94rem !important;
+  margin-top: 2px !important;
+}
+.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 20px); max-width: 1040px; margin-inline: auto; }
+.planCard { position: relative; display: flex; flex-direction: column; gap: 10px; padding: clamp(18px, 2vw, 24px); border: 1px solid var(--line-2); border-radius: 24px; background: linear-gradient(180deg, var(--card-2), var(--card)); transition: transform .45s var(--ease), box-shadow .45s; }
+.plansSec .planCard h3 { font-size: clamp(1.35rem, 2vw, 1.75rem) !important; margin: 0 !important; }
+.plansSec .planText { margin: 0 !important; font-size: .88rem !important; line-height: 1.45 !important; }
+.plansSec .planPrice { padding-block: 6px !important; }
+.plansSec .planPrice strong { font-size: clamp(1.9rem, 2.8vw, 2.45rem) !important; }
+.plansSec .simpleList { gap: 6px !important; font-size: .88rem !important; margin-bottom: 4px !important; }
 .planCard:hover { transform: translateY(-6px); box-shadow: 0 30px 70px -30px #7b39fc90; }
 .planLive { border-color: transparent; background: linear-gradient(180deg, #171034, #0c0a18) padding-box, linear-gradient(150deg, #8b5cff, #3ad6ff 60%, #8b5cff33) border-box; border: 1.5px solid transparent; box-shadow: 0 0 60px -20px #7b39fcb0; }
 .planTagLive, .planTagSoon { align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
@@ -921,6 +942,15 @@ main > .sec:nth-of-type(even)::after { bottom: -140px; left: -120px; background:
 .showEyebrowRow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-bottom: 18px; }
 .showEyebrowRow .eyebrow { margin-bottom: 0; }
 .eyebrowLive i { width: 8px; height: 8px; background: #22c55e !important; box-shadow: 0 0 0 4px rgba(34, 197, 94, .24), 0 0 12px rgba(34, 197, 94, .85) !important; animation: pulse 1.6s ease-in-out infinite; }
-.showJoinBtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 6px 14px; border-radius: 999px; background: linear-gradient(90deg, #7b39fc, #3a8bff); color: #fff !important; font-family: var(--f-cabin), system-ui, sans-serif; font-size: .82rem; font-weight: 600; letter-spacing: .01em; box-shadow: 0 0 0 1px #ffffff24 inset, 0 8px 22px -8px #7b39fcc0; transition: transform .25s var(--ease), box-shadow .25s, filter .25s; }
+.showJoinBtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 6px 14px; border: 0; border-radius: 999px; background: linear-gradient(90deg, #7b39fc, #3a8bff); color: #fff !important; font-family: var(--f-cabin), system-ui, sans-serif; font-size: .82rem; font-weight: 600; letter-spacing: .01em; cursor: pointer; box-shadow: 0 0 0 1px #ffffff24 inset, 0 8px 22px -8px #7b39fcc0; transition: transform .25s var(--ease), box-shadow .25s, filter .25s; }
 .showJoinBtn:hover { transform: translateY(-1px); filter: brightness(1.08); box-shadow: 0 0 0 1px #ffffff38 inset, 0 12px 28px -8px #3ad6ffa8; color: #fff !important; }
 @media (prefers-reduced-motion: reduce) { .eyebrowLive i { animation: none !important; } }
+
+/* Plans section framing so the full heading + both cards fit comfortably in view on desktop & mobile */
+.home .plansSec { padding-block: clamp(18px, 2.2vw, 32px) clamp(28px, 3vw, 44px) !important; }
+.home .plansSec .headGlow { margin-bottom: clamp(16px, 2vw, 24px) !important; gap: 6px !important; }
+.home .plansSec .headGlow h2 { font-size: clamp(1.8rem, 3vw, 2.6rem) !important; line-height: 1.06 !important; }
+.home .plansSec .headGlow .eyebrow { margin-bottom: 8px !important; }
+.home .plansSec .planCard { padding: clamp(18px, 2vw, 24px) !important; gap: 10px !important; }
+.home .plansSec .simpleList { margin: 0 0 8px !important; }
+.home .plansSec .simpleList li { padding: 8px 0 !important; font-size: .9rem !important; }

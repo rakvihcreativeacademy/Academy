@@ -9,6 +9,7 @@ import Link from '@/components/SiteLink';
 import HomeCoursesCta from '@/components/p/HomeCoursesCta';
 import HomePlanJoinButton from '@/components/p/HomePlanJoinButton';
 import NotifyButton from '@/components/p/NotifyButton';
+import ScrollToSectionButton from '@/components/p/ScrollToSectionButton';
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 import CourseRail, { type RailCourse } from '@/components/p/CourseRail';
@@ -188,7 +189,7 @@ export default async function Home() {
             <div className={styles.showCopy}>
               <div className={styles.showEyebrowRow}>
                 <span className={`${styles.eyebrow} ${styles.eyebrowLive}`}><i />{canJoin ? 'Live course · Enrolling now' : 'Live course · Next batch'}</span>
-                <Link href="/courses#video-editing" className={styles.showJoinBtn}>Join now <ArrowUpRight size={15} aria-hidden="true" /></Link>
+                <ScrollToSectionButton targetId="plans" className={styles.showJoinBtn}>Join now <ArrowUpRight size={15} aria-hidden="true" /></ScrollToSectionButton>
               </div>
               <h2 id="course-title">{course?.title || offering.title}</h2>
               <p className={styles.showSub}>Find the story in every frame. Turn raw footage into work that moves people.</p>
@@ -204,7 +205,7 @@ export default async function Home() {
       </section>
 
       {/* ── Plans: live + upcoming, two columns ─────────────── */}
-      <section id="plans" className={`${styles.sec} ${styles.secB}`} aria-labelledby="plans-title" data-media>
+      <section id="plans" className={`${styles.sec} ${styles.secB} ${styles.plansSec}`} aria-labelledby="plans-title" data-media>
         <div className="pm-wrap">
           <Head id="plans-title" className={`${styles.headStack} ${styles.headGlow}`} center eyebrow="Plans" title="Choose your plan." text="Start with our live course today, or reserve your place in the upcoming program." />
           <div className={styles.plans}>
