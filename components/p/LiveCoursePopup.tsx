@@ -7,10 +7,18 @@ import { fontVars, heroFontVars } from '@/lib/fonts';
 import styles from './LiveCoursePopup.module.css';
 
 const dismissalKey = 'rk-live-course-dismissed-until';
+const POPUP_INTERVAL_MS = 3 * 60 * 1000; // 3 minutes
 
 export default function LiveCoursePopup() {
   const [open, setOpen] = useState(false);
   const dismissedUntil = useRef(0);
+
+  const setCooldown = () => {
+    dismissedUntil.current = Date.now() + POPUP_INTERVAL_MS;
+    try {
+      localStorage.setItem(dismissalKey, String(dismissedUntil.current));
+    } catch { /* Keep the dismissal in memory. */ }
+  };
 
   useEffect(() => {
     if (open) return;
@@ -29,6 +37,7 @@ export default function LiveCoursePopup() {
         timer = window.setTimeout(schedule, delay > 0 ? delay : 500);
         return;
       }
+      setCooldown();
       setOpen(true);
     }
 
@@ -37,10 +46,7 @@ export default function LiveCoursePopup() {
   }, [open]);
 
   const close = () => {
-    dismissedUntil.current = Date.now() + 120_000;
-    try {
-      localStorage.setItem(dismissalKey, String(dismissedUntil.current));
-    } catch { /* Keep the dismissal in memory. */ }
+    setCooldown();
     setOpen(false);
   };
 

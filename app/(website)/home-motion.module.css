@@ -912,5 +912,15 @@ main > .sec:nth-of-type(even)::after { bottom: -140px; left: -120px; background:
 /* "Live project" title: white text (the green dot stays) */
 .home .phases li[data-live="true"] h3 { color: #fff !important; -webkit-text-fill-color: #fff !important; background: none !important; }
 
-/* "See upcoming dates": not clickable — plain outline, no fill or colour */
+/* "See upcoming dates" / Notify popup button */
 .planSoonBtn { align-self: stretch; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 12px 24px; border: 1px solid #ffffff40; border-radius: 999px; background: transparent; color: #fff; font-family: var(--display); font-weight: 600; cursor: not-allowed; user-select: none; }
+.planNotifyBtn { align-self: stretch; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 12px 26px; border: 1px solid rgba(139, 92, 255, .65); border-radius: 10px; background: rgba(123, 57, 252, .16); color: #fff; font-family: var(--f-cabin), system-ui, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform .3s var(--ease), border-color .3s, background .3s, box-shadow .3s; }
+.planNotifyBtn:hover { border-color: var(--neon); background: linear-gradient(90deg, #7b39fc, #3a8bff); color: #fff; transform: translateY(-2px); box-shadow: 0 0 0 1px #ffffff28 inset, 0 16px 40px -10px #3ad6ffa8; }
+
+/* Live course showcase eyebrow row: green live dot + Join now button */
+.showEyebrowRow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-bottom: 18px; }
+.showEyebrowRow .eyebrow { margin-bottom: 0; }
+.eyebrowLive i { width: 8px; height: 8px; background: #22c55e !important; box-shadow: 0 0 0 4px rgba(34, 197, 94, .24), 0 0 12px rgba(34, 197, 94, .85) !important; animation: pulse 1.6s ease-in-out infinite; }
+.showJoinBtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 6px 14px; border-radius: 999px; background: linear-gradient(90deg, #7b39fc, #3a8bff); color: #fff !important; font-family: var(--f-cabin), system-ui, sans-serif; font-size: .82rem; font-weight: 600; letter-spacing: .01em; box-shadow: 0 0 0 1px #ffffff24 inset, 0 8px 22px -8px #7b39fcc0; transition: transform .25s var(--ease), box-shadow .25s, filter .25s; }
+.showJoinBtn:hover { transform: translateY(-1px); filter: brightness(1.08); box-shadow: 0 0 0 1px #ffffff38 inset, 0 12px 28px -8px #3ad6ffa8; color: #fff !important; }
+@media (prefers-reduced-motion: reduce) { .eyebrowLive i { animation: none !important; } }

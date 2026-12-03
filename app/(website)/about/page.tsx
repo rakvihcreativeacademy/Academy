@@ -5,7 +5,8 @@ import { ArrowUpRight } from 'lucide-react';
 import NeonHero from '@/components/p/NeonHero';
 import NeonScene from '@/components/p/NeonScene';
 import Words from '@/components/v/Words';
-import { mission, site } from '@/lib/site';
+import { mission } from '@/lib/site';
+import styles from './about.module.css';
 
 export const metadata: Metadata = pageMeta({ title: 'About RAKVIH Digital, Creative Education in Bengaluru', path: '/about', description: 'RAKVIH Digital is a creative education and media production brand of RAKVIH Solutions Pvt. Ltd. in Bengaluru. Our mission, vision and approach.' });
 
@@ -23,20 +24,22 @@ export default function About() {
     </NeonHero>
 
     <section className="pm-sec pm-paper">
-      <div className="pm-wrap pm-split">
-        <figure className="pm-plate" data-v>
-          <div className="pm-plate-img"><img src="/images/banners/editing-colour.webp" alt="Colourist grading a film using a professional control panel" loading="lazy" data-parallax="0.05" /></div>
+      <div className={`pm-wrap pm-split ${styles.aboutSplit}`}>
+        <figure className={`pm-plate ${styles.aboutPlate}`} data-v>
+          <div className={`pm-plate-img ${styles.aboutPlateImg}`}>
+            <img src="/images/banners/editing-colour.webp" alt="Colourist grading a film using a professional control panel" loading="lazy" data-parallax="0.05" />
+          </div>
           <figcaption><span>Plate 01 — The edit suite </span><span>RAKVIH Solutions Pvt. Ltd.</span></figcaption>
         </figure>
         <div className="pm-stack">
           <div data-v>
-            <p className="pm-label rule" style={{ marginBottom: 28 }}>(01) — <b>About us</b></p>
-            <h2 className="pm-h2" style={{ fontSize: 'clamp(30px,3.4vw,54px)' }}><Words text="Your Story. Your Voice." /> <em><Words text="Your Stage. Your Studio." start={4} /></em></h2>
+            <p className={`pm-label rule ${styles.aboutLabel}`} style={{ marginBottom: 20 }}>(01) — <b>About us</b></p>
+            <h2 className="pm-h2" style={{ fontSize: 'clamp(30px,3.2vw,50px)' }}><Words text="Your Story. Your Voice." /> <em><Words text="Your Stage. Your Studio." start={4} /></em></h2>
           </div>
-          <p className="pm-label" style={{ letterSpacing: '.04em', textTransform: 'none', fontSize: '0.92rem', lineHeight: 1.55 }}>
-            <b>Premium Podcast Studio | Content Creation | Photography | Videography | Digital Production</b>
+          <p className={styles.aboutTagline}>
+            Premium Podcast Studio | Content Creation | Photography | Videography | Digital Production
           </p>
-          <p className="pm-lede">RAKVIH Digital, a sub-brand of RAKVIH Solutions Private Limited, provides a professionally designed creative production environment for creators, influencers, entrepreneurs, educators, doctors, brands and businesses. From podcasts and interviews to product shoots and brand campaigns, we offer infrastructure, equipment, technical assistance and post-production under one roof.</p>
+          <p className={`pm-lede ${styles.aboutBody}`}>RAKVIH Digital, a sub-brand of RAKVIH Solutions Private Limited, provides a professionally designed creative production environment for creators, influencers, entrepreneurs, educators, doctors, brands and businesses. From podcasts and interviews to product shoots and brand campaigns, we offer infrastructure, equipment, technical assistance and post-production under one roof.</p>
         </div>
       </div>
     </section>
@@ -44,17 +47,17 @@ export default function About() {
     <section className="pm-sec pm-paper2">
       <div className="pm-wrap pm-vm">
         <div className="pm-stack" data-v>
-          <p className="pm-label rule">(02) — <b>Our Parent Company</b></p>
-          <h2 className="pm-h2" style={{ fontSize: 'clamp(28px,3.2vw,48px)' }}>RAKVIH SOLUTIONS <em>PRIVATE LIMITED</em></h2>
-          <p className="pm-lede">RAKVIH Digital operates as a specialised sub-brand of RAKVIH SOLUTIONS PRIVATE LIMITED, bringing together corporate expertise, technology, professional training and industry-oriented learning.</p>
-          <p className="pm-lede">Our objective is to develop a skilled workforce capable of meeting the growing demands of the digital and creative industries.</p>
+          <p className={`pm-label rule ${styles.aboutLabel}`}>(02) — <b>Our Parent Company</b></p>
+          <h2 className="pm-h2" style={{ fontSize: 'clamp(28px,3.2vw,46px)' }}>RAKVIH SOLUTIONS <em>PRIVATE LIMITED</em></h2>
+          <p className={`pm-lede ${styles.aboutBody}`}>RAKVIH Digital operates as a specialised sub-brand of RAKVIH SOLUTIONS PRIVATE LIMITED, bringing together corporate expertise, technology, professional training and industry-oriented learning.</p>
+          <p className={`pm-lede ${styles.aboutBody}`}>Our objective is to develop a skilled workforce capable of meeting the growing demands of the digital and creative industries.</p>
         </div>
         <div className="pm-stack" data-v>
-          <p className="pm-label rule">(03) — <b>Our Social Responsibility</b></p>
-          <h2 className="pm-h2" style={{ fontSize: 'clamp(28px,3.2vw,48px)' }}>Part of <em>RAKVIH Foundation</em></h2>
-          <p className="pm-lede">As part of RAKVIH Foundation, we believe education and skill development are powerful instruments for social transformation.</p>
-          <p className="pm-lede">We are committed to promoting digital literacy, youth empowerment, accessible education, career development and entrepreneurship opportunities.</p>
-          <p className="pm-lede">Through our initiatives, we aim to support aspiring individuals from diverse backgrounds in developing professional skills, becoming self-reliant and building sustainable futures.</p>
+          <p className={`pm-label rule ${styles.aboutLabel}`}>(03) — <b>Our Social Responsibility</b></p>
+          <h2 className="pm-h2" style={{ fontSize: 'clamp(28px,3.2vw,46px)' }}>Part of <em>RAKVIH Foundation</em></h2>
+          <p className={`pm-lede ${styles.aboutBody}`}>As part of RAKVIH Foundation, we believe education and skill development are powerful instruments for social transformation.</p>
+          <p className={`pm-lede ${styles.aboutBody}`}>We are committed to promoting digital literacy, youth empowerment, accessible education, career development and entrepreneurship opportunities.</p>
+          <p className={`pm-lede ${styles.aboutBody}`}>Through our initiatives, we aim to support aspiring individuals from diverse backgrounds in developing professional skills, becoming self-reliant and building sustainable futures.</p>
         </div>
       </div>
     </section>
@@ -62,19 +65,19 @@ export default function About() {
     <section className="pm-sec pm-dark" data-dark>
       <div className="pm-wrap pm-vm">
         <div className="pm-stack" data-v>
-          <p className="pm-label rule">(04) — <b>Our vision</b></p>
-          <h2 className="pm-h2" style={{ fontSize: 'clamp(34px,3.8vw,60px)' }}>To become a trusted destination for creative media education, professional production and <em>digital content innovation.</em></h2>
+          <p className={`pm-label rule ${styles.aboutLabel}`}>(04) — <b>Our vision</b></p>
+          <h2 className="pm-h2" style={{ fontSize: 'clamp(32px,3.6vw,54px)' }}>To become a trusted destination for creative media education, professional production and <em>digital content innovation.</em></h2>
         </div>
         <div className="pm-stack">
-          <p className="pm-label rule">Our mission</p>
-          <ol>{mission.map((m, i) => <li key={m}><span>{String(i + 1).padStart(2, '0')}</span>{m}</li>)}</ol>
+          <p className={`pm-label rule ${styles.aboutLabel}`}>Our mission</p>
+          <ol className={styles.aboutMissionList}>{mission.map((m, i) => <li key={m}><span>{String(i + 1).padStart(2, '0')}</span>{m}</li>)}</ol>
         </div>
       </div>
     </section>
 
     <section className="pm-sec pm-dark2" data-dark>
       <div className="pm-wrap pm-cta-band" data-v>
-        <p className="pm-label on-dark"><span className="pm-dot" /> A sub-brand of RAKVIH SOLUTIONS PRIVATE LIMITED | Part of RAKVIH Foundation</p>
+        <p className={`pm-label on-dark ${styles.aboutCtaLabel}`}><span className="pm-dot" /> A sub-brand of RAKVIH SOLUTIONS PRIVATE LIMITED | Part of RAKVIH Foundation</p>
         <h2 className="pm-h2">Empowering Individuals Through Digital Education, <em>Creativity and Innovation.</em></h2>
         <div className="pm-row on-dark"><Link href="/contact" className="pm-btn">Contact us <ArrowUpRight size={15} /></Link></div>
       </div>

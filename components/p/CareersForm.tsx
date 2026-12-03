@@ -1,41 +1,51 @@
 'use client';
 import { useState, type FormEvent } from 'react';
-import { MessageCircle, Send } from 'lucide-react';
-import { site, whatsappLink } from '@/lib/site';
+import { Loader2, Send } from 'lucide-react';
+import { site } from '@/lib/site';
 import { submitCareerEnquiry } from '@/actions/careers';
 import styles from './CareersForm.module.css';
 
 const interests = ['Career guidance', 'Course admission', 'Internship / live project', 'Job opportunity at RAKVIH', 'Something else'];
 
-/** Careers contact form: builds a message and opens WhatsApp (site.whatsapp) with it pre-filled. */
+/** Careers enquiry form: saves the enquiry directly for the RAKVIH Digital team. */
 export default function CareersForm() {
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const f = new FormData(form);
     const name = String(f.get('name') || '').trim();
     const phone = String(f.get('phone') || '').trim();
     const message = String(f.get('message') || '').trim();
-    if (!name || !phone || !message) { setError('Please fill in your name, phone number and message.'); return; }
+    if (!name || !phone || !message) {
+      setError('Please fill in your name, phone number and message.');
+      return;
+    }
     setError('');
-    const lines = [
-      `Hello ${site.name}, I'm reaching out from the Careers page.`,
-      '',
-      `Name: ${name}`,
-      `Phone: ${phone}`,
-      f.get('email') ? `Email: ${String(f.get('email')).trim()}` : '',
-      `Interested in: ${f.get('interest')}`,
-      '',
-      message,
-    ].filter((l, i, a) => l !== '' || a[i - 1] !== '');
-    // open WhatsApp right away (browsers block pop-ups opened after an await) and save in the background
-    window.open(whatsappLink(lines.join('\n')), '_blank', 'noopener,noreferrer');
-    const form = e.currentTarget;
-    submitCareerEnquiry({ name, phone, email: String(f.get('email') || '').trim(), interest: String(f.get('interest') || ''), message })
-      .then(r => { if (r.ok) { setSent(true); form.reset(); } })
-      .catch(() => { /* WhatsApp already opened; saving is best-effort */ });
+    setSent(false);
+    setBusy(true);
+    try {
+      const r = await submitCareerEnquiry({
+        name,
+        phone,
+        email: String(f.get('email') || '').trim(),
+        interest: String(f.get('interest') || ''),
+        message,
+      });
+      if (r.ok) {
+        setSent(true);
+        form.reset();
+      } else {
+        setError(r.error || 'Could not send your enquiry. Please try again.');
+      }
+    } catch {
+      setError('Something went wrong while sending your enquiry. Please try again.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -44,10 +54,7 @@ export default function CareersForm() {
         <div className={styles.copy}>
           <span className={styles.pill}><i /> Talk to us</span>
           <h2 id="careers-contact-title">Let&rsquo;s talk about <em>your career.</em></h2>
-          <p>Tell us where you want to go, whether that&rsquo;s guidance on a creative career, a course, or a live project. Your message opens straight in WhatsApp, so our team can reply quickly.</p>
-          <a className={styles.direct} href={whatsappLink(`Hello ${site.name}, I'd like to talk about careers.`)} target="_blank" rel="noopener noreferrer">
-            <MessageCircle size={18} /> {site.whatsappDisplay}
-          </a>
+          <p>Tell us where you want to go, whether that&rsquo;s guidance on a creative career, a course, or a live project. Share your details here and the {site.name} team will get back to you shortly.</p>
         </div>
 
         <form className={styles.form} onSubmit={onSubmit} noValidate>
@@ -64,8 +71,10 @@ export default function CareersForm() {
           <label>Message<textarea name="message" required maxLength={1000} rows={5} placeholder="Tell us a little about yourself and what you're looking for" /></label>
           {error && <p className={styles.error} role="alert">{error}</p>}
           {sent && <p className={styles.sent} role="status">Thanks! Your message was sent to our team.</p>}
-          <button type="submit" className={styles.submit}><Send size={18} /> Send on WhatsApp</button>
-          <p className={styles.note}>Opens WhatsApp with your message ready to send.</p>
+          <button type="submit" className={styles.submit} disabled={busy}>
+            {busy ? <><Loader2 size={18} className="pm-spin" /> Sending…</> : <><Send size={18} /> Submit enquiry</>}
+          </button>
+          <p className={styles.note}>Your enquiry goes straight to our team.</p>
         </form>
       </div>
     </section>

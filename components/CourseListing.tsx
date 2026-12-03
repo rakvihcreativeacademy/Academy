@@ -297,15 +297,20 @@ export default function CourseListing({
                 </figcaption>
               </figure>
               <div className="pm-spread-copy">
-                <div className="pm-spread-status">
-                  <p className="pm-label"><span className="pm-num pm-olive-text">({String(i + 1).padStart(2, '0')})</span></p>
-                  {isLive ? (
-                    <span className="cs-pill is-live"><i aria-hidden="true" />Live</span>
-                  ) : (
-                    <span className="cs-pill is-upcoming"><Clock size={11} />Coming soon</span>
-                  )}
-                </div>
-                <h3>{item.title}</h3>
+                {isLive ? (
+                  <>
+                    <div className="pm-spread-status">
+                      <p className="pm-label"><span className="pm-num pm-olive-text">({String(i + 1).padStart(2, '0')})</span></p>
+                      <span className="cs-pill is-live"><i aria-hidden="true" />Live</span>
+                    </div>
+                    <h3 className="pm-course-title">{item.title}</h3>
+                  </>
+                ) : (
+                  <div className="pm-course-heading">
+                    <span className="pm-course-num pm-num">{String(i + 1).padStart(2, '0')}</span>
+                    <h3 className="pm-course-title">{item.title}</h3>
+                  </div>
+                )}
                 {item.description && <p>{item.description}</p>}
 
                 {isLive && isVideoEditing && !browserLoggedIn && (

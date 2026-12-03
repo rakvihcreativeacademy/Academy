@@ -1,0 +1,129 @@
+/* About page refinements: proportional desktop image sizing & clearer, larger typography */
+
+.aboutSplit {
+  align-items: center !important;
+  gap: clamp(28px, 3.6vw, 52px) !important;
+}
+
+@media (min-width: 901px) {
+  .aboutSplit {
+    grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr) !important;
+  }
+}
+
+.aboutPlate {
+  margin: 0;
+  width: 100%;
+  max-width: 520px;
+}
+
+.aboutPlateImg {
+  aspect-ratio: 4 / 3 !important;
+  max-height: 410px !important;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.aboutPlateImg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.aboutPlate figcaption {
+  margin-top: 10px;
+  font-size: 13.5px !important;
+  line-height: 1.45;
+  color: var(--pm-mute);
+}
+
+.aboutLabel {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: .12em !important;
+  color: #3ad6ff !important;
+}
+
+.aboutLabel b {
+  font-weight: 800;
+  color: var(--pm-text);
+}
+
+:global(:root[data-theme="light"]:not(.neon)) .aboutLabel {
+  color: #5b2bd0 !important;
+}
+
+.aboutTagline {
+  margin: 0;
+  font-size: clamp(16px, 1.25vw, 19px);
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: -.01em;
+  color: var(--pm-text);
+}
+
+.aboutBody {
+  font-size: clamp(17px, 1.3vw, 20px) !important;
+  line-height: 1.72 !important;
+  color: #dcd8f2 !important;
+  max-width: 62ch;
+}
+
+:global(:root[data-theme="light"]:not(.neon)) .aboutBody {
+  color: #2c2d25 !important;
+}
+
+.aboutMissionList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.aboutMissionList li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(139, 92, 255, .24);
+  background: rgba(139, 92, 255, .07);
+  font-size: clamp(16px, 1.22vw, 18.5px);
+  line-height: 1.62;
+  color: #e9e6fb;
+}
+
+.aboutMissionList li span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(123, 57, 252, .32), rgba(58, 214, 255, .18));
+  border: 1px solid rgba(139, 92, 255, .45);
+  color: #3ad6ff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  margin-top: 2px;
+}
+
+.aboutCtaLabel {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: .08em !important;
+  line-height: 1.55 !important;
+  color: #dcd8f2 !important;
+}
+
+@media (max-width: 900px) {
+  .aboutPlate {
+    max-width: 100%;
+  }
+  .aboutPlateImg {
+    max-height: 340px !important;
+  }
+}

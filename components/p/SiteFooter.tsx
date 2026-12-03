@@ -59,7 +59,7 @@ export default function SiteFooter() {
 
           <nav aria-label="Footer" className={styles.col}>
             <h3>Explore</h3>
-            {nav.map(l => <Link key={l.href} href={l.href}>{l.label}</Link>)}
+            {nav.map(l => <Link key={l.href} href={l.href}>{l.href === '/about' ? 'About Us' : l.label}</Link>)}
           </nav>
 
           <nav aria-label="Courses" className={styles.col}>

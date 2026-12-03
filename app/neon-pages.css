@@ -235,3 +235,64 @@ html.neon .pm-site .pm-btn.ghost:hover svg { color: #fff !important; }
 .pm-enroll-plan.is-soon { opacity: .6; cursor: not-allowed; user-select: none; }
 .pm-enroll-soon { padding: 3px 10px; border: 1px solid #ffffff40; border-radius: 999px; color: #d8d3f5; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 @media (max-width: 560px) { .pm-enroll-plans { grid-template-columns: 1fr; } }
+
+/* Courses page: bolder, clearer course titles across all 8 programmes + crisp aligned numbers for 02–08 */
+.pm-page .pm-spread-copy h3,
+.pm-page .pm-spread-copy h3.pm-course-title {
+  font-weight: 800 !important;
+  font-size: clamp(24px, 2.35vw, 35px) !important;
+  line-height: 1.15 !important;
+  letter-spacing: -.03em !important;
+  color: #ffffff;
+}
+:root[data-theme="light"]:not(.neon) .pm-page .pm-spread-copy h3,
+:root[data-theme="light"]:not(.neon) .pm-page .pm-spread-copy h3.pm-course-title {
+  color: #14150e;
+}
+.pm-page .pm-spread-copy > p:not(.pm-label):not(.pm-details-note) {
+  font-weight: 500;
+  color: #cfcbe8;
+}
+.pm-course-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pm-course-num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(139, 92, 255, .48);
+  background: linear-gradient(135deg, rgba(123, 57, 252, .24), rgba(58, 214, 255, .14));
+  color: #3ad6ff;
+  font-size: .95rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  line-height: 1;
+}
+@media (max-width: 600px) {
+  .pm-course-heading { gap: 10px; }
+  .pm-course-num { min-width: 34px; height: 34px; font-size: .85rem; border-radius: 10px; }
+  .pm-page .pm-spread-copy h3,
+  .pm-page .pm-spread-copy h3.pm-course-title { font-size: clamp(21px, 5.8vw, 27px) !important; }
+}
+
+/* Hide global floating WhatsApp button on Careers and Contact pages */
+.pm-site:has(.careers-page, .pm-contact) .wa-fab {
+  display: none !important;
+}
+
+/* Redesigned Contact page form submit button */
+:root.neon .pm-site .pm-contact form :is(.button, button[type='submit']):not(#_):not(#_) {
+  background: linear-gradient(90deg, #7b39fc, #3a8bff) !important;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 0 0 1px #ffffff1f inset, 0 14px 40px -10px #7b39fcc0 !important;
+}
+:root.neon .pm-site .pm-contact form :is(.button, button[type='submit']):not(#_):not(#_) * {
+  color: #fff !important;
+}

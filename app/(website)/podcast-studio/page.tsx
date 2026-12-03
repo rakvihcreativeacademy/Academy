@@ -17,6 +17,7 @@ export const revalidate = 300;
 const jumps: HeroJump[] = [
   { id: 'workflow', label: 'Studio Workflow' },
   { id: 'packages', label: '5 Packages' },
+  { id: 'compare-packages', label: 'Compare' },
   { id: 'gst-pricing', label: 'Pricing + GST' },
   { id: 'facilities', label: 'Studio Setup' },
   { id: 'services', label: 'Our Services' },

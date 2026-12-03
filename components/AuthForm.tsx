@@ -136,10 +136,13 @@ export default function AuthForm({
         if (data.session) {
           if (onSuccess) {
             onSuccess();
-            router.refresh();
+            if (document.querySelector('[data-course-gate]')) {
+              window.location.reload();
+            } else {
+              router.refresh();
+            }
           } else {
-            router.replace(safeNextPath(next));
-            router.refresh();
+            window.location.assign(safeNextPath(next));
           }
           return;
         }
@@ -157,10 +160,13 @@ export default function AuthForm({
 
       if (onSuccess) {
         onSuccess();
-        router.refresh();
+        if (document.querySelector('[data-course-gate]')) {
+          window.location.reload();
+        } else {
+          router.refresh();
+        }
       } else {
-        router.replace(safeNextPath(next));
-        router.refresh();
+        window.location.assign(safeNextPath(next));
       }
     } finally {
       setBusy(false);

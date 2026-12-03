@@ -8,6 +8,7 @@ import { fontVars, heroFontVars } from '@/lib/fonts';
 import Link from '@/components/SiteLink';
 import HomeCoursesCta from '@/components/p/HomeCoursesCta';
 import HomePlanJoinButton from '@/components/p/HomePlanJoinButton';
+import NotifyButton from '@/components/p/NotifyButton';
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 import CourseRail, { type RailCourse } from '@/components/p/CourseRail';
@@ -185,7 +186,10 @@ export default async function Home() {
               <EditingImagePreview />
             </div>
             <div className={styles.showCopy}>
-              <span className={styles.eyebrow}><i />{canJoin ? 'Live course · Enrolling now' : 'Live course · Next batch'}</span>
+              <div className={styles.showEyebrowRow}>
+                <span className={`${styles.eyebrow} ${styles.eyebrowLive}`}><i />{canJoin ? 'Live course · Enrolling now' : 'Live course · Next batch'}</span>
+                <Link href="/courses/video-editing" className={styles.showJoinBtn}>Join now <ArrowUpRight size={15} aria-hidden="true" /></Link>
+              </div>
               <h2 id="course-title">{course?.title || offering.title}</h2>
               <p className={styles.showSub}>Find the story in every frame. Turn raw footage into work that moves people.</p>
               <ul className={styles.showList}>
@@ -227,7 +231,7 @@ export default async function Home() {
               <ul className={styles.simpleList}>
                 {advancedEditingTopics.map(topic => <li key={topic}>{topic}</li>)}
               </ul>
-              <span className={styles.planSoonBtn} aria-disabled="true">See upcoming dates</span>
+              <NotifyButton course="Advanced Professional Video Editing" className={styles.planNotifyBtn} />
             </article>
           </div>
         </div>

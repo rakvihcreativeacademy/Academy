@@ -14,6 +14,7 @@ import {
   ChevronRight,
   Clock,
   CreditCard,
+  Film,
   GraduationCap,
   AlertCircle,
   Loader2,
@@ -24,7 +25,6 @@ import {
   MessageCircle,
   Mic2,
   Phone,
-  Scissors,
   ShieldCheck,
   SlidersHorizontal,
   Sun,
@@ -71,7 +71,7 @@ function FacilityIcon({ name }: { name: FacilityPillar['icon'] }) {
     case 'sliders':
       return <SlidersHorizontal size={20} strokeWidth={1.85} />;
     case 'scissors':
-      return <Scissors size={20} strokeWidth={1.85} />;
+      return <Film size={20} strokeWidth={1.85} />;
   }
 }
 
@@ -532,8 +532,18 @@ export default function PodcastStudioExperience({
         </div>
       </section>
 
-      {/* ── SECTION 02: Two Podcast Studio Packages ── */}
-      <section className={`${styles.sec} ${styles.secAlt}`} id="packages" aria-labelledby="packages-heading">
+      {/* ── SECTION 02: Podcast Studio Packages ── */}
+      <section className={`${styles.sec} ${styles.secAlt} ${styles.secPackages}`} id="packages" aria-labelledby="packages-heading">
+        <div className={styles.packagesBackdrop} aria-hidden="true">
+          <span className={styles.pkgOrbA} />
+          <span className={styles.pkgOrbB} />
+          <span className={styles.pkgOrbC} />
+          <span className={styles.pkgBeam} />
+          <span className={styles.pkgWaveTop} />
+          <span className={styles.pkgWaveMid} />
+          <span className={styles.pkgWaveBot} />
+          <span className={styles.pkgGridMesh} />
+        </div>
         <div className={`pm-wrap ${styles.inner}`}>
           <header className={styles.packagesHeader}>
             <span className={styles.eyebrow}>
@@ -614,6 +624,89 @@ export default function PodcastStudioExperience({
             </p>
           </div>
 
+          {/* Compare packages side-by-side table */}
+          <div id="compare-packages" className={styles.compareTableWrap}>
+            <div className={styles.compareTableHead}>
+              <span className={styles.eyebrow}>
+                <i aria-hidden="true" /> Side-by-side comparison
+              </span>
+              <h3>Compare packages</h3>
+              <p>Quickly compare studio hours, cameras, edited episodes, reels and support across all 5 plans.</p>
+            </div>
+            <div className={styles.compareTableScroll}>
+              <table className={styles.compareTable}>
+                <thead>
+                  <tr>
+                    <th scope="col">Feature</th>
+                    <th scope="col" className={selectedPkgId === 'studio-essential' ? styles.compareColActive : undefined} onClick={() => applyPackage('studio-essential', false)}>Essential</th>
+                    <th scope="col" className={selectedPkgId === 'creator-basic' ? styles.compareColActive : undefined} onClick={() => applyPackage('creator-basic', false)}>Basic</th>
+                    <th scope="col" className={selectedPkgId === 'podcast-professional' ? styles.compareColActive : undefined} onClick={() => applyPackage('podcast-professional', false)}>Professional</th>
+                    <th scope="col" className={`${styles.compareColFeatured} ${selectedPkgId === 'creator-growth' ? styles.compareColActive : ''}`} onClick={() => applyPackage('creator-growth', false)}>Growth <span>Popular</span></th>
+                    <th scope="col" className={selectedPkgId === 'elite-production' ? styles.compareColActive : undefined} onClick={() => applyPackage('elite-production', false)}>Elite</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Price (₹)</th>
+                    <td className={styles.comparePriceCell}>3,000</td>
+                    <td className={styles.comparePriceCell}>11,999</td>
+                    <td className={styles.comparePriceCell}>16,999</td>
+                    <td className={`${styles.comparePriceCell} ${styles.compareColFeatured}`}>34,999</td>
+                    <td className={styles.comparePriceCell}>74,999</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Studio hours</th>
+                    <td>1</td>
+                    <td>1</td>
+                    <td>1</td>
+                    <td className={styles.compareColFeatured}>3</td>
+                    <td>8</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Cameras</th>
+                    <td className={styles.compareDash}>—</td>
+                    <td>2</td>
+                    <td>3</td>
+                    <td className={styles.compareColFeatured}>3</td>
+                    <td>3</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Edited episodes</th>
+                    <td className={styles.compareDash}>—</td>
+                    <td>1</td>
+                    <td>1</td>
+                    <td className={styles.compareColFeatured}>2</td>
+                    <td>4</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Reels</th>
+                    <td className={styles.compareDash}>—</td>
+                    <td>2</td>
+                    <td>2</td>
+                    <td className={styles.compareColFeatured}>4</td>
+                    <td>8</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Lighting &amp; audio</th>
+                    <td className={styles.compareDash}>—</td>
+                    <td><span className={styles.compareYes}><Check size={13} strokeWidth={2.6} aria-hidden="true" /> Yes</span></td>
+                    <td><span className={styles.compareYes}><Check size={13} strokeWidth={2.6} aria-hidden="true" /> Yes</span></td>
+                    <td className={styles.compareColFeatured}><span className={styles.compareYes}><Check size={13} strokeWidth={2.6} aria-hidden="true" /> Yes</span></td>
+                    <td><span className={styles.compareYes}><Check size={13} strokeWidth={2.6} aria-hidden="true" /> Yes</span></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Technical support</th>
+                    <td><span className={styles.compareYes}><Check size={13} strokeWidth={2.6} aria-hidden="true" /> Yes</span></td>
+                    <td><span className={styles.compareYes}><Check size={13} strokeWidth={2.6} aria-hidden="true" /> Yes</span></td>
+                    <td><span className={styles.compareYes}><Check size={13} strokeWidth={2.6} aria-hidden="true" /> Yes</span></td>
+                    <td className={styles.compareColFeatured}><span className={styles.compareYes}><Check size={13} strokeWidth={2.6} aria-hidden="true" /> Yes</span></td>
+                    <td><span className={styles.compareYes}><Check size={13} strokeWidth={2.6} aria-hidden="true" /> Yes</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
           {/* Pricing including GST summary table */}
           <div id="gst-pricing" className={styles.gstTableWrap}>
             <div className={styles.gstTableHead}>
@@ -668,7 +761,7 @@ export default function PodcastStudioExperience({
               <article className={styles.additionalCard}>
                 <div className={styles.additionalCardTop}>
                   <span className={styles.additionalIcon} aria-hidden="true">
-                    <Scissors size={18} />
+                    <Film size={18} />
                   </span>
                   <span className={styles.additionalBadge}>Standalone editing</span>
                 </div>

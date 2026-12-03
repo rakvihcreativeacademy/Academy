@@ -571,22 +571,14 @@ html body:has(.pm-site) .scroll-progress { background: linear-gradient(90deg, #7
 :root:root:root .pm-site .pm-head .rk-wordmark:not(#_) b { letter-spacing: .42em; padding-inline-start: .42em; font-size: .46em; }
 
 /* ── mouse trail cursor ── */
-.rk-cursor { position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity .3s; }
-.rk-cursor.on { opacity: 1; }
-.rk-cursor i {
+.rk-cursor-canvas {
   position: fixed;
-  left: 0; top: 0;
-  width: calc(14px - var(--n) * .75px);
-  height: calc(14px - var(--n) * .75px);
-  border-radius: 50%;
-  background: #fff;
-  opacity: calc(1 - var(--n) * .065);
-  box-shadow: 0 0 10px #8b5cffcc, 0 0 22px #3ad6ff70;
-  will-change: transform;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  display: block;
 }
-.rk-cursor i:not(:first-child) { background: color-mix(in srgb, #c4b0ff calc(100% - var(--n) * 5%), #3ad6ff); box-shadow: 0 0 8px #8b5cff90; }
-.rk-cursor.press i:first-child { width: 22px; height: 22px; background: #3ad6ff; }
-@media (pointer: coarse), (prefers-reduced-motion: reduce) { .rk-cursor { display: none; } }
+@media (pointer: coarse), (prefers-reduced-motion: reduce) { .rk-cursor-canvas { display: none; } }
 
 /* ── "Live" labels everywhere: green dot + green text ── */
 :root:root:root .pm-site :is(.rk-live, [class*='planTagLive'], [class*='posterLiveTag'], [class*='liveTag'], .cs-pill.is-live, [class*='LiveCoursePopup_live'] > b):not(#_) {

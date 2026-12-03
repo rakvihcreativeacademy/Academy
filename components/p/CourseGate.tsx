@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, GraduationCap, Lock, LogIn, X } from 'lucide-react';
+import { configured } from '@/lib/supabase/config';
+import { createClient } from '@/lib/supabase/client';
 import styles from './CourseGate.module.css';
 
 const open = (mode: 'register' | 'login') => window.dispatchEvent(new CustomEvent('rk:open-auth', { detail: mode }));
@@ -11,6 +13,27 @@ const open = (mode: 'register' | 'login') => window.dispatchEvent(new CustomEven
  */
 export default function CourseGate({ what = 'courses', count, withPopup = true, title }: { what?: 'courses' | 'upcoming courses'; count?: number; withPopup?: boolean; title?: string }) {
   const [popup, setPopup] = useState(false);
+
+  // Immediately reload into the unlocked server-rendered course list as soon as the visitor signs in
+  useEffect(() => {
+    if (!configured || !withPopup) return;
+    let reloading = false;
+    const triggerReload = () => {
+      if (reloading) return;
+      reloading = true;
+      window.location.reload();
+    };
+    const supabase = createClient();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session?.user) {
+        triggerReload();
+      }
+    });
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [withPopup]);
+
   useEffect(() => { if (!withPopup) return; const t = window.setTimeout(() => setPopup(true), 700); return () => clearTimeout(t); }, [withPopup]);
   useEffect(() => {
     if (!popup) return;
