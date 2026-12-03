@@ -4,8 +4,6 @@ import { ArrowUpRight, Clock, Globe, Mail, MapPin, Phone } from 'lucide-react';
 import EnquiryForm from '@/components/EnquiryForm';
 import NeonHero from '@/components/p/NeonHero';
 import NeonScene from '@/components/p/NeonScene';
-import { getPageContent } from '@/lib/cms/server';
-import { isCourseEnabled } from '@/lib/cms/schema';
 import { fontVars, heroFontVars } from '@/lib/fonts';
 import { site } from '@/lib/site';
 import styles from './contact.module.css';
@@ -16,9 +14,7 @@ export const metadata: Metadata = pageMeta({
   description: 'Ask about courses, book the podcast studio or brief our production team. Visit RAKVIH Digital at Yeshwanthpur, Bengaluru, call or send an enquiry.',
 });
 
-export default async function Contact() {
-  const courseDoc = await getPageContent('courses');
-  const courseOptions = courseDoc.sections.flatMap(sec => sec.items.filter(it => isCourseEnabled(it)).map(it => it.title));
+export default function Contact() {
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${site.name}, ${site.address}`)}`;
 
   return (
@@ -105,11 +101,16 @@ export default async function Contact() {
                 <span className={styles.ico} aria-hidden="true"><Mail size={20} /></span>
                 <span className={styles.kicker}>Email &amp; Web</span>
               </div>
-              <a href={`mailto:${site.email}`} className={styles.cardLinkValue}>
-                {site.email}
-              </a>
+              <div className={styles.emailStack}>
+                <a href={`mailto:${site.email}`} className={styles.cardLinkValue}>
+                  {site.email}
+                </a>
+                <a href={`mailto:${site.secondaryEmail}`} className={styles.cardLinkSub}>
+                  {site.secondaryEmail}
+                </a>
+              </div>
               <p className={styles.metaText}>
-                Write to our team for corporate collaborations, syllabus details or official correspondence.
+                Write to our desk for course admissions, corporate collaborations, syllabus details or official correspondence.
               </p>
               <div className={styles.cardActionRow}>
                 <a href={`mailto:${site.email}`} className={styles.cardAction}>
@@ -173,11 +174,11 @@ export default async function Contact() {
             <div className={styles.formShellHead}>
               <span className={styles.pill}><i aria-hidden="true" /> Direct enquiry</span>
               <h3>A little about you.</h3>
+              <p>Choose your enquiry type below and share a few details — our Bengaluru desk will get back to you promptly.</p>
             </div>
             <EnquiryForm
               type="general"
               allowTypeSwitch
-              courseOptions={courseOptions}
               fromUrl
             />
             <p className={styles.formFine}>Beginners welcome — no prior creative experience needed.</p>

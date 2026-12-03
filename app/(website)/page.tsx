@@ -188,7 +188,7 @@ export default async function Home() {
             <div className={styles.showCopy}>
               <div className={styles.showEyebrowRow}>
                 <span className={`${styles.eyebrow} ${styles.eyebrowLive}`}><i />{canJoin ? 'Live course · Enrolling now' : 'Live course · Next batch'}</span>
-                <Link href="/courses/video-editing" className={styles.showJoinBtn}>Join now <ArrowUpRight size={15} aria-hidden="true" /></Link>
+                <Link href="/courses#video-editing" className={styles.showJoinBtn}>Join now <ArrowUpRight size={15} aria-hidden="true" /></Link>
               </div>
               <h2 id="course-title">{course?.title || offering.title}</h2>
               <p className={styles.showSub}>Find the story in every frame. Turn raw footage into work that moves people.</p>
