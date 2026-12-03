@@ -204,6 +204,23 @@ export default function EnrollmentForm({
         return;
       }
 
+      let paymentOutcomeSent = false;
+      const notifyFailure = (outcome: 'failed' | 'cancelled', reason?: string) => {
+        if (paymentOutcomeSent || !orderData.enrollmentId || !orderData.orderId) return;
+        paymentOutcomeSent = true;
+        void fetch('/api/payments/notify-failure', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            kind: 'course',
+            recordId: orderData.enrollmentId,
+            orderId: orderData.orderId,
+            outcome,
+            reason,
+          }),
+        }).catch(() => {});
+      };
+
       const rzp = new RazorpayCtor({
         key: orderData.keyId,
         amount: orderData.amountPaise,
@@ -220,10 +237,12 @@ export default function EnrollmentForm({
         theme: { color: '#7b39fc' },
         modal: {
           ondismiss: () => {
+            notifyFailure('cancelled', 'Checkout window closed before completing payment.');
             setBusyState(false);
           },
         },
         handler: async response => {
+          paymentOutcomeSent = true;
           setBusyState(true, 'Verifying Razorpay payment…');
           try {
             const verifyRes = await fetch('/api/payments/course-verify', {
@@ -252,7 +271,9 @@ export default function EnrollmentForm({
       });
 
       rzp.on('payment.failed', fail => {
-        setError(fail?.error?.description || 'Payment failed or was declined. Please try again.');
+        const msg = fail?.error?.description || 'Payment failed or was declined. Please try again.';
+        notifyFailure('failed', msg);
+        setError(msg);
         setBusyState(false);
       });
 

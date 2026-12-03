@@ -51,6 +51,7 @@ import {
   type PackageId,
   type StudioAudienceCard,
 } from '@/lib/podcast-studio';
+import { applyPodcastDiscount, type PodcastDiscountMap } from '@/lib/podcast-discounts';
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/client';
 import { site, whatsappLink } from '@/lib/site';
@@ -118,6 +119,7 @@ export default function PodcastStudioExperience({
   audienceEyebrow = 'Our community',
   audienceTitle = 'Who can book our studio?',
   audienceDescription = 'Designed for every voice and story — from first-time podcasters and solo educators to founders, creators and corporate teams.',
+  discounts = {},
 }: {
   facilitiesEyebrow?: string;
   facilitiesTitle?: string;
@@ -125,6 +127,7 @@ export default function PodcastStudioExperience({
   audienceEyebrow?: string;
   audienceTitle?: string;
   audienceDescription?: string;
+  discounts?: PodcastDiscountMap;
 }) {
   const [authChecked, setAuthChecked] = useState(!configured);
   const [isSignedIn, setIsSignedIn] = useState(!configured);
@@ -281,9 +284,13 @@ export default function PodcastStudioExperience({
     () => PODCAST_PACKAGES.find(p => p.id === selectedPkgId) ?? PODCAST_PACKAGES[3],
     [selectedPkgId],
   );
+  const selectedOffer = useMemo(
+    () => applyPodcastDiscount(selectedPackage.priceInr, discounts[selectedPackage.id]),
+    [selectedPackage.id, selectedPackage.priceInr, discounts],
+  );
   const selectedPricing = useMemo(
-    () => computeStudioPricing(selectedPackage.priceInr),
-    [selectedPackage.priceInr],
+    () => computeStudioPricing(selectedOffer.finalBaseInr),
+    [selectedOffer.finalBaseInr],
   );
   const isCompanyBooking = isCompanyRole(applicantRole);
   const gstinCheck = useMemo(
@@ -419,6 +426,23 @@ export default function PodcastStudioExperience({
         return;
       }
 
+      let paymentOutcomeSent = false;
+      const notifyFailure = (outcome: 'failed' | 'cancelled', reason?: string) => {
+        if (paymentOutcomeSent || !orderData.bookingId || !orderData.orderId) return;
+        paymentOutcomeSent = true;
+        void fetch('/api/payments/notify-failure', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            kind: 'podcast',
+            recordId: orderData.bookingId,
+            orderId: orderData.orderId,
+            outcome,
+            reason,
+          }),
+        }).catch(() => {});
+      };
+
       const rzp = new RazorpayCtor({
         key: orderData.keyId,
         amount: orderData.amountPaise,
@@ -435,11 +459,13 @@ export default function PodcastStudioExperience({
         theme: { color: '#7b39fc' },
         modal: {
           ondismiss: () => {
+            notifyFailure('cancelled', 'Checkout window closed before completing payment.');
             setBusy(false);
             setStageText('');
           },
         },
         handler: async response => {
+          paymentOutcomeSent = true;
           setBusy(true);
           setStageText('Verifying Razorpay payment…');
           try {
@@ -508,6 +534,7 @@ export default function PodcastStudioExperience({
 
       rzp.on('payment.failed', fail => {
         const msg = fail?.error?.description || 'Payment failed or was declined. Please try again.';
+        notifyFailure('failed', msg);
         setError(msg);
         toast.error(msg);
         setBusy(false);
@@ -587,6 +614,7 @@ export default function PodcastStudioExperience({
           <div className={styles.packagesGrid}>
             {PODCAST_PACKAGES.map(pkg => {
               const isSelected = selectedPkgId === pkg.id;
+              const offer = applyPodcastDiscount(pkg.priceInr, discounts[pkg.id]);
               return (
                 <article
                   key={pkg.id}
@@ -597,7 +625,11 @@ export default function PodcastStudioExperience({
                       {pkg.featured && <i aria-hidden="true" />}
                       {pkg.badge}
                     </span>
-                    <span className={styles.packageCode}>{pkg.code}</span>
+                    {offer.hasDiscount ? (
+                      <span className={styles.offerPill}>{offer.promoLabel}</span>
+                    ) : (
+                      <span className={styles.packageCode}>{pkg.code}</span>
+                    )}
                   </div>
 
                   <div className={styles.packageTitleBlock}>
@@ -606,7 +638,12 @@ export default function PodcastStudioExperience({
                   </div>
 
                   <div className={styles.packagePriceRow}>
-                    <strong>{formatPackageInr(pkg.priceInr)}</strong>
+                    <div className={styles.priceStack}>
+                      {offer.hasDiscount && (
+                        <s className={styles.strikePrice}>{formatPackageInr(offer.originalInr)}</s>
+                      )}
+                      <strong>{formatPackageInr(offer.finalBaseInr)}</strong>
+                    </div>
                     <div>
                       <span>{pkg.billingLabel}</span>
                       <small>{pkg.durationLabel}</small>
@@ -635,7 +672,7 @@ export default function PodcastStudioExperience({
                     onClick={() => applyPackage(pkg.id, true)}
                   >
                     <span>
-                      {isSelected ? `Book ${pkg.name}` : pkg.ctaLabel} · {formatPackageInr(pkg.priceInr)}
+                      {isSelected ? `Book ${pkg.name}` : pkg.ctaLabel} · {formatPackageInr(offer.finalBaseInr)}
                     </span>
                     <ArrowDownRight size={17} aria-hidden="true" />
                   </button>
@@ -675,11 +712,22 @@ export default function PodcastStudioExperience({
                 <tbody>
                   <tr>
                     <th scope="row">Price (₹)</th>
-                    <td className={styles.comparePriceCell}>2,999</td>
-                    <td className={styles.comparePriceCell}>11,999</td>
-                    <td className={styles.comparePriceCell}>16,999</td>
-                    <td className={`${styles.comparePriceCell} ${styles.compareColFeatured}`}>34,999</td>
-                    <td className={styles.comparePriceCell}>74,999</td>
+                    {PODCAST_PACKAGES.map(pkg => {
+                      const offer = applyPodcastDiscount(pkg.priceInr, discounts[pkg.id]);
+                      return (
+                        <td
+                          key={pkg.id}
+                          className={`${styles.comparePriceCell} ${pkg.featured ? styles.compareColFeatured : ''}`}
+                        >
+                          {offer.hasDiscount && (
+                            <s className={styles.compareStrike}>
+                              {offer.originalInr.toLocaleString('en-IN')}
+                            </s>
+                          )}
+                          {offer.finalBaseInr.toLocaleString('en-IN')}
+                        </td>
+                      );
+                    })}
                   </tr>
                   <tr>
                     <th scope="row">Studio hours</th>
@@ -754,7 +802,8 @@ export default function PodcastStudioExperience({
                 </thead>
                 <tbody>
                   {PODCAST_PACKAGES.map(pkg => {
-                    const pricing = computeStudioPricing(pkg.priceInr);
+                    const offer = applyPodcastDiscount(pkg.priceInr, discounts[pkg.id]);
+                    const pricing = computeStudioPricing(offer.finalBaseInr);
                     const isSelected = selectedPkgId === pkg.id;
                     return (
                       <tr
@@ -764,8 +813,16 @@ export default function PodcastStudioExperience({
                       >
                         <td>
                           <strong>{pkg.name}</strong>
+                          {offer.hasDiscount && (
+                            <span className={styles.gstOfferTag}>{offer.promoLabel}</span>
+                          )}
                         </td>
-                        <td>{formatExactInr(pricing.baseInr)}</td>
+                        <td>
+                          {offer.hasDiscount && (
+                            <s className={styles.tableStrike}>{formatExactInr(offer.originalInr)}</s>
+                          )}
+                          {formatExactInr(pricing.baseInr)}
+                        </td>
                         <td>{formatExactInr(pricing.gstInr)}</td>
                         <td className={styles.gstTotalCell}>{formatExactInr(pricing.totalInr)}</td>
                       </tr>
@@ -997,9 +1054,19 @@ export default function PodcastStudioExperience({
             <div className={styles.selectedSummary}>
               <div className={styles.selectedSummaryTop}>
                 <span>Selected Package</span>
-                <b>{formatPackageInr(selectedPackage.priceInr)}</b>
+                <div>
+                  {selectedOffer.hasDiscount && (
+                    <s className={styles.summaryStrike}>{formatPackageInr(selectedOffer.originalInr)}</s>
+                  )}
+                  <b>{formatPackageInr(selectedOffer.finalBaseInr)}</b>
+                </div>
               </div>
-              <strong>{selectedPackage.name}</strong>
+              <strong>
+                {selectedPackage.name}
+                {selectedOffer.hasDiscount && (
+                  <span className={styles.gstOfferTag}>{selectedOffer.promoLabel}</span>
+                )}
+              </strong>
               <small>{selectedPackage.durationLabel}</small>
             </div>
 
@@ -1161,6 +1228,7 @@ export default function PodcastStudioExperience({
                   <div className={styles.packageSwitch} role="radiogroup" aria-label="Select podcast studio package">
                     {PODCAST_PACKAGES.map(pkg => {
                       const active = selectedPkgId === pkg.id;
+                      const offer = applyPodcastDiscount(pkg.priceInr, discounts[pkg.id]);
                       return (
                         <button
                           key={pkg.id}
@@ -1177,7 +1245,13 @@ export default function PodcastStudioExperience({
                             </span>
                           </span>
                           <span className={styles.pkgOptionMeta}>
-                            <b>{formatPackageInr(pkg.priceInr)}</b> · {pkg.billingLabel}
+                            {offer.hasDiscount && (
+                              <s className={styles.optStrike}>{formatPackageInr(offer.originalInr)}</s>
+                            )}
+                            <b>{formatPackageInr(offer.finalBaseInr)}</b> · {pkg.billingLabel}
+                            {offer.hasDiscount && (
+                              <em className={styles.optOfferTag}>{offer.promoLabel}</em>
+                            )}
                           </span>
                         </button>
                       );
@@ -1218,7 +1292,7 @@ export default function PodcastStudioExperience({
 
                   <div className={styles.row}>
                     <label>
-                      Alternative phone number <small>(optional)</small>
+                      <span>Alternative phone number <small>(optional)</small></span>
                       <input
                         name="altPhone"
                         type="tel"
@@ -1260,7 +1334,7 @@ export default function PodcastStudioExperience({
                       </select>
                     </label>
                     <label>
-                      Podcast / Show or Brand Name <small>(optional)</small>
+                      <span>Podcast / Show or Brand Name <small>(optional)</small></span>
                       <input
                         name="showName"
                         maxLength={120}
@@ -1272,7 +1346,7 @@ export default function PodcastStudioExperience({
                   </div>
 
                   <label>
-                    GSTIN number <small>(optional)</small>
+                    <span>GSTIN number <small>(optional)</small></span>
                     <input
                       name="gstin"
                       maxLength={15}
@@ -1318,7 +1392,7 @@ export default function PodcastStudioExperience({
                           />
                         </label>
                         <label>
-                          Company billing address <small>(optional)</small>
+                          <span>Company billing address <small>(optional)</small></span>
                           <input
                             name="companyAddress"
                             maxLength={300}
@@ -1450,7 +1524,7 @@ export default function PodcastStudioExperience({
                   </div>
 
                   <label>
-                    Episode topic, seating preference or special requests <small>(optional)</small>
+                    <span>Episode topic, seating preference or special requests <small>(optional)</small></span>
                     <textarea
                       name="notes"
                       rows={3}
@@ -1491,10 +1565,27 @@ export default function PodcastStudioExperience({
                     <small>{selectedPackage.name}</small>
                   </div>
                   <div className={styles.payBreakdownRows}>
-                    <div>
-                      <span>Base price</span>
-                      <span>{formatExactInr(selectedPricing.baseInr)}</span>
-                    </div>
+                    {selectedOffer.hasDiscount ? (
+                      <>
+                        <div>
+                          <span>Original base price</span>
+                          <span>{formatExactInr(selectedOffer.originalInr)}</span>
+                        </div>
+                        <div className={styles.payBreakdownDiscount}>
+                          <span>Offer ({selectedOffer.promoLabel})</span>
+                          <span>−{formatExactInr(selectedOffer.discountInr)}</span>
+                        </div>
+                        <div>
+                          <span>Discounted base price</span>
+                          <span>{formatExactInr(selectedPricing.baseInr)}</span>
+                        </div>
+                      </>
+                    ) : (
+                      <div>
+                        <span>Base price</span>
+                        <span>{formatExactInr(selectedPricing.baseInr)}</span>
+                      </div>
+                    )}
                     <div>
                       <span>GST (18%)</span>
                       <span>{formatExactInr(selectedPricing.gstInr)}</span>

@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
+import { sendPodcastBookingEmails } from '@/lib/email';
 import { verifyRazorpaySignature } from '@/lib/razorpay-server';
 import { BOOKED_SLOT_CONFLICT_MESSAGE, isSlotUniqueViolation } from '@/lib/podcast-slots';
 
@@ -58,7 +59,7 @@ export async function POST(req: Request) {
       })
       .eq('id', bookingId)
       .eq('razorpay_order_id', razorpay_order_id)
-      .select('id, package_name, package_price_inr, preferred_date, preferred_time, razorpay_order_id, razorpay_payment_id')
+      .select('*')
       .single();
 
     if (updateErr || !record) {
@@ -72,6 +73,30 @@ export async function POST(req: Request) {
         { error: 'Payment was verified, but we could not match your studio booking record. Please contact support with your Payment ID.' },
         { status: 404 },
       );
+    }
+
+    try {
+      await sendPodcastBookingEmails({
+        name: record.name,
+        email: record.email || user.email || '',
+        phone: record.phone,
+        altPhone: record.alt_phone,
+        applicantRole: record.applicant_role,
+        companyName: record.company_name,
+        companyAddress: record.company_address,
+        gstin: record.gstin,
+        gstinValid: record.gstin_valid,
+        showName: record.show_name,
+        packageName: record.package_name,
+        slotDuration: record.slot_duration,
+        preferredDate: record.preferred_date,
+        preferredTime: record.preferred_time,
+        amountPaise: record.amount_paise ?? Math.round(record.package_price_inr * 100),
+        orderId: record.razorpay_order_id || razorpay_order_id,
+        paymentId: record.razorpay_payment_id || razorpay_payment_id,
+      });
+    } catch {
+      // Never fail payment verification if SMTP email delivery has a transient error.
     }
 
     revalidatePath('/admin/podcast-bookings');

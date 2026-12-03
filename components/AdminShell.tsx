@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import { LayoutDashboard, GraduationCap, Mic, Clapperboard, FolderOpen, Briefcase, Inbox, CreditCard, Users, PlaySquare, ExternalLink, LogOut, Menu, X, ShieldCheck, Activity, BellRing } from 'lucide-react';
+import { LayoutDashboard, GraduationCap, Mic, Percent, Clapperboard, FolderOpen, Briefcase, Inbox, CreditCard, Users, PlaySquare, ExternalLink, LogOut, Menu, X, ShieldCheck, Activity, BellRing } from 'lucide-react';
 import Link from '@/components/SiteLink';
 import {adminSignOut} from '@/actions/auth';
 import {canAccess,canEdit,isViewOnly,type AdminAccess,type AdminSection} from '@/lib/admin-access';
@@ -14,6 +14,7 @@ const nav:{label:string;href:string;icon:typeof LayoutDashboard;section?:AdminSe
  {label:'Website Registrations',href:'/admin/students',icon:Users,section:'students'},
  {label:'Video Feeds',href:'/admin/video-feeds',icon:PlaySquare,section:'video-feeds'},
  {label:'Podcast Bookings',href:'/admin/podcast-bookings',icon:Mic,section:'podcast-studio'},
+ {label:'Podcast Offers',href:'/admin/podcast-offers',icon:Percent,section:'podcast-studio'},
  {label:'Career Enquiries',href:'/admin/career-enquiries',icon:Inbox,section:'careers'},
  {label:'Enquiries',href:'/admin/enquiries',icon:Inbox,section:'enquiries'},
  {label:'Team & access',href:'/admin/team',icon:ShieldCheck,owner:true},

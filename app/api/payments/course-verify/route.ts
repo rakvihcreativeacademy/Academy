@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
+import { sendCoursePurchaseEmails } from '@/lib/email';
 import { verifyRazorpaySignature } from '@/lib/razorpay-server';
 
 const CourseVerifySchema = z.object({
@@ -57,7 +58,7 @@ export async function POST(req: Request) {
       })
       .eq('id', enrollmentId)
       .eq('razorpay_order_id', razorpay_order_id)
-      .select('id, course_title, student_name, amount_paise, razorpay_order_id, razorpay_payment_id, paid_at')
+      .select('id, course_title, student_name, student_email, student_phone, amount_paise, razorpay_order_id, razorpay_payment_id, paid_at')
       .single();
 
     if (updateErr || !record) {
@@ -65,6 +66,20 @@ export async function POST(req: Request) {
         { error: 'Payment was verified, but we could not match your registration record. Please contact support with your Payment ID.' },
         { status: 404 },
       );
+    }
+
+    try {
+      await sendCoursePurchaseEmails({
+        studentName: record.student_name,
+        studentEmail: record.student_email || user.email,
+        studentPhone: record.student_phone,
+        courseTitle: record.course_title,
+        amountPaise: record.amount_paise,
+        orderId: record.razorpay_order_id || razorpay_order_id,
+        paymentId: record.razorpay_payment_id || razorpay_payment_id,
+      });
+    } catch {
+      // Never fail payment verification if SMTP email delivery has a transient error.
     }
 
     revalidatePath('/admin/course-registrations');

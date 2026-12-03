@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
+import { applyPodcastDiscount } from '@/lib/podcast-discounts';
+import { getPodcastDiscounts } from '@/lib/podcast-discounts-server';
 import {
   PODCAST_PACKAGES,
   computeStudioPricing,
@@ -67,7 +69,9 @@ export async function POST(req: Request) {
     const gstin = gstCheck.normalized || null;
     const gstinValid = Boolean(gstin && gstCheck.valid);
 
-    const pricing = computeStudioPricing(pkg.priceInr);
+    const { discounts } = await getPodcastDiscounts();
+    const offer = applyPodcastDiscount(pkg.priceInr, discounts[pkg.id]);
+    const pricing = computeStudioPricing(offer.finalBaseInr);
     const amountPaise = pricing.totalPaise;
     const receipt = `pod_${Date.now()}_${crypto.randomBytes(2).toString('hex')}`;
     const order = await createRazorpayOrder({
@@ -77,6 +81,9 @@ export async function POST(req: Request) {
       notes: {
         type: 'podcast_booking',
         package_id: pkg.id,
+        original_base_inr: offer.originalInr.toFixed(2),
+        discount_percent: String(offer.discountPercent),
+        ...(offer.hasDiscount ? { promo_label: offer.promoLabel, discount_inr: offer.discountInr.toFixed(2) } : {}),
         base_inr: pricing.baseInr.toFixed(2),
         gst_18_inr: pricing.gstInr.toFixed(2),
         total_inr: pricing.totalInr.toFixed(2),
@@ -92,7 +99,7 @@ export async function POST(req: Request) {
     const basePayload = {
       package_id: pkg.id,
       package_name: pkg.name,
-      package_price_inr: pkg.priceInr,
+      package_price_inr: offer.finalBaseInr,
       name: d.name,
       phone: d.phone,
       email: d.email,

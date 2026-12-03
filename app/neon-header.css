@@ -570,15 +570,44 @@ html body:has(.pm-site) .scroll-progress { background: linear-gradient(90deg, #7
 }
 :root:root:root .pm-site .pm-head .rk-wordmark:not(#_) b { letter-spacing: .42em; padding-inline-start: .42em; font-size: .46em; }
 
-/* ── mouse trail cursor ── */
-.rk-cursor-canvas {
+/* ── mouse trail cursor (pure GPU translate3d layers for 120fps Safari) ── */
+.rk-cursor-layer {
   position: fixed;
   inset: 0;
   z-index: 9999;
   pointer-events: none;
-  display: block;
+  opacity: 0;
+  transition: opacity .18s ease;
+  contain: layout style;
 }
-@media (pointer: coarse), (prefers-reduced-motion: reduce) { .rk-cursor-canvas { display: none; } }
+.rk-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+  contain: strict;
+  background: radial-gradient(
+    circle,
+    rgba(196, 176, 255, .95) 0%,
+    rgba(139, 92, 255, .55) 36%,
+    rgba(58, 214, 255, .14) 68%,
+    transparent 100%
+  );
+  transform: translate3d(-120px, -120px, 0);
+}
+.rk-cursor-dot--lead {
+  background: radial-gradient(
+    circle,
+    #ffffff 0%,
+    #ffffff 24%,
+    rgba(58, 214, 255, .75) 48%,
+    rgba(123, 57, 252, .22) 74%,
+    transparent 100%
+  );
+}
+@media (pointer: coarse), (prefers-reduced-motion: reduce) { .rk-cursor-layer { display: none; } }
 
 /* ── "Live" labels everywhere: green dot + green text ── */
 :root:root:root .pm-site :is(.rk-live, [class*='planTagLive'], [class*='posterLiveTag'], [class*='liveTag'], .cs-pill.is-live, [class*='LiveCoursePopup_live'] > b):not(#_) {

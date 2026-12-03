@@ -117,7 +117,18 @@ export default async function Home() {
     <main className={`${styles.home} ${fontVars} ${heroFontVars}`} data-home-page>
       {/* ── Hero ─────────────────────────────────────────────── */}
       <section className={styles.hero} aria-labelledby="home-title" data-media>
-        <img className={styles.heroScene} src="/images/banners/edit-suite-with-editor.jpg" alt="" width={1672} height={941} fetchPriority="high" />
+        <video
+          className={styles.heroScene}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/images/banners/edit-suite-with-editor.jpg"
+          aria-hidden="true"
+        >
+          <source src="/video/hero-editor.mp4" type="video/mp4" />
+        </video>
         <span className={styles.heroGrid} aria-hidden="true" />
         <div className={`pm-wrap ${styles.heroInner}`}>
           <div className={styles.heroCopy}>

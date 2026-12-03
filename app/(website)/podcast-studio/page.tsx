@@ -1,6 +1,8 @@
 import { breadcrumbSchema, pageMeta, studioSchema } from '@/lib/seo';
 import JsonLd from '@/components/JsonLd';
 import { PODCAST_PACKAGES } from '@/lib/podcast-studio';
+import { applyPodcastDiscount } from '@/lib/podcast-discounts';
+import { getPodcastDiscounts } from '@/lib/podcast-discounts-server';
 import { ArrowUpRight } from 'lucide-react';
 import Link from '@/components/SiteLink';
 import NeonHero, { type HeroJump } from '@/components/p/NeonHero';
@@ -25,14 +27,28 @@ const jumps: HeroJump[] = [
 ];
 
 export default async function PodcastStudioPage() {
-  const doc = await getPageContent('podcast-studio');
+  const [doc, { discounts }] = await Promise.all([
+    getPageContent('podcast-studio'),
+    getPodcastDiscounts(),
+  ]);
   const b = doc.banner;
   const s1 = doc.sections[0];
   const s2 = doc.sections[1];
 
   return (
     <main className={`pm-page podcast-studio-page ${fontVars} ${heroFontVars}`}>
-      <JsonLd data={[studioSchema(PODCAST_PACKAGES.map(p => ({ name: p.name, priceInr: p.priceInr, summary: p.summary }))), breadcrumbSchema([{ name: 'Podcast Studio', path: '/podcast-studio' }])]} />
+      <JsonLd
+        data={[
+          studioSchema(
+            PODCAST_PACKAGES.map(p => ({
+              name: p.name,
+              priceInr: applyPodcastDiscount(p.priceInr, discounts[p.id]).finalBaseInr,
+              summary: p.summary,
+            })),
+          ),
+          breadcrumbSchema([{ name: 'Podcast Studio', path: '/podcast-studio' }]),
+        ]}
+      />
       <NeonHero
         word="Studio"
         pill={b.eyebrow || 'Premium podcast studio'}
@@ -62,6 +78,7 @@ export default async function PodcastStudioPage() {
         audienceEyebrow={s2?.eyebrow || undefined}
         audienceTitle={s2?.title || undefined}
         audienceDescription={s2?.description || undefined}
+        discounts={discounts}
       />
     </main>
   );
