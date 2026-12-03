@@ -130,3 +130,4 @@ body:has(.admin-area) [data-sonner-toast]{background:#100d21!important;color:#de
 .cms-unsaved>span{display:inline-flex;align-items:center;gap:10px}
 .cms-unsaved i{width:9px;height:9px;border-radius:50%;background:#e85fb8;box-shadow:0 0 10px #e85fb8}
 .cms-unsaved>div{display:flex;gap:8px}
+.cms-unsaved:not(#_),.cms-unsaved:not(#_)>span{color:#fff !important;opacity:1 !important;-webkit-text-fill-color:#fff}
