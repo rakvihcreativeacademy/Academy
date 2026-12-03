@@ -83,7 +83,7 @@ const sections: LegalSection[] = [
 ];
 
 export default function Terms() {
-  return <LegalPage pageClass="terms-page" scene="flowMesh" eyebrow="Terms & Conditions" title="Terms & Conditions" updated="2 December 2026"
+  return <LegalPage pageClass="terms-page" scene="flowSeal" eyebrow="Terms & Conditions" title="Terms & Conditions" updated="2 December 2026"
     intro={`The terms for using the ${site.name} website, booking our podcast studio, enrolling in courses and using the student portal.`}
     sections={sections} />;
 }

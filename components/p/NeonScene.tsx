@@ -1,6 +1,6 @@
 import styles from './NeonScene.module.css';
 
-export type SceneVariant = 'silk' | 'silkViolet' | 'bloom' | 'bloomPink' | 'aurora' | 'prism' | 'dunes' | 'orbs' | 'flow' | 'flowBlue' | 'flowPink' | 'flowViolet' | 'flowTeal' | 'flowSpiral' | 'flowRibbon' | 'flowMesh';
+export type SceneVariant = 'silk' | 'silkViolet' | 'bloom' | 'bloomPink' | 'aurora' | 'prism' | 'dunes' | 'orbs' | 'flow' | 'flowBlue' | 'flowPink' | 'flowViolet' | 'flowTeal' | 'flowSpiral' | 'flowRibbon' | 'flowMesh' | 'flowInfinity' | 'flowSeal';
 
 /** Wavy-edged circle path: r(θ) = R · (1 + a · sin(kθ)) */
 function scallopPath(cx: number, cy: number, r: number, amp: number, lobes: number) {
@@ -95,16 +95,18 @@ function SoftScene({ variant }: { variant: 'aurora' | 'prism' | 'dunes' | 'orbs'
 }
 
 /** Moving neon-thread banners, one arrangement per page. */
-type Shape = 'converge' | 'vortex' | 'warp' | 'sine' | 'fountain' | 'spiral' | 'ribbon' | 'mesh';
+type Shape = 'converge' | 'vortex' | 'warp' | 'sine' | 'fountain' | 'spiral' | 'ribbon' | 'mesh' | 'infinity' | 'seal';
 const FLOWS = {
   flow:       { shape: 'converge', c: ['#3ad6ff', '#8b5cff', '#ff6ad5'], core: '#c49bff', bg: '#120a33' }, // Contact
   flowBlue:   { shape: 'vortex',   c: ['#2f6bff', '#3ad6ff', '#bfe8ff'], core: '#9be8ff', bg: '#06123a' },
   flowPink:   { shape: 'warp',     c: ['#8b5cff', '#ff6ad5', '#ffb3e6'], core: '#ffc4ef', bg: '#220a33' }, // Upcoming
   flowViolet: { shape: 'sine',     c: ['#5b3fd6', '#a98bff', '#e6d6ff'], core: '#d9c8ff', bg: '#150a3a' }, // Podcast
-  flowTeal:   { shape: 'fountain', c: ['#3ad6ff', '#3a8bff', '#8b5cff'], core: '#aef1ff', bg: '#04182a' }, // Courses
+  flowTeal:   { shape: 'fountain', c: ['#3ad6ff', '#3a8bff', '#8b5cff'], core: '#aef1ff', bg: '#04182a' },
+  flowInfinity: { shape: 'infinity', c: ['#3ad6ff', '#8b5cff', '#ff6ad5'], core: '#c49bff', bg: '#120a33' },
+  flowSeal:   { shape: 'seal',     c: ['#3ad6ff', '#8b5cff', '#ffc4ef'], core: '#e6d6ff', bg: '#0f0a35' }, // Terms (guilloché seal)
   flowSpiral: { shape: 'spiral',   c: ['#3ad6ff', '#8b5cff', '#c04bff'], core: '#d9c8ff', bg: '#0e0a33' }, // About
   flowRibbon: { shape: 'ribbon',   c: ['#7b39fc', '#3a8bff', '#9be8ff'], core: '#bfe8ff', bg: '#08103a' }, // Privacy
-  flowMesh:   { shape: 'mesh',     c: ['#8b5cff', '#ff6ad5', '#3ad6ff'], core: '#ffc4ef', bg: '#1a0a33' }, // Terms
+  flowMesh:   { shape: 'mesh',     c: ['#8b5cff', '#ff6ad5', '#3ad6ff'], core: '#ffc4ef', bg: '#1a0a33' }, // Courses
 } as const satisfies Record<string, { shape: Shape; c: readonly [string, string, string]; core: string; bg: string }>;
 type FlowKey = keyof typeof FLOWS;
 const isFlow = (v: string): v is FlowKey => v in FLOWS;
@@ -143,6 +145,27 @@ function shapePaths(shape: Shape): { d: string[]; core: [number, number] | null;
       for (let i = 0; i < 24; i++) { const o = (i - 12) * 9;
         d.push(`M-60 ${f1(900 + o)} C200 ${f1(860 - o * 2)} 260 ${f1(300 + o * 2)} 480 ${f1(380 + o)} S760 ${f1(-20 - o)} 880 ${f1(60 + o)}`); }
       return { d, core: null };
+    case 'infinity': // two bundles of threads looping through a glowing centre (lemniscate)
+      for (let i = 0; i < 22; i++) {
+        const a = 200 + i * 6, sy = .56 + (i % 5) * .06, rot = (i - 11) * 1.2; let p = '';
+        for (let k = 0; k <= 140; k++) { const t = (k / 140) * Math.PI * 2, den = 1 + Math.sin(t) ** 2;
+          p += `${k ? 'L' : 'M'}${f1(420 + (a * Math.cos(t)) / den)} ${f1(520 + ((a * Math.sin(t) * Math.cos(t)) / den) * sy * 1.5)} `; }
+        d.push(p.trim() + `|${f1(rot)}`);
+      }
+      return { d, core: [420, 520] };
+    case 'seal': { // guilloché rosette, like the fine woven pattern on certificates and banknotes
+      const bands: [number, number, number][] = [[92, 16, 10], [168, 24, 16], [246, 28, 22]]; // [base radius, wave depth, waves per turn]
+      bands.forEach(([rb, amp, k], bi) => {
+        for (let ph = 0; ph < 6; ph++) { let p = '';
+          for (let s2 = 0; s2 <= 360; s2++) { const t = (s2 / 360) * Math.PI * 2, r = rb + amp * Math.sin(k * t + (ph / 6) * Math.PI * 2 / 1.5 + bi);
+            p += `${s2 ? 'L' : 'M'}${f1(420 + Math.cos(t) * r)} ${f1(500 + Math.sin(t) * r)} `; }
+          d.push(p.trim() + 'Z'); }
+      });
+      [56, 130, 210, 290].forEach(r => d.push(`M${420 - r} 500 a${r} ${r} 0 1 0 ${r * 2} 0 a${r} ${r} 0 1 0 ${-r * 2} 0`)); // fine framing rings
+      for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; // short ticks round the outside, like a seal edge
+        d.push(`M${f1(420 + Math.cos(a) * 300)} ${f1(500 + Math.sin(a) * 300)} L${f1(420 + Math.cos(a) * 318)} ${f1(500 + Math.sin(a) * 318)}`); }
+      return { d, core: [420, 500], spin: true };
+    }
     case 'mesh': // perspective wavy grid
       for (let i = 0; i < 14; i++) { const y = 380 + Math.pow(i / 13, 1.6) * 660; let p = '';
         for (let x = -40; x <= 860; x += 20) p += `${x === -40 ? 'M' : 'L'}${x} ${f1(y + Math.sin(x * .012 + i * .5) * (10 + i * 3))} `; d.push(p.trim()); }

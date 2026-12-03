@@ -32,7 +32,7 @@ const legacyBannerImages: Partial<Record<PageKey, string[]>> = {
 const tones = ['pm-paper', 'pm-dark', 'pm-paper2'];
 /** Pages that use the new neon banner + glass jump dock instead of Banner + ChapterNav. */
 const neonHero: Partial<Record<PageKey, { word: string; image: string; scene?: SceneVariant }>> = {
-  courses: { word: 'Courses', image: '/images/banners/neon-courses.jpg', scene: 'flowTeal' },
+  courses: { word: 'Courses', image: '/images/banners/neon-courses.jpg', scene: 'flowMesh' },
   'podcast-studio': { word: 'Studio', image: '/images/banners/neon-podcast.jpg', scene: 'flowViolet' },
   careers: { word: 'Careers', image: '/images/banners/neon-careers.jpg' },
   projects: { word: 'Work', image: '/images/banners/editing-podcast-workstation.jpg' },

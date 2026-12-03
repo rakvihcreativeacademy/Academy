@@ -404,3 +404,12 @@
   :global(.is-safari) .pill, :global(.is-safari) .dock { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(28, 20, 64, .82); }
 }
 
+
+/* Terms (mobile): lighter shade so the infinity loop glows through around the text */
+@media (max-width: 760px) {
+  :global(.terms-page) .hero:has(.mediaVisual) .shade {
+    background:
+      radial-gradient(75% 26% at 50% 52%, rgba(5, 4, 13, .55) 0%, rgba(5, 4, 13, .2) 65%, transparent 100%),
+      linear-gradient(180deg, transparent 80%, #05040d 100%) !important;
+  }
+}
