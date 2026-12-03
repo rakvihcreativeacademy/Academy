@@ -27,7 +27,7 @@ export default function About() {
       <div className={`pm-wrap pm-split ${styles.aboutSplit}`}>
         <figure className={`pm-plate ${styles.aboutPlate}`} data-v>
           <div className={`pm-plate-img ${styles.aboutPlateImg}`}>
-            <img src="/images/banners/editing-colour.webp" alt="Colourist grading a film using a professional control panel" loading="lazy" data-parallax="0.05" />
+            <img src="/images/banners/about-color-grading-studio.jpg" alt="Colourist grading a film using a professional control panel in the RAKVIH Digital studio" loading="lazy" data-parallax="0.05" />
           </div>
           <figcaption><span>Plate 01 — The edit suite </span><span>RAKVIH Solutions Pvt. Ltd.</span></figcaption>
         </figure>

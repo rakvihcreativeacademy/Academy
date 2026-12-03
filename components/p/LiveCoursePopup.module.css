@@ -14,6 +14,9 @@
   display: grid;
   place-items: center;
   padding: 16px;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: none;
   background: radial-gradient(60% 60% at 50% 50%, #1c115066, transparent 70%), #000000c4;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -26,6 +29,7 @@
   width: min(440px, 100%);
   max-height: calc(100svh - 32px);
   padding: 1.5px;
+  overflow: hidden;
   border-radius: 28px;
   background: conic-gradient(from var(--spin, 0deg), #8b5cff26 0 55%, var(--violet) 68%, var(--neon) 76%, #8b5cff26 88%);
   box-shadow: 0 0 60px -10px #7b39fc80, 0 50px 120px -40px #3a8bff60, 0 30px 80px -20px #000;
@@ -33,7 +37,11 @@
 }
 .modal {
   position: relative;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
   max-height: calc(100svh - 35px);
   border-radius: 26.5px;
   background:
@@ -175,3 +183,10 @@
 /* "Live" badge: green dot + green text */
 .backdrop .live b { background: #22c55e1f !important; border: 1px solid #22c55e66; color: #4ade80 !important; box-shadow: 0 0 16px -4px #22c55e80; }
 .backdrop .live b i { background: #22c55e !important; box-shadow: 0 0 0 3px #22c55e33, 0 0 8px #22c55e; }
+
+@media (max-width: 520px) {
+  .backdrop { padding: 12px; }
+  .frame { max-height: calc(100svh - 24px); }
+  .modal { max-height: calc(100svh - 27px); }
+  .body { padding: 22px 18px 20px; }
+}
