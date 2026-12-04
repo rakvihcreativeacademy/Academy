@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ComponentProps } from 'react';
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import CourseListing from '@/components/CourseListing';
 import CourseGate from '@/components/p/CourseGate';
 import type { CourseOffering } from '@/lib/payments';
@@ -15,10 +15,13 @@ export default function CoursesPageGate({
   sections,
   videoEditingOffering,
   count,
+  publicList,
 }: {
   sections: ComponentProps<typeof CourseListing>['sections'];
   videoEditingOffering?: CourseOffering;
   count: number;
+  /** Server-rendered course list for visitors (and Google) who aren't signed in. */
+  publicList?: ReactNode;
 }) {
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(() => (configured ? null : false));
 
@@ -52,11 +55,11 @@ export default function CoursesPageGate({
   }, []);
 
   if (isLoggedIn === null) {
-    return <section className="pm-sec pm-paper" id="course-list" style={{ minHeight: '60vh' }} aria-busy="true" />;
+    return <>{publicList}<section className="pm-sec pm-paper" id="course-list" style={{ minHeight: '20vh' }} aria-busy="true" /></>;
   }
 
   if (!isLoggedIn) {
-    return <CourseGate what="courses" count={count} />;
+    return <>{publicList}<CourseGate what="courses" count={count} title="Register to see fees, batches and the full syllabus" /></>;
   }
 
   return <CourseListing sections={sections} videoEditingOffering={videoEditingOffering} isLoggedIn={isLoggedIn} />;

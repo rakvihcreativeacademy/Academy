@@ -19,7 +19,7 @@ import { getVideoEditingOffering } from '@/lib/payments-server';
 import EditingImagePreview from './EditingImagePreview';
 import styles from './home-motion.module.css';
 
-export const metadata = pageMeta({ title: 'Video Editing Course in Bengaluru | RAKVIH Digital', absoluteTitle: true, path: '/', description: '45-day Adobe Premiere Pro video editing course in Bengaluru with live project training and a certificate. Also: podcast studio and video production.' });
+export const metadata = pageMeta({ title: 'RAKVIH Digital | Video Editing Academy & Podcast Studio in Bengaluru', absoluteTitle: true, path: '/', description: 'Creative media academy and podcast studio in Bengaluru. Learn video editing, cinematography, photography and more, or record your podcast in our multi-camera studio.' });
 
 // Statically cached at the edge and refreshed on admin publish or every 5 minutes.
 export const revalidate = 3600;

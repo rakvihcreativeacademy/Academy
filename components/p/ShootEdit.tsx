@@ -76,8 +76,9 @@ export default function ShootEdit({ label, variant = 'courses' }: { label: strin
         if (!dead) setState('on');
       } catch { if (!dead) setState('off'); }
     };
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); start(); } }, { rootMargin: '1800px 0px' });
-    const timer = window.setTimeout(() => { const w = window as Window & { requestIdleCallback?: (cb: () => void) => number }; (w.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1)))(start); }, 2200);
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); start(); } }, { rootMargin: '900px 0px' });
+    // no idle-time kick: three.js and the 6 MB camera model load only when the visitor nears the scene
+    const timer = 0;
     io.observe(el);
     update();
     window.addEventListener('scroll', onScroll, { passive: true });

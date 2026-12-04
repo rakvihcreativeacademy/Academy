@@ -35,8 +35,22 @@ export const site = {
   postal: { street: 'VNR Complex, 3rd Cross Road, Near Priyadarshini Hotel, Yeshwanthpur', city: 'Bengaluru', region: 'Karnataka', code: '560022', country: 'IN' },
 };
 
-/** Public site address used for canonical links, sitemap and share previews. Set NEXT_PUBLIC_SITE_URL to override. */
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || site.website).replace(/\/$/, '');
+/**
+ * Public site address used for canonical links, sitemap and share previews.
+ * NEXT_PUBLIC_SITE_URL is only trusted for our own domain, previews and local dev: a stale or mistyped
+ * value (it once pointed at rakvihdigital.in) must never put another domain into canonical tags.
+ */
+function resolveSiteUrl(): string {
+  const raw = (process.env.NEXT_PUBLIC_SITE_URL || '').trim().replace(/\/$/, '');
+  if (!raw) return site.website;
+  try {
+    const host = new URL(raw).hostname;
+    const ours = host === 'www.rakvihdigital.com';
+    const devOrPreview = host === 'localhost' || host === '127.0.0.1' || host.endsWith('.vercel.app');
+    return ours || devOrPreview ? raw : site.website;
+  } catch { return site.website; }
+}
+export const siteUrl = resolveSiteUrl();
 
 export const nav = [
   { href: '/', label: 'Home' },
