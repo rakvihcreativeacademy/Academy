@@ -39,7 +39,7 @@ export function organizationSchema() {
 }
 
 export function websiteSchema() {
-  return { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${siteUrl}/#website`, name: site.name, url: siteUrl, inLanguage: 'en-IN', publisher: { '@id': `${siteUrl}/#organization` } };
+  return { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${siteUrl}/#website`, name: site.name, alternateName: ['RAKVIH', 'Rakvih Digital'], url: siteUrl, inLanguage: 'en-IN', publisher: { '@id': `${siteUrl}/#organization` } };
 }
 
 export function breadcrumbSchema(items: { name: string; path: string }[]) {
