@@ -1,5 +1,4 @@
 import Link from '@/components/SiteLink';
-import { bannerImages } from '@/lib/banner-images';
 import Words from '@/components/v/Words';
 import ViewfinderHud from '@/components/p/ViewfinderHud';
 
@@ -10,10 +9,6 @@ type Variant = 'split' | 'onair' | 'cine' | 'mosaic' | 'compact' | 'careers';
 const VARIANTS: Record<string, Variant> = {
   About: 'split', Courses: 'split', 'Podcast Studio': 'onair', Production: 'cine', 'Student Work': 'mosaic', Careers: 'split', Contact: 'compact',
 };
-<<<<<<< Updated upstream
-=======
-const REEL = bannerImages.map(image => image.src);
->>>>>>> Stashed changes
 const POOL = ['/images/banners/editing-colour.webp', '/images/course-motion-graphics.webp', '/images/academy-photography.webp', '/images/course-cinematography.webp', '/images/academy-studio.webp', '/images/course-content-creation.webp'];
 
 type Fact = { icon?: string; label: string };
@@ -93,14 +88,6 @@ export default function Banner({ crumb, eyebrow, title, italic, lede, image, ima
         <span className="b"><img src={extras[0]} alt="" decoding="async" /></span>
         <span className="c"><img src={extras[1]} alt="" decoding="async" /></span>
       </div>}
-<<<<<<< Updated upstream
-=======
-      {v === 'reel' && <div className="pm-bn-reel" aria-hidden="true">
-        {[REEL.slice(0, 2), REEL.slice(2)].map((col, c) => <div key={c} className={'pm-bn-reel-col ' + (c ? 'down' : 'up')}>
-          {[...col, ...col].map((src, k) => <span key={k}><img src={src} alt="" decoding="async" /><small>▸ {String((k % 2) + 1 + c * 2).padStart(2, '0')}</small></span>)}
-        </div>)}
-      </div>}
->>>>>>> Stashed changes
       {v === 'compact' && <div className="pm-bn-strip" data-v>{img}<span className="pm-bn-strip-tag">{SCENES[crumb] ?? '00'} · Bengaluru</span></div>}
       {v === 'cine' && side && <div className="pm-banner-side">{side}</div>}
     </div>

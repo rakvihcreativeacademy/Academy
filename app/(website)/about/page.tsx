@@ -24,17 +24,11 @@ export default function About() {
     </NeonHero>
 
     <section className="pm-sec pm-paper">
-<<<<<<< Updated upstream
       <div className={`pm-wrap pm-split ${styles.aboutSplit}`}>
         <figure className={`pm-plate ${styles.aboutPlate}`} data-v>
           <div className={`pm-plate-img ${styles.aboutPlateImg}`}>
             <img src="/abouts.jpeg" alt="Colourist grading a film using a professional control panel in the RAKVIH Digital studio" loading="eager" decoding="async" data-parallax="0.05" />
           </div>
-=======
-      <div className="pm-wrap pm-split">
-        <figure className="pm-plate" data-v>
-          <div className="pm-plate-img"><img src="/images/banners/editing-colour.webp" alt="Colourist grading a film using a professional control panel" loading="lazy" data-parallax="0.05" /></div>
->>>>>>> Stashed changes
           <figcaption><span>Plate 01 — The edit suite </span><span>RAKVIH Solutions Pvt. Ltd.</span></figcaption>
         </figure>
         <div className={`pm-stack ${styles.aboutText}`}>
