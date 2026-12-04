@@ -122,17 +122,18 @@ export default async function Home() {
         <span className={styles.heroGrid} aria-hidden="true" />
         <div className={`pm-wrap ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
-            <h1 id="home-title" className={styles.heroTitle}>
-              Professional <em>Video Editing</em>
+            <h1 id="home-title" className={`${styles.heroTitle} ${styles.heroTitleMerged}`}>
+              Professional <em>Video Editing</em> &amp; <em>Podcast Studio</em>
             </h1>
             <p className={styles.heroSub}>
-              Learn to cut, colour grade and mix sound in Adobe Premiere Pro. Edit a live project with trainer support and earn a certificate on completion.
+              Learn Premiere Pro on a live project and earn a certificate. Record in our multi-camera studio in Bengaluru.
             </p>
             <div className={styles.heroBtns}>
               {canJoin
                 ? <HomePlanJoinButton offering={offering} className={styles.heroPrimary} />
                 : <Link className={styles.heroPrimary} href="/contact?type=admission#enquire">Ask about training <ArrowUpRight size={18} /></Link>}
               <Link className={styles.heroSecondary} href={detailsHref}>Explore the course</Link>
+              <Link className={styles.heroSecondary} href="/podcast-studio">Podcast Studio <ArrowUpRight size={16} aria-hidden="true" /></Link>
             </div>
             <ul className={styles.heroStats}>
               <li><strong>45</strong><span>Days program</span></li>
@@ -140,18 +141,6 @@ export default async function Home() {
               <li><strong>{fee}</strong><span>Course fee</span></li>
             </ul>
           </div>
-
-          <aside className={styles.heroPodcast} aria-labelledby="hero-podcast-title">
-            <h2 id="hero-podcast-title" className={styles.heroPodcastTitle}>
-              Podcast <em>Studio</em>
-            </h2>
-            <p className={styles.heroPodcastDesc}>
-              Acoustically treated recording space in Bengaluru with multi-camera video, pro microphones, and full episode production for creators and brands.
-            </p>
-            <Link className={styles.heroPodcastLink} href="/podcast-studio">
-              Explore Podcast Studio <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          </aside>
         </div>
         <span className={styles.scrollCue} aria-hidden="true"><i /></span>
       </section>

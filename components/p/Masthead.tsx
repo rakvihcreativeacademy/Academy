@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import Link from '@/components/SiteLink';
 import StudentAuthDialog, { type StudentAuthMode } from './StudentAuthDialog';
+import CoursesWelcome from './CoursesWelcome';
 import { nav, site } from '@/lib/site';
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/client';
@@ -102,6 +103,24 @@ export default function Masthead() {
     document.documentElement.classList.toggle('rk-auth-open', authShowing);
     window.dispatchEvent(new CustomEvent('rk:auth-state', { detail: authShowing }));
   }, [authShowing]);
+
+  // after a successful login / register, show the courses popup once.
+  // The flag lives in sessionStorage so it survives the reload the course gate does on sign-in.
+  const [welcome, setWelcome] = useState(false);
+  const prevAuth = useRef(false);
+  useEffect(() => {
+    try {
+      if (authShowing) sessionStorage.setItem('rk-courses-pop', 'pending');
+      else if (prevAuth.current && !student) sessionStorage.removeItem('rk-courses-pop'); // closed without signing in
+    } catch {}
+    prevAuth.current = authShowing;
+  }, [authShowing, student]);
+  useEffect(() => {
+    if (!student) return;
+    try {
+      if (sessionStorage.getItem('rk-courses-pop') === 'pending') { sessionStorage.removeItem('rk-courses-pop'); setWelcome(true); }
+    } catch {}
+  }, [student]);
 
   const [signingOut, setSigningOut] = useState(false);
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
@@ -205,6 +224,7 @@ export default function Masthead() {
   const firstName = student?.name.split(/\s+/)[0] || 'Student';
 
   return <>
+    {welcome && student && <CoursesWelcome name={student.name.split(/\s+/)[0] || 'Student'} onClose={() => setWelcome(false)} />}
     {authMode && !student && <StudentAuthDialog mode={authMode} onChange={setAuthMode} onClose={() => setAuthMode(null)} />}
     <header className="pm-head">
       <Link href="/" className="pm-brand" aria-label={`${site.name} — home`}>

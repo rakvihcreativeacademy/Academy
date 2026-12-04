@@ -17,6 +17,8 @@ export const site = {
   whatsapp: '918296392047',
   whatsappDisplay: '+91 82963 92047',
   bookingPhone: '+91 82963 92047',
+  /** Second contact number, shown next to the first in the footer. */
+  secondPhone: '+91 85499 43535',
   email: 'office@rakvih.in',
   secondaryEmail: 'rakvihcreativeacademy@gmail.com',
   website: 'https://rakvihdigital.com',
