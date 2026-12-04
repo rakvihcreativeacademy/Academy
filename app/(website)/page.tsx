@@ -122,7 +122,8 @@ export default async function Home() {
               <span className={styles.heroLine}>Professional <em>Video Editing</em> &amp;</span> <span className={styles.heroLine}><em>Podcast Studio</em></span>
             </h1>
             <p className={styles.heroSub}>
-              Learn Premiere Pro on a live project and earn a certificate. Record in our multi&#8209;camera studio in Bengaluru.
+              Learn Premiere Pro on a live project and earn a certificate.<br />
+              Record in our multi&#8209;camera studio in Bengaluru.
             </p>
             <div className={styles.heroBtns}>
               {canJoin

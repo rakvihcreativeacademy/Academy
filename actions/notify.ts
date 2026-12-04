@@ -34,7 +34,7 @@ export async function updateNotifyRequest(reqId: string, patch: { status?: strin
   const p = z.object({ status: z.enum(['new', 'notified', 'enrolled', 'closed']).optional(), notes: z.string().max(2000).optional() }).safeParse(patch);
   if (!id.safeParse(reqId).success || !p.success) return { ok: false, error: 'Invalid update.' };
   try {
-    const { db } = await requireAdmin('courses');
+    const { db } = await requireAdmin('notify-requests');
     const { error } = await db.from('course_notify_requests').update({ ...p.data, updated_at: new Date().toISOString() }).eq('id', reqId);
     return error ? { ok: false, error: 'Could not save.' } : { ok: true };
   } catch (e) { return { ok: false, error: e instanceof Error ? e.message : 'Could not save.' }; }
@@ -42,7 +42,7 @@ export async function updateNotifyRequest(reqId: string, patch: { status?: strin
 export async function deleteNotifyRequest(reqId: string): Promise<Result> {
   if (!id.safeParse(reqId).success) return { ok: false, error: 'Invalid request.' };
   try {
-    const { db } = await requireAdmin('courses');
+    const { db } = await requireAdmin('notify-requests');
     const { error } = await db.from('course_notify_requests').delete().eq('id', reqId);
     return error ? { ok: false, error: 'Could not delete.' } : { ok: true };
   } catch (e) { return { ok: false, error: e instanceof Error ? e.message : 'Could not delete.' }; }
