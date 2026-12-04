@@ -18,7 +18,7 @@ export function pageMeta({ title, description, path, absoluteTitle = false, noin
   };
 }
 
-const sameAs = () => site.social.map(s => s.href).filter(Boolean);
+const parentSameAs = () => site.social.filter(s => s.schema && s.href).map(s => s.href);
 const address = () => ({ '@type': 'PostalAddress', streetAddress: site.postal.street, addressLocality: site.postal.city, addressRegion: site.postal.region, postalCode: site.postal.code, addressCountry: site.postal.country });
 
 export function organizationSchema() {
@@ -32,9 +32,8 @@ export function organizationSchema() {
     email: site.email,
     telephone: site.whatsappDisplay,
     address: address(),
-    parentOrganization: { '@type': 'Organization', name: site.legalName },
+    parentOrganization: { '@type': 'Organization', name: site.legalName, url: site.legalWebsite, ...(parentSameAs().length ? { sameAs: parentSameAs() } : {}) },
     contactPoint: [{ '@type': 'ContactPoint', telephone: site.whatsappDisplay, contactType: 'admissions', areaServed: 'IN', availableLanguage: ['en'] }],
-    ...(sameAs().length ? { sameAs: sameAs() } : {}),
   };
 }
 

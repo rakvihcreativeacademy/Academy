@@ -23,14 +23,16 @@ export const site = {
   secondaryEmail: 'rakvihcreativeacademy@gmail.com',
   website: 'https://www.rakvihdigital.com',
   websiteDisplay: 'rakvihdigital.com',
-  // TODO: paste the real RAKVIH Digital profile URLs. Empty links stay hidden in the footer and out of
-  // the search-engine data, so nobody is sent to a generic instagram.com home page.
+  // Footer social icons. Empty links stay hidden. `schema` marks profiles that belong to the parent company
+  // (RAKVIH Solutions); they go into the search-engine data as the parent's profiles, not RAKVIH Digital's.
   social: [
-    { label: 'Instagram', href: '' },
-    { label: 'Facebook', href: '' },
-    { label: 'YouTube', href: '' },
-    { label: 'LinkedIn', href: '' },
+    { label: 'Instagram', href: 'https://www.instagram.com/rakvih_solutions_pvt_ltd', schema: true },
+    { label: 'Facebook', href: 'https://www.facebook.com/people/Rakvih-solutions-Private-limited/61575970032881/', schema: true },
+    { label: 'YouTube', href: '', schema: false },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/vijay-rakvih-solutions', schema: false },
+    { label: 'Google', href: 'https://www.google.com/search?q=rakvihdigital', schema: false },
   ],
+  legalWebsite: 'https://rakvih.in',
   legalName: 'RAKVIH Solutions Private Limited',
   postal: { street: 'VNR Complex, 3rd Cross Road, Near Priyadarshini Hotel, Yeshwanthpur', city: 'Bengaluru', region: 'Karnataka', code: '560022', country: 'IN' },
 };
