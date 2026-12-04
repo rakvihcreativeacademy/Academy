@@ -260,3 +260,12 @@
   .closingMeta i:nth-of-type(2) { display: none; }
   .closingMeta a:nth-of-type(2) { order: 6; flex-basis: 100%; text-align: center; }
 }
+
+/* phones: both logos side by side on one line, sharing the width, with a thin divider */
+@media (max-width: 560px) {
+  .brand { display: flex; flex-wrap: nowrap; gap: 0; width: 100%; }
+  .brand > span { flex: 1 1 0; min-width: 0; width: auto; height: 58px; }
+  .originalLogo { padding: 2px 12px 2px 0; }
+  .digitalLogo { padding: 4px 0 4px 12px; border-left: 1px solid var(--line); border-radius: 0 !important; }
+  .brand img { width: 100%; height: 100%; object-fit: contain; }
+}

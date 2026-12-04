@@ -1,4 +1,6 @@
-import { Activity, Briefcase, CreditCard, GraduationCap, Inbox, Mic, PlaySquare, ShieldCheck, Users, type LucideIcon, BellRing } from 'lucide-react';
+import { Activity, Briefcase, CreditCard, GraduationCap, Inbox, Mic, PlaySquare, ShieldCheck, Users, type LucideIcon, BellRing, IndianRupee, Percent } from 'lucide-react';
+import { PODCAST_PACKAGES } from '@/lib/podcast-studio';
+import { getPodcastDiscounts } from '@/lib/podcast-discounts-server';
 import { canAccess, type AdminAccess, type AdminSection } from '@/lib/admin-access';
 import { getPageContent } from '@/lib/cms/server';
 import { isCourseEnabled, resolveCourseStatus } from '@/lib/cms/schema';
@@ -10,11 +12,16 @@ type Db = Awaited<ReturnType<typeof createAdminClient>>;
 type Stat = { label: string; value: number | string; tone?: 'ok' | 'warn' | 'info' };
 type Seg = { label: string; value: number; kind: 'good' | 'warning' | 'critical' | 'c1' | 'c2' | 'c3' | 'neutral' };
 type Card = { key: string; title: string; href: string; icon: LucideIcon; main: number | string; mainLabel: string; stats: Stat[];
-  list?: { name: string; value: number }[]; daily?: { day: string; visitors: number }[]; split?: Seg[]; error?: boolean };
+  list?: { name: string; value: number }[]; daily?: { day: string; visitors: number }[]; split?: Seg[]; error?: boolean;
+  revenue?: { month: string; course: number; podcast: number }[] };
 
 const istToday = () => new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10);
 const isToday = (iso: string) => new Date(new Date(iso).getTime() + 5.5 * 36e5).toISOString().slice(0, 10) === istToday();
 const n = (v: number) => v.toLocaleString('en-IN');
+const inr = (v: number) => '₹' + Math.round(v).toLocaleString('en-IN');
+/** Short rupee label for chart axes: ₹950, ₹45K, ₹1.2L, ₹3.4Cr */
+const inrShort = (v: number) => v >= 1e7 ? `₹${+(v / 1e7).toFixed(1)}Cr` : v >= 1e5 ? `₹${+(v / 1e5).toFixed(1)}L` : v >= 1e3 ? `₹${+(v / 1e3).toFixed(1)}K` : `₹${Math.round(v)}`;
+const istMonth = (iso: string) => new Date(new Date(iso).getTime() + 5.5 * 36e5).toISOString().slice(0, 7);
 
 /** Dashboard summary: one report card per admin section the signed-in admin can open. */
 export default async function DashboardReport({ db, access }: { db: Db; access: AdminAccess }) {
@@ -27,6 +34,47 @@ export default async function DashboardReport({ db, access }: { db: Db; access: 
     const s = (data ?? {}) as { active_now?: number; today?: number; week?: number; daily?: { day: string; visitors: number }[] };
     return { key: 'visitors', title: 'Visitors', href: '/admin/visitors', icon: Activity, main: n(s.active_now ?? 0), mainLabel: 'on the site now', error: Boolean(error),
       stats: [{ label: 'Today', value: n(s.today ?? 0), tone: 'info' }, { label: 'Last 7 days', value: n(s.week ?? 0) }], daily: s.daily ?? [] };
+  })());
+
+  // Revenue: money actually received (paid course registrations + paid podcast bookings), last 6 months
+  const canCourseMoney = can('registrations'), canPodcastMoney = can('podcast-studio');
+  if (canCourseMoney || canPodcastMoney) jobs.push((async () => {
+    const [cp, pb] = await Promise.all([
+      canCourseMoney ? db.from('course_payments').select('amount_paise, status, paid_at, created_at').eq('status', 'paid').limit(10000) : null,
+      canPodcastMoney ? db.from('podcast_bookings').select('amount_paise, payment_status, paid_at, created_at').eq('payment_status', 'paid').limit(10000) : null,
+    ]);
+    type Paid = { amount_paise: number | null; paid_at: string | null; created_at: string };
+    const courseRows = (cp?.data ?? []) as Paid[], podRows = (pb?.data ?? []) as Paid[];
+    const months: string[] = []; const now = new Date(Date.now() + 5.5 * 36e5);
+    for (let i = 5; i >= 0; i--) { const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1)); months.push(d.toISOString().slice(0, 7)); }
+    const series = months.map(m => ({ month: m, course: 0, podcast: 0 }));
+    const add = (rows: Paid[], key: 'course' | 'podcast') => rows.forEach(r => { const m = series.find(x => x.month === istMonth(r.paid_at ?? r.created_at)); if (m) m[key] += (r.amount_paise ?? 0) / 100; });
+    add(courseRows, 'course'); add(podRows, 'podcast');
+    const sum = (rows: Paid[]) => rows.reduce((t, r) => t + (r.amount_paise ?? 0) / 100, 0);
+    const courseTotal = sum(courseRows), podTotal = sum(podRows);
+    const thisMonth = series[series.length - 1];
+    const stats: Stat[] = [{ label: 'This month', value: inr(thisMonth.course + thisMonth.podcast), tone: 'info' }];
+    if (canCourseMoney) stats.push({ label: 'Courses', value: inr(courseTotal), tone: 'ok' });
+    if (canPodcastMoney) stats.push({ label: 'Podcast', value: inr(podTotal), tone: 'warn' });
+    return { key: 'revenue', title: 'Revenue', href: canCourseMoney ? '/admin/course-registrations' : '/admin/podcast-bookings', icon: IndianRupee,
+      main: inr(courseTotal + podTotal), mainLabel: 'total received', error: Boolean(cp?.error && pb?.error), stats, revenue: series };
+  })());
+
+  // Podcast offers: live discounts + how many bookings actually used one (price charged below the package's normal price)
+  if (can('podcast-studio')) jobs.push((async () => {
+    const [{ discounts, setupNeeded }, { data, error }] = await Promise.all([
+      getPodcastDiscounts(),
+      db.from('podcast_bookings').select('package_id, package_price_inr, payment_status'),
+    ]);
+    const base = new Map<string, number>(PODCAST_PACKAGES.map(p => [p.id, p.priceInr]));
+    const live = PODCAST_PACKAGES.map(p => discounts[p.id]).filter(d => d && d.is_active && d.discount_percent > 0);
+    const rows = ((data ?? []) as { package_id: string; package_price_inr: number | null; payment_status: string | null }[]).filter(r => r.payment_status !== 'failed');
+    let used = 0, saved = 0;
+    for (const r of rows) { const full = base.get(r.package_id); if (full && r.package_price_inr != null && r.package_price_inr < full) { used++; if (r.payment_status === 'paid') saved += full - r.package_price_inr; } }
+    return { key: 'offers', title: 'Podcast Offers', href: '/admin/podcast-offers', icon: Percent, main: used, mainLabel: used === 1 ? 'booking used an offer' : 'bookings used an offer',
+      error: setupNeeded || Boolean(error),
+      stats: [{ label: 'Active offers', value: `${live.length} / ${PODCAST_PACKAGES.length}`, tone: 'ok' }, { label: 'Highest', value: live.length ? `${Math.max(...live.map(d => d!.discount_percent))}% OFF` : 'None', tone: 'warn' }, { label: 'Customers saved', value: inr(saved) }],
+      split: [{ label: 'With offer', value: used, kind: 'good' }, { label: 'Full price', value: rows.length - used, kind: 'warning' }] };
   })());
 
   // Courses + Course registrations share course_payments
@@ -128,7 +176,8 @@ export default async function DashboardReport({ db, access }: { db: Db; access: 
   const all = (await Promise.all(jobs)).filter((c): c is Card => Boolean(c));
   // Courses first, Visitors last
   // Courses + Visitors side by side in the first row, then the rest
-  const cards = [...all.filter(c => c.key === 'courses'), ...all.filter(c => c.key === 'visitors'), ...all.filter(c => c.key !== 'courses' && c.key !== 'visitors')];
+  const first = ['revenue', 'courses', 'visitors'];
+  const cards = [...first.flatMap(k => all.filter(c => c.key === k)), ...all.filter(c => !first.includes(c.key))];
   const printed = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
   return (
@@ -138,11 +187,12 @@ export default async function DashboardReport({ db, access }: { db: Db; access: 
       </header>
       <div className={styles.grid}>
         {cards.map(c => (
-          <article key={c.key} className={`${styles.card} ${c.daily || c.list ? styles.wide : ''}`}>
+          <article key={c.key} className={`${styles.card} ${c.daily || c.list || c.revenue ? styles.wide : ''}`}>
             <a href={c.href} className={styles.cardTop}><span className={styles.ico}><c.icon size={18} /></span><h3>{c.title}</h3>{c.key === 'visitors' && <i className={styles.live} aria-label="live" />}<span className={styles.open}>Open ↗</span></a>
             {c.error ? <p className={styles.err}>Not set up yet — run the SQL setup.</p> : <>
               <div className={styles.main}><strong>{c.main}</strong><span>{c.mainLabel}</span></div>
               {c.stats.length > 0 && <ul className={styles.stats}>{c.stats.map(s => <li key={s.label} className={s.tone ? styles[s.tone] : undefined}><b>{s.value}</b><span>{s.label}</span></li>)}</ul>}
+              {c.revenue && <RevenueBars data={c.revenue} />}
               {c.daily && c.daily.length > 0 && <DailyBars data={c.daily} />}
               {c.list && c.list.length > 0 && <CourseColumns rows={c.list} />}
               {c.split && <SegmentBar parts={c.split} />}
@@ -210,6 +260,38 @@ function DailyBars({ data }: { data: { day: string; visitors: number }[] }) {
         })}
       </div>
       <div className={styles.dAxis}><span>{label(data[0].day)}</span><span>Today</span></div>
+    </div>
+  );
+}
+
+/** Stacked monthly columns: course revenue (cyan) + podcast revenue (violet), rupee axis, legend underneath. */
+function RevenueBars({ data }: { data: { month: string; course: number; podcast: number }[] }) {
+  const max = Math.max(1, ...data.map(d => d.course + d.podcast));
+  const label = (m: string) => new Date(m + '-01T00:00:00').toLocaleDateString('en-IN', { month: 'short' });
+  const total = data.reduce((t, d) => t + d.course + d.podcast, 0);
+  return (
+    <div className={styles.rv}>
+      <div className={styles.rvChart}>
+        <div className={styles.rvAxis}>{[max, max / 2, 0].map((t, i) => <span key={i}>{inrShort(t)}</span>)}</div>
+        <div className={styles.rvPlot}>
+          <div className={styles.rvGrid}><i /><i /><i /></div>
+          <div className={styles.rvCols} role="img" aria-label={data.map(d => `${label(d.month)}: ${inr(d.course + d.podcast)}`).join(', ')}>
+            {data.map((d, i) => {
+              const sum = d.course + d.podcast, last = i === data.length - 1;
+              return <span key={d.month} className={`${styles.rvCol} ${last ? styles.rvNow : ''}`} tabIndex={0}>
+                {sum > 0 && <em style={{ bottom: `calc(${(sum / max) * 100}% + 4px)` }}>{inrShort(sum)}</em>}
+                <span className={styles.rvStack} style={{ height: `${(sum / max) * 100}%` }}>
+                  {d.podcast > 0 && <span className={styles.rvPod} style={{ flexGrow: d.podcast }} />}
+                  {d.course > 0 && <span className={styles.rvCourse} style={{ flexGrow: d.course }} />}
+                </span>
+                <span className={styles.tip}><b>{last ? 'This month' : label(d.month)}</b>Courses {inr(d.course)}<br />Podcast {inr(d.podcast)}</span>
+              </span>;
+            })}
+          </div>
+          <div className={styles.rvLabels}>{data.map((d, i) => <span key={d.month}>{i === data.length - 1 ? 'Now' : label(d.month)}</span>)}</div>
+        </div>
+      </div>
+      <ul className={styles.rvLegend}><li><i className={styles.rvCourse} />Courses</li><li><i className={styles.rvPod} />Podcast Studio</li>{total === 0 && <li className={styles.rvEmpty}>No paid payments in the last 6 months yet</li>}</ul>
     </div>
   );
 }

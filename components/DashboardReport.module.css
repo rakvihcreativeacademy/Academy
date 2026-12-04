@@ -123,3 +123,27 @@
 /* headroom so the count above the tallest column never runs into the Live / Upcoming pills */
 .cc { margin-top: 22px; }
 .stats { position: relative; z-index: 1; }
+
+/* ── revenue chart: stacked monthly columns (courses cyan + podcast violet) ── */
+.rv { display: grid; gap: 10px; margin-top: 22px; }
+.rvChart { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+.rvAxis { display: flex; flex-direction: column; justify-content: space-between; height: 170px; color: #8f8aaf; font-size: .7rem; text-align: right; font-variant-numeric: tabular-nums; }
+.rvPlot { position: relative; display: grid; grid-template-rows: 170px auto; }
+.rvGrid { position: absolute; left: 0; right: 0; top: 0; height: 170px; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.rvGrid i { height: 1px; background: #ffffff12; }
+.rvCols { position: relative; display: flex; align-items: flex-end; gap: 10px; height: 170px; border-bottom: 1px solid #ffffff26; }
+.rvCol { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; outline: none; }
+.rvStack { width: min(64%, 46px); display: flex; flex-direction: column; overflow: hidden; border-radius: 6px 6px 0 0; opacity: .7; transition: opacity .2s, filter .2s; }
+.rvNow .rvStack { opacity: 1; box-shadow: 0 0 18px -4px #8b5cffaa; }
+.rvCol:hover .rvStack, .rvCol:focus-visible .rvStack { opacity: 1; filter: brightness(1.15); }
+.rvCol:hover .tip, .rvCol:focus-visible .tip { display: block; }
+.rvCol em { position: absolute; font-style: normal; font-size: .72rem; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rvCourse { background: linear-gradient(180deg, #3ad6ff, #0aa5d0); }
+.rvPod { background: linear-gradient(180deg, #a98bff, #7b39fc); }
+.rvStack > span { min-height: 2px; }
+.rvLabels { display: flex; gap: 10px; padding-top: 6px; }
+.rvLabels span { flex: 1; color: #a7a3c2; font-size: .72rem; text-align: center; }
+.rvLegend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; color: #c9c4e6; font-size: .78rem; }
+.rvLegend li { display: inline-flex; align-items: center; gap: 7px; }
+.rvLegend i { width: 10px; height: 10px; border-radius: 3px; }
+.rvLegend .rvEmpty { color: #8f8aaf; }
