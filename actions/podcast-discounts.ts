@@ -35,7 +35,7 @@ export async function savePodcastDiscount(input: unknown): Promise<ActionResult>
   }
 
   try {
-    const { db } = await requireAdmin('podcast-studio');
+    const { db } = await requireAdmin('podcast-offers');
     const d = parsed.data;
     const active = d.is_active && d.discount_percent > 0;
     const { error } = await db.from('podcast_discounts').upsert(
@@ -71,7 +71,7 @@ export async function saveAllPodcastDiscounts(input: unknown): Promise<ActionRes
   }
 
   try {
-    const { db } = await requireAdmin('podcast-studio');
+    const { db } = await requireAdmin('podcast-offers');
     const d = parsed.data;
     const active = d.is_active && d.discount_percent > 0;
     const now = new Date().toISOString();

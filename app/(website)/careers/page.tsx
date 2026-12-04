@@ -7,7 +7,7 @@ import { getPageContent } from '@/lib/cms/server';
 
 export const metadata = pageMeta({ title: 'Career Paths After Our Creative Courses', path: '/careers', description: 'Explore roles in editing, cinematography, photography, film and content creation, and the career support RAKVIH Digital offers students.' });
 // Cached and refreshed on publish (revalidatePath) or every 5 minutes.
-export const revalidate = 300;
+export const revalidate = 3600;
 
 /** Careers: the banner (text from the admin panel) and a contact form that opens WhatsApp. */
 export default async function Page() {

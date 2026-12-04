@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Award, Calendar, Users, X } from 'lucide-react';
 import Link from '@/components/SiteLink';
 import { fontVars, heroFontVars } from '@/lib/fonts';
@@ -8,10 +9,58 @@ import styles from './LiveCoursePopup.module.css';
 
 const dismissalKey = 'rk-live-course-dismissed-until';
 const POPUP_INTERVAL_MS = 3 * 60 * 1000; // 3 minutes
+const FORM_QUIET_MS = 60 * 1000; // never interrupt within 60s of typing/interacting in any form
+const SUPPRESSED_ROUTE_RE = /^\/(courses\/[^/]+|admissions|login|register)(\/|$)/;
+
+function isUserBusyInFormOrModal(lastFormInteractionAt: number) {
+  if (Date.now() - lastFormInteractionAt < FORM_QUIET_MS) return true;
+
+  // Never interrupt if any dialog, checkout modal, auth modal, course gate, or Razorpay overlay is open.
+  if (document.documentElement.classList.contains('rk-auth-open')) return true;
+  if (
+    document.querySelector(
+      '[role="dialog"], [aria-modal="true"], .pm-pay-backdrop, .pm-pay-modal, .razorpay-container, [data-course-gate], .pm-student-auth[open]',
+    )
+  ) {
+    return true;
+  }
+
+  // Never interrupt if focus is inside any form input, select, textarea, or editable field.
+  const active = document.activeElement as HTMLElement | null;
+  if (active) {
+    const tag = active.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active.isContentEditable) return true;
+    if (active.closest('form')) return true;
+  }
+
+  return false;
+}
 
 export default function LiveCoursePopup() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const dismissedUntil = useRef(0);
+  const lastFormInteractionAt = useRef(0);
+
+  // Track any typing or focus inside forms so the promo popup never interrupts registration or checkout.
+  useEffect(() => {
+    const markFormActivity = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      const tag = target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable || target.closest('form')) {
+        lastFormInteractionAt.current = Date.now();
+      }
+    };
+    document.addEventListener('focusin', markFormActivity, true);
+    document.addEventListener('input', markFormActivity, true);
+    document.addEventListener('change', markFormActivity, true);
+    return () => {
+      document.removeEventListener('focusin', markFormActivity, true);
+      document.removeEventListener('input', markFormActivity, true);
+      document.removeEventListener('change', markFormActivity, true);
+    };
+  }, []);
 
   const setCooldown = () => {
     dismissedUntil.current = Date.now() + POPUP_INTERVAL_MS;
@@ -21,20 +70,30 @@ export default function LiveCoursePopup() {
   };
 
   useEffect(() => {
+    const currentPath = pathname || location.pathname;
+    if (SUPPRESSED_ROUTE_RE.test(currentPath)) {
+      setOpen(false);
+      return;
+    }
     if (open) return;
 
     let timer: number;
     function schedule() {
+      const pathNow = pathname || location.pathname;
+      if (SUPPRESSED_ROUTE_RE.test(pathNow)) return;
+
       let until = dismissedUntil.current;
       try {
         until = Math.max(until, Number(localStorage.getItem(dismissalKey)) || 0);
       } catch { /* The in-memory timer still works. */ }
 
       const delay = until - Date.now();
-      if (/^\/courses\/[^/]+/.test(location.pathname)) return; // the course page already shows this course
-      if (document.querySelector('[data-course-gate]')) return; // the register-to-view popup is showing instead
-      if (delay > 0 || document.querySelector('.pm-student-auth[open]')) {
-        timer = window.setTimeout(schedule, delay > 0 ? delay : 500);
+      if (delay > 0) {
+        timer = window.setTimeout(schedule, delay);
+        return;
+      }
+      if (isUserBusyInFormOrModal(lastFormInteractionAt.current)) {
+        timer = window.setTimeout(schedule, 3000);
         return;
       }
       setCooldown();
@@ -43,7 +102,7 @@ export default function LiveCoursePopup() {
 
     timer = window.setTimeout(schedule, 450);
     return () => window.clearTimeout(timer);
-  }, [open]);
+  }, [open, pathname]);
 
   const close = () => {
     setCooldown();

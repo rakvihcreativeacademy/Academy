@@ -18,7 +18,7 @@ const stages = [
   { t: 'Admin review & portal access', d: 'Our admissions team reviews your details, approves your seat, and sets up your student login.' },
 ];
 
-export const revalidate = 300;
+export const revalidate = 3600;
 export default async function Admissions() {
   const [offering, courseDoc] = await Promise.all([
     getVideoEditingOffering(),

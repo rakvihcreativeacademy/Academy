@@ -8,11 +8,11 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Podcast Offers & Discounts' };
 
 export default async function PodcastOffersPage() {
-  const { access } = await requirePageAccess('podcast-studio', '/admin/podcast-offers');
+  const { access } = await requirePageAccess('podcast-offers', '/admin/podcast-offers');
   const { discounts, setupNeeded } = await getPodcastDiscounts();
 
   return (
-    <ReadOnlyProvider readOnly={!canEdit(access, 'podcast-studio')}>
+    <ReadOnlyProvider readOnly={!canEdit(access, 'podcast-offers')}>
       <AdminPodcastOffers initialDiscounts={discounts} setupNeeded={setupNeeded} />
     </ReadOnlyProvider>
   );

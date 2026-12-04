@@ -92,7 +92,7 @@ export default function Masthead() {
     const onOpen = (e: Event) => openAuth((e as CustomEvent).detail === 'login' ? 'login' : 'register');
     window.addEventListener('rk:open-auth', onOpen);
     return () => window.removeEventListener('rk:open-auth', onOpen);
-  });
+  }, []);
 
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [student, setStudent] = useState<LoggedInStudent | null>(null);
@@ -132,14 +132,14 @@ export default function Masthead() {
   const active = (href: string) => href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
   const moreActive = moreOpen || BOTTOM_MORE.some(item => active(item.href));
 
-  // Detect signed-in student via Supabase auth and stay synced across login/logout
+  // Detect signed-in student via Supabase auth (instant local session check, zero network delay) and stay synced across login/logout
   useEffect(() => {
     if (!configured) return;
     let activeFlag = true;
     const supabase = createClient();
 
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      if (activeFlag) setStudent(toStudent(user));
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (activeFlag) setStudent(toStudent(session?.user ?? null));
     }).catch(() => {
       if (activeFlag) setStudent(null);
     });

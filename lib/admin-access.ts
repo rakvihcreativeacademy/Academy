@@ -1,19 +1,23 @@
-/** Admin sections a sub-admin can be given. Keys must match supabase/008_sub_admins.sql. */
+/** Active admin sidebar tabs a sub-admin can be given (all sidebar tabs except Team & access). */
 export const ADMIN_SECTIONS = [
   { key: 'dashboard', label: 'Dashboard', hint: 'Today’s report: counts and charts for their sections' },
   { key: 'visitors', label: 'Visitors', hint: 'Live website traffic and page views' },
   { key: 'courses', label: 'Courses', hint: 'Courses page, curriculum and the course fee' },
+  { key: 'notify-requests', label: 'Notify Requests', hint: 'Upcoming course notification sign-ups' },
   { key: 'registrations', label: 'Course Registrations', hint: 'Enrolments, payments and Aadhaar documents' },
-  { key: 'students', label: 'Students', hint: 'Approved students and their details' },
+  { key: 'students', label: 'Website Registrations', hint: 'Registered students and their account details' },
   { key: 'video-feeds', label: 'Video Feeds', hint: 'Videos shown on the website' },
-  { key: 'podcast-studio', label: 'Podcast Studio', hint: 'Podcast Studio page & bookings' },
-  { key: 'production', label: 'Production', hint: 'Production page' },
-  { key: 'student-work', label: 'Student Work', hint: 'Student projects and the showcase page' },
-  { key: 'careers', label: 'Careers', hint: 'Careers page' },
-  { key: 'enquiries', label: 'Enquiries', hint: 'Admission, studio and production enquiries' },
+  { key: 'podcast-studio', label: 'Podcast Bookings', hint: 'Podcast Studio slot bookings and payments' },
+  { key: 'podcast-offers', label: 'Podcast Offers', hint: 'Podcast Studio package discounts and offers' },
+  { key: 'careers', label: 'Career Enquiries', hint: 'Career enquiries and applications' },
+  { key: 'enquiries', label: 'Enquiries', hint: 'Admission, studio and general enquiries' },
 ] as const;
 
-export type AdminSection = typeof ADMIN_SECTIONS[number]['key'];
+/** Hidden legacy sections kept for backwards compatibility with older routes/rows. */
+const LEGACY_SECTIONS = ['production', 'student-work'] as const;
+
+export type ActiveAdminSection = typeof ADMIN_SECTIONS[number]['key'];
+export type AdminSection = ActiveAdminSection | typeof LEGACY_SECTIONS[number];
 export type AdminRole = 'owner' | 'sub_admin';
 /** permissions = sections they can open; edit = sections they can also change (subset). */
 export type AdminAccess = { role: AdminRole; permissions: AdminSection[]; edit: AdminSection[] };
@@ -22,7 +26,10 @@ export type AdminAccess = { role: AdminRole; permissions: AdminSection[]; edit: 
 export const VIEW_ONLY_SECTIONS: AdminSection[] = ['dashboard', 'visitors'];
 export const isViewOnly = (k: AdminSection) => VIEW_ONLY_SECTIONS.includes(k);
 
-export const SECTION_KEYS = ADMIN_SECTIONS.map(s => s.key) as AdminSection[];
+export const SECTION_KEYS = [
+  ...ADMIN_SECTIONS.map(s => s.key),
+  ...LEGACY_SECTIONS,
+] as AdminSection[];
 
 export function isSection(v: string): v is AdminSection {
   return (SECTION_KEYS as string[]).includes(v);

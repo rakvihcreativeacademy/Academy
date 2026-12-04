@@ -15,7 +15,7 @@ import { abs, breadcrumbSchema, faqSchema, pageMeta } from '@/lib/seo';
 import styles from './course.module.css';
 
 // Public course pages (search engines can read them). The detailed day-by-day syllabus stays for logged-in students.
-export const revalidate = 300;
+export const revalidate = 3600;
 export const dynamicParams = false;
 export function generateStaticParams() { return courses.map(c => ({ slug: c.slug })); }
 

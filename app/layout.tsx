@@ -26,10 +26,18 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
   // No alternates.canonical here: every page sets its own, otherwise all pages would point at the home page.
+  verification: {
+    google: 'TFdRxG5lUUNLvteiT0HPNpEj8JqZ3DNmwpMj1Y9BMOw',
+  },
   icons: {
-    icon: '/icons.png?v=4',
-    shortcut: '/icons.png?v=4',
-    apple: '/icons.png?v=4',
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
+      { url: '/favicon-192x192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
 };
 

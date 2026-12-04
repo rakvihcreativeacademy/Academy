@@ -28,7 +28,7 @@ export function organizationSchema() {
     '@id': `${siteUrl}/#organization`,
     name: site.name,
     url: siteUrl,
-    logo: abs('/brand/rakvih-mark.png'),
+    logo: abs('/favicon-192x192.png'),
     email: site.email,
     telephone: site.whatsappDisplay,
     address: address(),

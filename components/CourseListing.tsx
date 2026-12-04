@@ -289,7 +289,7 @@ export default function CourseListing({
             const canPay = isLive && isVideoEditing && videoEditingOffering.is_live && videoEditingOffering.enrollments_enabled;
 
             return <article id={id} key={id} className={'pm-spread' + (isLive ? ' is-live-course' : '')}>
-              <figure className="pm-plate" data-v>
+              <figure className="pm-plate" data-v data-shown="">
                 <div className="pm-plate-img">{item.image ? <img src={item.image} alt={item.title} loading="lazy" /> : null}</div>
                 <figcaption>
                   <span>Programme {String(i + 1).padStart(2, '0')}</span>
@@ -333,7 +333,7 @@ export default function CourseListing({
                 {details.length > 0 && (!isVideoEditing || browserLoggedIn) && (
                   <>
                     <p className="pm-label" style={{ marginTop: 10 }}>What you’ll learn</p>
-                    <ul className="pm-modules" data-v>{details.map((d, j) => (
+                    <ul className="pm-modules" data-v data-shown="">{details.map((d, j) => (
                       <li key={j} style={{ '--k': j } as React.CSSProperties}>
                         <ModuleIcon label={d} />
                         <span>{d}</span>
