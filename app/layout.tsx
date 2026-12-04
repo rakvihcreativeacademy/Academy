@@ -26,6 +26,9 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
   // No alternates.canonical here: every page sets its own, otherwise all pages would point at the home page.
+  verification: {
+    google: 'TFdRxG5lUUNLvteiT0HPNpEj8JqZ3DNmwpMj1Y9BMOw',
+  },
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
