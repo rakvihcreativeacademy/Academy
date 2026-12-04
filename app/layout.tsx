@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   verification: {
     google: 'TFdRxG5lUUNLvteiT0HPNpEj8JqZ3DNmwpMj1Y9BMOw',
   },
-  icons: {
+  icons: 
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
       { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
