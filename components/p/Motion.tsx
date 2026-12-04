@@ -37,11 +37,11 @@ export default function Motion() {
 
     const cleanups: (() => void)[] = [];
 
-    /* reveals */
+    /* reveals (including dynamically mounted client components) */
     const show = (el: Element) => el.setAttribute('data-shown', '');
-    const pending = Array.from(document.querySelectorAll('[data-v]:not([data-shown])'));
-    if (reduce || !('IntersectionObserver' in window)) pending.forEach(show);
-    else {
+    if (reduce || !('IntersectionObserver' in window)) {
+      document.querySelectorAll('[data-v]:not([data-shown])').forEach(show);
+    } else {
       const io = new IntersectionObserver(
         es =>
           es.forEach(e => {
@@ -52,8 +52,25 @@ export default function Motion() {
           }),
         { rootMargin: '0px 0px -4% 0px', threshold: 0.05 },
       );
-      pending.forEach(el => io.observe(el));
-      cleanups.push(() => io.disconnect());
+      const observePending = (container: ParentNode) => {
+        if (container instanceof Element && container.matches('[data-v]:not([data-shown])')) {
+          io.observe(container);
+        }
+        container.querySelectorAll('[data-v]:not([data-shown])').forEach(el => io.observe(el));
+      };
+      observePending(document);
+      const mo = new MutationObserver(mutations => {
+        for (const m of mutations) {
+          for (const node of m.addedNodes) {
+            if (node instanceof Element) observePending(node);
+          }
+        }
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+      cleanups.push(() => {
+        mo.disconnect();
+        io.disconnect();
+      });
     }
 
     /* scroll-linked: header glass, progress, parallax */

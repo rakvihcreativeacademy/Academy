@@ -23,10 +23,13 @@ export type UpcomingCourseCard = {
  * instead of forcing dynamic SSR on every visit.
  */
 export default function UpcomingCoursesSection({ courses }: { courses: UpcomingCourseCard[] }) {
-  const [signedIn, setSignedIn] = useState(false);
+  const [signedIn, setSignedIn] = useState<boolean | null>(() => (configured ? null : false));
 
   useEffect(() => {
-    if (!configured) return;
+    if (!configured) {
+      setSignedIn(false);
+      return;
+    }
     let active = true;
     const supabase = createClient();
 
@@ -50,6 +53,10 @@ export default function UpcomingCoursesSection({ courses }: { courses: UpcomingC
       subscription.unsubscribe();
     };
   }, []);
+
+  if (signedIn === null) {
+    return <section id="courses" className={styles.list} style={{ minHeight: '60vh' }} aria-busy="true" />;
+  }
 
   if (!signedIn) {
     return <CourseGate what="upcoming courses" count={courses.length} />;

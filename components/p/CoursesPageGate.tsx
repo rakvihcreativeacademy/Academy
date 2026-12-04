@@ -20,10 +20,13 @@ export default function CoursesPageGate({
   videoEditingOffering?: CourseOffering;
   count: number;
 }) {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(() => (configured ? null : false));
 
   useEffect(() => {
-    if (!configured) return;
+    if (!configured) {
+      setIsLoggedIn(false);
+      return;
+    }
     let active = true;
     const supabase = createClient();
 
@@ -47,6 +50,10 @@ export default function CoursesPageGate({
       subscription.unsubscribe();
     };
   }, []);
+
+  if (isLoggedIn === null) {
+    return <section className="pm-sec pm-paper" id="course-list" style={{ minHeight: '60vh' }} aria-busy="true" />;
+  }
 
   if (!isLoggedIn) {
     return <CourseGate what="courses" count={count} />;

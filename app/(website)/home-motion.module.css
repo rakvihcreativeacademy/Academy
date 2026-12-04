@@ -936,7 +936,7 @@ main > .sec:nth-of-type(even)::after { bottom: -140px; left: -120px; background:
 .creatingIntro { max-width: 59ch; margin: 14px auto 30px; color: var(--muted); line-height: 1.6; text-align: center; }
 .creatingGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 20px); }
 .creatingCard { overflow: hidden; border: 1px solid var(--line-2); border-radius: 18px; background: var(--card-2); }
-.creatingCard > img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.creatingCard > img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: center 38%; }
 .creatingCard > div { padding: clamp(15px, 1.8vw, 24px); }
 .creatingCard h3 { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 1.3rem; }
 .creatingCard h3 svg { flex: none; color: var(--neon); }

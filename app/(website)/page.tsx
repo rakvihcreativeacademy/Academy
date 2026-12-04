@@ -229,7 +229,7 @@ export default async function Home() {
           <div className={styles.creatingGrid}>
             {editingSkills.map(({ key, icon: Icon, title, text }) => (
               <article key={key} className={styles.creatingCard}>
-                <img src={`/images/banners/creating-${key}.jpg`} alt="" width={1536} height={1024} loading="lazy" decoding="async" />
+                <img src={`/images/banners/creating-${key}-v2.jpg`} alt="" width={1536} height={1024} loading="lazy" decoding="async" />
                 <div>
                   <h3><Icon size={19} aria-hidden="true" />{title}</h3>
                   <p>{text}</p>
