@@ -1,19 +1,17 @@
 import { pageMeta } from '@/lib/seo';
 import type { CSSProperties } from 'react';
 import {
-  ArrowRight, ArrowUpRight, Award, AudioLines, CalendarDays, Clapperboard, Film, MonitorPlay,
-  Palette, Play, Scissors, Smartphone, UserCheck,
+  ArrowUpRight, Award, AudioLines, CalendarDays, Clapperboard, Film, MonitorPlay,
+  Palette, Scissors, Smartphone, UserCheck,
 } from 'lucide-react';
 import { fontVars, heroFontVars } from '@/lib/fonts';
 import Link from '@/components/SiteLink';
-import HomeCoursesCta from '@/components/p/HomeCoursesCta';
+import HomeCoursesSection from '@/components/p/HomeCoursesSection';
 import HomeHeroVideo from '@/components/p/HomeHeroVideo';
 import HomePlanJoinButton from '@/components/p/HomePlanJoinButton';
 import NotifyButton from '@/components/p/NotifyButton';
 import ScrollToSectionButton from '@/components/p/ScrollToSectionButton';
-import { configured } from '@/lib/supabase/config';
-import { createClient } from '@/lib/supabase/server';
-import CourseRail, { type RailCourse } from '@/components/p/CourseRail';
+import type { RailCourse } from '@/components/p/CourseRail';
 import { getPageContent } from '@/lib/cms/server';
 import { isCourseEnabled, resolveCourseStatus } from '@/lib/cms/schema';
 import { formatInr } from '@/lib/payments';
@@ -22,6 +20,9 @@ import EditingImagePreview from './EditingImagePreview';
 import styles from './home-motion.module.css';
 
 export const metadata = pageMeta({ title: 'Video Editing Course in Bengaluru | RAKVIH Digital', absoluteTitle: true, path: '/', description: '45-day Adobe Premiere Pro video editing course in Bengaluru with live project training and a certificate. Also: podcast studio and video production.' });
+
+// Statically cached at the edge and refreshed on admin publish or every 5 minutes.
+export const revalidate = 3600;
 
 
 /** Shared section header: yellow pill label, big heading, short description. */
@@ -92,11 +93,6 @@ const editingSkills = [
 
 export default async function Home() {
   const [catalogue, offering] = await Promise.all([getPageContent('courses'), getVideoEditingOffering()]);
-  // the full course list on the home page is only for signed-in students
-  let signedIn = false;
-  if (configured) {
-    try { const db = await createClient(); signedIn = Boolean((await db.auth.getUser()).data.user); } catch { signedIn = false; }
-  }
   const course = catalogue.sections.flatMap(section => section.items)
     .find(item => item.slug === offering.slug && isCourseEnabled(item));
   const canJoin = Boolean(course && resolveCourseStatus(course) === 'live' && offering.is_live && offering.enrollments_enabled);
@@ -165,18 +161,7 @@ export default async function Home() {
         </div>
       </section>
 
-      {signedIn && <>
-      {/* ── Courses: horizontal neon poster rail ───────────────── */}
-      <section className={`${styles.sec} ${styles.coursesSec}`} aria-labelledby="courses-title" data-media>
-        <div className="pm-wrap">
-          <Head id="courses-title" className={`${styles.headStack} ${styles.headGlow}`} center eyebrow={`${scrollCourses.length} courses · live & upcoming`} title="The right course for any story." text="Professional training across editing, camera, photography, film and more. Start with our live course, and see what's coming next.">
-            <Link className={styles.textLink} href="/courses">View all courses <ArrowRight size={16} /></Link>
-          </Head>
-          <CourseRail courses={scrollCourses} />
-        </div>
-      </section>
-      </>}
-      {!signedIn && <HomeCoursesCta count={scrollCourses.length} />}
+      <HomeCoursesSection courses={scrollCourses} />
 
       {/* ── 45-days Video Editing course (middle of the page) ─── */}
       <section id="course-plan" className={`${styles.sec} ${styles.secB}`} aria-labelledby="course-title" data-media>

@@ -14,7 +14,7 @@ import { fontVars, heroFontVars } from '@/lib/fonts';
 export const metadata = pageMeta({ title: 'Podcast Studio in Bengaluru', path: '/podcast-studio', description: 'Book an acoustically treated podcast studio in Bengaluru: multi-camera video, pro microphones, transparent packages and full episode production.' });
 
 // Cached and refreshed on publish (revalidatePath) or every 5 minutes.
-export const revalidate = 300;
+export const revalidate = 3600;
 
 const jumps: HeroJump[] = [
   { id: 'workflow', label: 'Studio Workflow' },

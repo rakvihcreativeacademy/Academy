@@ -1142,16 +1142,7 @@ html.pm-leaving .pm-site :is(.pm-foot,.wa-fab){opacity:.3;transition:opacity .35
 .pm-grid:has(.has-bg) .pm-cell{border:0!important;border-radius:16px;overflow:hidden}
 
 /* ════════ v8 ════════ */
-/* native page transitions (Safari 18.2+, Chrome 126+): the old page stays fully visible until the new one is ready,
-   then they cross-fade; the header is its own layer so it never flickers */
-@view-transition{navigation:auto}
-.pm-head{view-transition-name:pm-head}
-::view-transition-old(root){animation:pm-vt-out .32s cubic-bezier(.4,0,1,1) both}
-::view-transition-new(root){animation:pm-vt-in .55s cubic-bezier(0,0,.2,1) both}
-::view-transition-group(pm-head){animation:none}
-@keyframes pm-vt-out{to{opacity:0;transform:translateY(-12px)}}
-@keyframes pm-vt-in{from{opacity:0;transform:translateY(16px)}}
-@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+/* Instant page transitions without cross-document view-transition blocking */
 .pm-site main{animation:none}
 html.pm-leaving .pm-site main,html.pm-leaving .pm-site :is(.pm-foot,.wa-fab){opacity:1!important;translate:none!important}
 

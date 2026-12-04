@@ -1,5 +1,6 @@
 'use client';
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 
 const KEY = 'rk-vid';
 function visitorId() {
@@ -10,21 +11,29 @@ function visitorId() {
   } catch { return null; } // storage blocked: don't count
 }
 
-/** Anonymous visit counter: one ping per page view, then a heartbeat every 45s while the tab is visible. */
+/**
+ * Anonymous visit counter: one single deferred ping per page view (no 45s heartbeat or tab-switch pings),
+ * keeping /admin/visitors accurate while protecting Vercel Function Invocations and Fluid Active CPU.
+ */
 export default function VisitTracker() {
+  const pathname = usePathname();
+
   useEffect(() => {
     if ((navigator as Navigator & { webdriver?: boolean }).webdriver) return;
     const v = visitorId();
     if (!v) return;
-    const send = (view: boolean) => fetch('/api/track', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-      body: JSON.stringify({ v, p: location.pathname, view }),
-    }).catch(() => {});
-    send(true);
-    const t = window.setInterval(() => { if (document.visibilityState === 'visible') send(false); }, 45000);
-    const onVis = () => { if (document.visibilityState === 'visible') send(false); };
-    document.addEventListener('visibilitychange', onVis);
-    return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVis); };
-  }, []);
+    const path = pathname || location.pathname;
+
+    const timer = window.setTimeout(() => {
+      fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({ v, p: path, view: true }),
+      }).catch(() => {});
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, [pathname]);
   return null;
 }

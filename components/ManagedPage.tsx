@@ -2,7 +2,7 @@ import Link from '@/components/SiteLink';
 import { ArrowUpRight, Mic } from 'lucide-react';
 import Banner from '@/components/v/Banner';
 import FormSection from '@/components/v/FormSection';
-import CourseListing from '@/components/CourseListing';
+import CoursesPageGate from '@/components/p/CoursesPageGate';
 import BrandCard from '@/components/BrandCard';
 import { getPageContent } from '@/lib/cms/server';
 import { defaultContent } from '@/lib/cms/defaults';
@@ -10,7 +10,6 @@ import { getVideoEditingOffering } from '@/lib/payments-server';
 import type { PageKey } from '@/lib/cms/schema';
 import { configured } from '@/lib/supabase/config';
 import { createPublicClient } from '@/lib/supabase/public';
-import { createClient as createServerClient } from '@/lib/supabase/server';
 import type { Project } from '@/lib/types';
 import { podcastImage, podcastItemImage } from '@/lib/podcast-images';
 import { itemImages } from '@/lib/item-images';
@@ -20,7 +19,6 @@ import ShootEdit from '@/components/p/ShootEdit';
 import PodcastConsole from '@/components/p/PodcastConsole';
 import NeonHero from '@/components/p/NeonHero';
 import NeonLoader from '@/components/p/NeonLoader';
-import CourseGate from '@/components/p/CourseGate';
 import NeonScene, { type SceneVariant } from '@/components/p/NeonScene';
 
 const labels = { courses: 'Courses', 'podcast-studio': 'Podcast Studio', production: 'Production', projects: 'Student Work', careers: 'Careers' };
@@ -45,16 +43,6 @@ export default async function ManagedPage({ page }: { page: PageKey }) {
   const doc = await getPageContent(page);
   const courseDoc = page === 'courses' ? doc : await getPageContent('courses');
   const videoEditingOffering = page === 'courses' ? await getVideoEditingOffering() : undefined;
-  let isLoggedIn = false;
-  if (page === 'courses' && configured) {
-    try {
-      const db = await createServerClient();
-      const { data: { user } } = await db.auth.getUser();
-      isLoggedIn = Boolean(user);
-    } catch {
-      isLoggedIn = false;
-    }
-  }
   const courseOptions = courseDoc.sections.flatMap(s => s.items.map(i => i.title));
   let projects: Project[] = [];
   if (page === 'projects' && configured) {
@@ -88,7 +76,7 @@ export default async function ManagedPage({ page }: { page: PageKey }) {
         lede={b.description}
         image={neonHero[page]!.image}
         visual={page === 'podcast-studio' ? <NeonLoader variant="waveform" /> : neonHero[page]!.scene ? <NeonScene variant={neonHero[page]!.scene!} /> : undefined}
-        jumps={page === 'courses' && !isLoggedIn ? [] : chapters}
+        jumps={page === 'courses' ? [] : chapters}
         noWaves={page === 'podcast-studio'}
       >
         {b.button_label && b.button_link && <Link className="pm-btn" href={b.button_link}>{b.button_label}<ArrowUpRight size={15} /></Link>}
@@ -105,9 +93,9 @@ export default async function ManagedPage({ page }: { page: PageKey }) {
 
     {page === 'production' && <ShootEdit label="On set" variant="production" />}
 
-    {page === 'courses' ? (isLoggedIn
-      ? <CourseListing sections={doc.sections} videoEditingOffering={videoEditingOffering} isLoggedIn={isLoggedIn} />
-      : <CourseGate what="courses" count={chapters.length} />) : doc.sections.map((section, si) => {
+    {page === 'courses' ? (
+      <CoursesPageGate sections={doc.sections} videoEditingOffering={videoEditingOffering} count={chapters.length} />
+    ) : doc.sections.map((section, si) => {
       const tone = tones[si % tones.length];
       const dark = tone === 'pm-dark';
       const sectionItems = page === 'production' ? section.items.map(item => ({ ...item, image: productionItemImage(item.title, item.image) })) : section.items;

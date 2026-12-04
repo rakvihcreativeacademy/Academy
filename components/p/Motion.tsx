@@ -1,24 +1,39 @@
 'use client';
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 
 /*
- * Lean motion layer for the public site. Only toggles classes on change or writes transforms to
- * individual elements, so scrolling never restyles the whole document.
+ * Lean, route-aware motion layer for the public site.
+ *  - Syncs dark/neon theme & header media classes on client-side SPA navigations
  *  - [data-v] reveals (IntersectionObserver → data-shown)
  *  - html.scrolled (header glass), scroll progress bar, [data-parallax]
- *  - page changes are native (no interception); pages are warmed on hover so they open instantly.
+ *  - rAF-throttled card spotlight without layout thrashing
  */
 
-/** Sections that stay cinematic-dark in both themes (photographs, film, the 3D camera). */
 const MEDIA = '[data-media], .pm-hero-simple, .pm-hx, .pm-banner, .pm-se:not(.pm-st), .pm-prod, .ap-hero, .lg-visual';
+const DARK_NEON_RE = /^\/(courses|podcast-studio|upcoming|careers|contact|login|register|about|projects|admissions|privacy|terms)(\/|$)/;
+const NON_MEDIA_HDR_RE = /^\/(login|privacy|terms|dashboard|admin|auth)/;
 
 export default function Motion() {
+  const pathname = usePathname();
+
   useEffect(() => {
     const root = document.documentElement;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const ua = navigator.userAgent;
     const isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Android/i.test(ua);
     if (isSafari) root.classList.add('is-safari');
+
+    // Keep document theme & neon classes synced across fast client-side route transitions.
+    const currentPath = pathname || window.location.pathname;
+    const isDarkNeon = DARK_NEON_RE.test(currentPath);
+    root.setAttribute('data-theme', isDarkNeon ? 'dark' : 'light');
+    root.classList.toggle('neon', isDarkNeon);
+    root.classList.toggle('hdr-media', !NON_MEDIA_HDR_RE.test(currentPath));
+    const tc = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (tc) tc.setAttribute('content', isDarkNeon ? '#05040d' : '#f2efe6');
+    const cs = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+    if (cs) cs.setAttribute('content', isDarkNeon ? 'dark' : 'light');
 
     const cleanups: (() => void)[] = [];
 
@@ -35,7 +50,7 @@ export default function Motion() {
               io.unobserve(e.target);
             }
           }),
-        { rootMargin: '0px 0px -6% 0px', threshold: 0.08 },
+        { rootMargin: '0px 0px -4% 0px', threshold: 0.05 },
       );
       pending.forEach(el => io.observe(el));
       cleanups.push(() => io.disconnect());
@@ -59,7 +74,6 @@ export default function Motion() {
       cachedMaxScroll = Math.max(0, root.scrollHeight - cachedVh);
     };
 
-    // Invalidate spotlight rect cache on scroll/resize
     let activeSpotCard: HTMLElement | null = null;
     let activeSpotRect: DOMRect | null = null;
 
@@ -99,7 +113,7 @@ export default function Motion() {
       onScroll();
     };
     update();
-    const settle = [120, 450, 1000].map(ms =>
+    const settle = [120, 450].map(ms =>
       window.setTimeout(() => {
         refreshMetrics();
         update();
@@ -125,34 +139,8 @@ export default function Motion() {
       cancelAnimationFrame(raf);
     });
 
-    /* warm the next page on hover/touch so navigation is near-instant */
-    if (!reduce) {
-      const warmed = new Set<string>();
-      const warm = (e: Event) => {
-        const a = (e.target as Element | null)?.closest?.('a');
-        if (!a || a.target === '_blank') return;
-        const url = new URL(a.href, location.href);
-        if (url.origin !== location.origin || url.pathname.startsWith('/admin') || url.pathname === location.pathname) return;
-        const key = url.pathname + url.search;
-        if (warmed.has(key)) return;
-        warmed.add(key);
-        const l = document.createElement('link');
-        l.rel = 'prefetch';
-        l.href = key;
-        l.as = 'document';
-        document.head.appendChild(l);
-      };
-      document.addEventListener('pointerover', warm, { passive: true });
-      document.addEventListener('touchstart', warm, { passive: true });
-      cleanups.push(() => {
-        document.removeEventListener('pointerover', warm);
-        document.removeEventListener('touchstart', warm);
-      });
-    }
-
     root.classList.add('motion-ready');
 
-    // Spotlight: rAF-throttled + cached rect so pointermove never forces layout thrashing in Safari
     let spotRaf = 0;
     let spotX = 0;
     let spotY = 0;
@@ -190,7 +178,7 @@ export default function Motion() {
     });
 
     return () => cleanups.forEach(f => f());
-  }, []);
+  }, [pathname]);
 
   return <div className="scroll-progress" aria-hidden="true" />;
 }

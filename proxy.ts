@@ -4,16 +4,28 @@ import { supabaseFetch } from '@/lib/supabase/fetch';
 import { configured } from '@/lib/supabase/config';
 import { ADMIN_AUTH_COOKIE } from '@/lib/supabase/admin-cookie';
 
+/** Only routes that truly require server-side session refresh in middleware. */
+function needsServerAuthRefresh(pathname: string) {
+  return (
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/dashboard') ||
+    pathname.startsWith('/projects/new') ||
+    pathname.startsWith('/auth')
+  );
+}
+
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   if (!configured) return response;
 
-  const isAdminPath = request.nextUrl.pathname.startsWith('/admin');
+  const { pathname } = request.nextUrl;
+  if (!needsServerAuthRefresh(pathname)) return response;
+
+  const isAdminPath = pathname.startsWith('/admin');
   const cookies = request.cookies.getAll();
   const hasAuthCookie = cookies.some(({ name }) =>
     isAdminPath ? name.startsWith(ADMIN_AUTH_COOKIE) : name.startsWith('sb-'),
   );
-  // Skip remote Supabase auth refresh when no session cookie is present.
   if (!hasAuthCookie) return response;
 
   const client = createServerClient(
@@ -37,5 +49,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|webp)$).*)'],
+  matcher: ['/admin/:path*', '/dashboard/:path*', '/projects/new', '/auth/:path*'],
 };
