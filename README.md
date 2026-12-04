@@ -106,7 +106,7 @@ Every enquiry form (home, admissions, podcast studio, production, contact) valid
 
 ## Bright editorial design update
 
-The homepage uses custom-generated illustrations, warm paper tones, orange accents, an accessible course filter and responsive editorial layouts. All existing app, admin, enquiry and course routes are preserved. Generated assets live in `public/images/academy-filmmaking.png`, `public/images/academy-editing.png` and `public/images/academy-studio.png`. These are illustrative concepts, not photos of real academy facilities.
+The homepage uses custom-generated illustrations, warm paper tones, orange accents, an accessible course filter and responsive editorial layouts. All existing app, admin, enquiry and course routes are preserved. The generated images in `public/images/` are illustrative concepts, not photos of real academy facilities.
 
 Created using the built-in Imagegen tool. Prompts: (1) candid editorial photograph of three young adult Indian film students collaborating on a professional camera rig in a warm sunlit creative space; (2) premium empty podcast studio with caramel leather chairs, professional boom microphones, acoustic panels, olive walls and warm wood; (3) Indian woman video editor at a walnut desk with dual video timeline and grading monitors, warm daylight and natural materials. All prompts specify photorealism, natural proportions, no logos, no watermarks and landscape composition.
 
