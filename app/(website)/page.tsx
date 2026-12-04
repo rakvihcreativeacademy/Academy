@@ -123,10 +123,10 @@ export default async function Home() {
         <div className={`pm-wrap ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
             <h1 id="home-title" className={`${styles.heroTitle} ${styles.heroTitleMerged}`}>
-              Professional <em>Video Editing</em> &amp; <em>Podcast Studio</em>
+              <span className={styles.heroLine}>Professional <em>Video Editing</em> &amp;</span> <span className={styles.heroLine}><em>Podcast Studio</em></span>
             </h1>
             <p className={styles.heroSub}>
-              Learn Premiere Pro on a live project and earn a certificate. Record in our multi-camera studio in Bengaluru.
+              Learn Premiere Pro on a live project and earn a certificate. Record in our multi&#8209;camera studio in Bengaluru.
             </p>
             <div className={styles.heroBtns}>
               {canJoin

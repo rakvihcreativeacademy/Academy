@@ -1115,3 +1115,8 @@ main > .sec:nth-of-type(even)::after { bottom: -140px; left: -120px; background:
 @media (max-width: 760px) { .home .heroTitleMerged { margin-inline: auto; max-width: 16ch; font-size: clamp(1.6rem, 7.4vw, 2.1rem); } }
 /* phones: short merged paragraph uses the full width so it stays on 2 lines */
 @media (max-width: 760px) { .home .heroTitleMerged + .heroSub { max-width: none; margin-inline: auto; font-size: clamp(.8rem, 3.5vw, .92rem); } }
+/* merged headline: exactly 2 lines — "Professional Video Editing &" / "Podcast Studio" */
+.home .heroTitleMerged { max-width: none; text-wrap: wrap; }
+.heroLine { display: block; white-space: nowrap; }
+@media (max-width: 760px) { .home .heroTitleMerged { max-width: none; font-size: clamp(1.15rem, 6.2vw, 1.9rem); } }
+@media (max-width: 760px) { .home h1.heroTitleMerged.heroTitle { font-size: clamp(1.3rem, 6.6vw, 1.9rem) !important; } }
