@@ -2918,3 +2918,104 @@
   color: #86efac !important;
   font-weight: 650;
 }
+
+/* ── Mobile: comparison + GST tables fit the screen, every column visible (no sideways scroll) ── */
+@media (max-width: 720px) {
+  .compareTableScroll,
+  .gstTableScroll {
+    overflow-x: visible;
+    border-radius: 16px;
+  }
+  .compareTable,
+  .gstTable {
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .compareTable thead th,
+  .compareTable tbody th,
+  .compareTable tbody td,
+  .gstTable thead th,
+  .gstTable tbody td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    vertical-align: middle;
+    line-height: 1.25;
+  }
+
+  /* compare: 1 feature column + 5 plan columns */
+  .compareTable thead th,
+  .compareTable tbody th,
+  .compareTable tbody td {
+    padding: 9px 3px;
+    font-size: .64rem;
+  }
+  .compareTable thead th {
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: .62rem;
+  }
+  .compareTable thead th:first-child,
+  .compareTable tbody th {
+    position: static;
+    width: 24%;
+    padding-left: 8px;
+    box-shadow: none;
+    background: transparent;
+  }
+  .compareTable thead th:first-child {
+    background: none;
+  }
+  .compareTable thead th span {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    margin: 3px auto 0;
+    padding: 1px 4px;
+    font-size: .5rem;
+    letter-spacing: 0;
+  }
+  .comparePriceCell {
+    font-size: .66rem !important;
+  }
+  .compareStrike {
+    font-size: .56rem;
+  }
+  .compareYes {
+    gap: 0;
+    padding: 3px;
+    font-size: 0;
+  }
+
+  /* GST: 4 columns */
+  .gstTable thead th,
+  .gstTable tbody td {
+    padding: 10px 5px;
+    font-size: .7rem;
+  }
+  .gstTable thead th {
+    letter-spacing: .02em;
+    font-size: .6rem;
+  }
+  .gstTable thead th:first-child,
+  .gstTable tbody td:first-child {
+    width: 30%;
+    padding-left: 10px;
+  }
+  .gstTotalCell {
+    font-size: .74rem !important;
+  }
+  .gstOfferTag {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    margin: 4px 0 0;
+    padding: 1px 5px;
+    font-size: .52rem;
+  }
+  .tableStrike {
+    display: block;
+    margin: 0 0 2px;
+    font-size: .62rem;
+  }
+}
