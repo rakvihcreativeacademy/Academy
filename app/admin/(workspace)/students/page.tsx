@@ -1,4 +1,5 @@
 import { requirePageAccess } from '@/lib/cms/server';
+import { canEdit } from '@/lib/admin-access';
 import { configured } from '@/lib/supabase/config';
 import type { CoursePayment } from '@/lib/payments';
 import WebsiteRegistrations, { type Registrant } from '@/components/WebsiteRegistrations';
@@ -58,5 +59,5 @@ export default async function AdminStudentsPage() {
   const enrolledIds = new Set(payments.filter(p => p.approval_status === 'approved' && p.student_user_id).map(p => p.student_user_id as string));
   const registrants = await loadRegistrants(enrolledIds);
 
-  return <WebsiteRegistrations people={registrants.people} error={registrants.error} />;
+  return <WebsiteRegistrations people={registrants.people} error={registrants.error} canDelete={canEdit(admin.access, 'students')} />;
 }
