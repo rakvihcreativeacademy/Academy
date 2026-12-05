@@ -1,5 +1,6 @@
 'use client';
 import { useReadOnly } from '@/components/AdminReadOnly';
+import { useAdminConfirm } from '@/components/AdminConfirm';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { ExternalLink, Instagram, Pencil, Plus, Save, Trash2, X, Youtube } from 'lucide-react';
@@ -30,6 +31,7 @@ export default function AdminVideoFeeds({
   setupNeeded: boolean;
 }) {
   const ro = useReadOnly();
+  const confirmAction = useAdminConfirm();
   const [settings, setSettings] = useState<VideoFeedSettings>(initialSettings);
   const [items, setItems] = useState<VideoFeedItem[]>(initialItems);
   const [tab, setTab] = useState<VideoPlatform>('youtube');
@@ -116,6 +118,13 @@ export default function AdminVideoFeeds({
       toast.error(urlErr);
       return;
     }
+    const ok = await confirmAction({
+      title: 'Save video changes?',
+      message: `Are you sure you want to save your edits to "${editTitle.trim() || item.title}"?`,
+      confirmLabel: 'Yes, Save',
+      tone: 'primary',
+    });
+    if (!ok) return;
     setBusyId(item.id);
     try {
       const res = await updateVideoFeed(item.id, {
@@ -160,7 +169,13 @@ export default function AdminVideoFeeds({
   };
 
   const handleDelete = async (item: VideoFeedItem) => {
-    if (!confirm(`Delete "${item.title}" from Video Feeds?`)) return;
+    const ok = await confirmAction({
+      title: 'Delete video?',
+      message: `Are you sure you want to delete "${item.title}" from Video Feeds?`,
+      confirmLabel: 'Yes, Delete',
+      tone: 'danger',
+    });
+    if (!ok) return;
     setBusyId(item.id);
     try {
       const res = await deleteVideoFeed(item.id);

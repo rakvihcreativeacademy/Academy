@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { Check, Percent, Power, Save, Sparkles, Tag, TrendingDown } from 'lucide-react';
 import { useReadOnly } from '@/components/AdminReadOnly';
+import { useAdminConfirm } from '@/components/AdminConfirm';
 import { saveAllPodcastDiscounts, savePodcastDiscount } from '@/actions/podcast-discounts';
 import {
   applyPodcastDiscount,
@@ -66,6 +67,7 @@ export default function AdminPodcastOffers({
   setupNeeded: boolean;
 }) {
   const ro = useReadOnly();
+  const confirmAction = useAdminConfirm();
   const [saved, setSaved] = useState<PodcastDiscountMap>(initialDiscounts);
   const [drafts, setDrafts] = useState<DraftState>(() => buildInitialDrafts(initialDiscounts));
   const [bulkInput, setBulkInput] = useState<string>('20');
@@ -101,9 +103,20 @@ export default function AdminPodcastOffers({
     }));
   };
 
-  const handleSaveOne = (pkgId: PackageId) => {
+  const handleSaveOne = async (pkgId: PackageId) => {
     const d = drafts[pkgId];
     const pct = parsePercent(d.discount_input);
+    const pkgName = PODCAST_PACKAGES.find(p => p.id === pkgId)?.name || 'this package';
+    const willBeLive = d.is_active && pct > 0;
+    const ok = await confirmAction({
+      title: willBeLive ? 'Save package offer?' : 'Turn off package offer?',
+      message: willBeLive
+        ? `Are you sure you want to set ${pct}% OFF live on ${pkgName}?`
+        : `Are you sure you want to turn off the offer for ${pkgName}?`,
+      confirmLabel: willBeLive ? 'Yes, Save Offer' : 'Yes, Turn Off',
+      tone: willBeLive ? 'primary' : 'danger',
+    });
+    if (!ok) return;
     setSavingId(pkgId);
     start(async () => {
       const res = await savePodcastDiscount({
@@ -140,9 +153,19 @@ export default function AdminPodcastOffers({
     });
   };
 
-  const handleBulkApply = (active: boolean, pctOverride?: number) => {
+  const handleBulkApply = async (active: boolean, pctOverride?: number) => {
     const pct = active ? Math.min(90, Math.max(0, Math.round(pctOverride ?? bulkPercent))) : 0;
     const label = active ? bulkLabel.trim() : '';
+    const turningOn = active && pct > 0;
+    const ok = await confirmAction({
+      title: turningOn ? `Apply ${pct}% OFF to all packages?` : 'Turn off all podcast offers?',
+      message: turningOn
+        ? `Are you sure you want to apply ${pct}% OFF across all 5 Podcast Studio packages right now?`
+        : 'Are you sure you want to turn off all active Podcast Studio offers?',
+      confirmLabel: turningOn ? `Yes, Apply ${pct}% OFF` : 'Yes, Turn Off All',
+      tone: turningOn ? 'primary' : 'danger',
+    });
+    if (!ok) return;
     setSavingId('__bulk__');
     start(async () => {
       const res = await saveAllPodcastDiscounts({

@@ -1,6 +1,7 @@
 'use client';
 import { useId, useState, useTransition, type FormEvent } from 'react';
 import { Eye, KeyRound, Pencil, ShieldCheck, Trash2, UserPlus, Users } from 'lucide-react';
+import { useAdminConfirm } from '@/components/AdminConfirm';
 import { ADMIN_SECTIONS, isViewOnly, type AdminSection } from '@/lib/admin-access';
 import { createSubAdmin, removeSubAdmin, resetSubAdminPassword, updateSubAdminAccess } from '@/actions/team';
 import styles from './TeamManager.module.css';
@@ -43,6 +44,7 @@ function SectionPicker({ value, onChange }: { value: AccessMap; onChange: (v: Ac
 }
 
 function SubAdminCard({ admin, onNotice }: { admin: SubAdmin; onNotice: (n: Notice) => void }) {
+  const confirmAction = useAdminConfirm();
   const [perms, setPerms] = useState<AccessMap>(() => toMap(admin.permissions, admin.edit));
   const [pw, setPw] = useState('');
   const [showPw, setShowPw] = useState(false);
@@ -61,12 +63,28 @@ function SubAdminCard({ admin, onNotice }: { admin: SubAdmin; onNotice: (n: Noti
       </header>
       <SectionPicker value={perms} onChange={setPerms} />
       <div className={styles.actions}>
-        <button type="button" className={styles.primary} disabled={!dirty || pending} onClick={() => run(() => updateSubAdminAccess(admin.id, now.view, now.edit))}>
+        <button type="button" className={styles.primary} disabled={!dirty || pending} onClick={async () => {
+          const ok = await confirmAction({
+            title: 'Save access changes?',
+            message: `Are you sure you want to update section permissions for ${admin.name}?`,
+            confirmLabel: 'Yes, Save Access',
+            tone: 'primary',
+          });
+          if (ok) run(() => updateSubAdminAccess(admin.id, now.view, now.edit));
+        }}>
           <ShieldCheck size={16} /> Save access
         </button>
         <button type="button" className={styles.ghost} disabled={pending} onClick={() => setShowPw(v => !v)}><KeyRound size={16} /> Reset password</button>
         <button type="button" className={styles.danger} disabled={pending}
-          onClick={() => { if (confirm(`Remove ${admin.name}? Their login will be deleted.`)) run(() => removeSubAdmin(admin.id)); }}>
+          onClick={async () => {
+            const ok = await confirmAction({
+              title: 'Remove sub-admin?',
+              message: `Are you sure you want to remove ${admin.name}? Their admin login will be permanently deleted.`,
+              confirmLabel: 'Yes, Remove',
+              tone: 'danger',
+            });
+            if (ok) run(() => removeSubAdmin(admin.id));
+          }}>
           <Trash2 size={16} /> Remove
         </button>
       </div>

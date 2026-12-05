@@ -2,6 +2,7 @@
 import { useMemo, useState, useTransition } from 'react';
 import { CalendarPlus, GraduationCap, Search, Trash2, UserRound, Users } from 'lucide-react';
 import { toast } from 'sonner';
+import { useAdminConfirm } from '@/components/AdminConfirm';
 import { deleteWebsiteRegistrants } from '@/actions/students';
 import styles from './WebsiteRegistrations.module.css';
 
@@ -28,6 +29,7 @@ export default function WebsiteRegistrations({
   error?: string;
   canDelete?: boolean;
 }) {
+  const confirmAction = useAdminConfirm();
   const [people, setPeople] = useState<Registrant[]>(initialPeople);
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [q, setQ] = useState('');
@@ -80,15 +82,15 @@ export default function WebsiteRegistrations({
     });
   };
 
-  const handleDelete = (ids: string[], label: string) => {
+  const handleDelete = async (ids: string[], label: string) => {
     if (!canDelete || ids.length === 0) return;
-    if (
-      !window.confirm(
-        `Permanently delete ${label}? This removes their login account from Supabase Auth and cannot be undone.`,
-      )
-    ) {
-      return;
-    }
+    const ok = await confirmAction({
+      title: 'Delete website registration?',
+      message: `Are you sure you want to permanently delete ${label}? This removes their login account and cannot be undone.`,
+      confirmLabel: 'Yes, Delete',
+      tone: 'danger',
+    });
+    if (!ok) return;
 
     setDeletingId(ids.length === 1 ? ids[0] : '__bulk__');
     start(async () => {

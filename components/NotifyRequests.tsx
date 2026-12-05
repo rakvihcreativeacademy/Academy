@@ -3,6 +3,7 @@ import { useMemo, useState, useTransition } from 'react';
 import { BellRing, MessageCircle, Phone, Search, Trash2 } from 'lucide-react';
 import { deleteNotifyRequest, updateNotifyRequest } from '@/actions/notify';
 import { useReadOnly } from '@/components/AdminReadOnly';
+import { useAdminConfirm } from '@/components/AdminConfirm';
 import { ExportButtons } from '@/components/AdminTableKit';
 import { whatsappLink } from '@/lib/site';
 import styles from './WebsiteRegistrations.module.css';
@@ -16,6 +17,7 @@ const wa = (p: string) => { const d = p.replace(/\D/g, ''); return d.length === 
 /** Admin list of "Notify me" requests from the Upcoming page. */
 export default function NotifyRequests({ rows: initial, setupNeeded }: { rows: NotifyRequest[]; setupNeeded: boolean }) {
   const ro = useReadOnly();
+  const confirmAction = useAdminConfirm();
   const [rows, setRows] = useState(initial);
   const [q, setQ] = useState('');
   const [course, setCourse] = useState('all');
@@ -32,9 +34,18 @@ export default function NotifyRequests({ rows: initial, setupNeeded }: { rows: N
     const res = await updateNotifyRequest(r.id, { status });
     if (res.ok) setRows(x => x.map(y => y.id === r.id ? { ...y, status } : y)); else setMsg(res.error);
   });
-  const remove = (r: NotifyRequest) => { if (!confirm(`Delete the request from ${r.name}?`)) return; start(async () => {
-    const res = await deleteNotifyRequest(r.id); if (res.ok) setRows(x => x.filter(y => y.id !== r.id)); else setMsg(res.error);
-  }); };
+  const remove = async (r: NotifyRequest) => {
+    const ok = await confirmAction({
+      title: 'Delete notify request?',
+      message: `Are you sure you want to delete the notify request from ${r.name}?`,
+      confirmLabel: 'Yes, Delete',
+      tone: 'danger',
+    });
+    if (!ok) return;
+    start(async () => {
+      const res = await deleteNotifyRequest(r.id); if (res.ok) setRows(x => x.filter(y => y.id !== r.id)); else setMsg(res.error);
+    });
+  };
 
   return (
     <section className={styles.wrap} aria-labelledby="nr-title">

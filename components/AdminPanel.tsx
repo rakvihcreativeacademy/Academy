@@ -1,5 +1,6 @@
 "use client";
 import { useReadOnly } from '@/components/AdminReadOnly';
+import { useAdminConfirm } from '@/components/AdminConfirm';
 import { useMemo, useState, useTransition } from 'react';
 import Link from '@/components/SiteLink';
 import { toast } from 'sonner';
@@ -25,6 +26,7 @@ const csvCell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
 export default function AdminPanel({ email, enquiries, projects, signOut, initialTab='enquiries', embedded=false }: { initialTab?:'enquiries'|'projects'; embedded?:boolean; email: string; enquiries: Enquiry[]; projects: Project[]; signOut: () => Promise<void> }) {
   const ro = useReadOnly();
+  const confirmAction = useAdminConfirm();
   const [tab, setTab] = useState<'enquiries' | 'projects'>(initialTab);
   const [rows, setRows] = useState(enquiries);
   const [items, setItems] = useState(projects);
@@ -56,8 +58,14 @@ export default function AdminPanel({ email, enquiries, projects, signOut, initia
       if (!res.ok) { setRows(before); toast.error(res.error); } else toast.success('Saved');
     });
   }
-  function remove(r: Enquiry) {
-    if (!confirm(`Delete the enquiry from ${r.name}? This cannot be undone.`)) return;
+  async function remove(r: Enquiry) {
+    const ok = await confirmAction({
+      title: 'Delete enquiry?',
+      message: `Are you sure you want to delete the enquiry from ${r.name}? This cannot be undone.`,
+      confirmLabel: 'Yes, Delete',
+      tone: 'danger',
+    });
+    if (!ok) return;
     const before = rows;
     setRows(rs => rs.filter(x => x.id !== r.id));
     start(async () => { const res = await deleteEnquiry(r.id); if (!res.ok) { setRows(before); toast.error(res.error); } else toast.success('Enquiry deleted'); });
@@ -67,8 +75,14 @@ export default function AdminPanel({ email, enquiries, projects, signOut, initia
     setItems(ps => ps.map(x => x.id === p.id ? { ...x, status: s as Project['status'] } : x));
     start(async () => { const res = await setProjectStatus(p.id, s); if (!res.ok) { setItems(before); toast.error(res.error); } else toast.success(s === 'published' ? 'Published on the website' : 'Updated'); });
   }
-  function removeProject(p: Project) {
-    if (!confirm(`Delete “${p.title}”? This cannot be undone.`)) return;
+  async function removeProject(p: Project) {
+    const ok = await confirmAction({
+      title: 'Delete student project?',
+      message: `Are you sure you want to delete “${p.title}”? This cannot be undone.`,
+      confirmLabel: 'Yes, Delete',
+      tone: 'danger',
+    });
+    if (!ok) return;
     const before = items;
     setItems(ps => ps.filter(x => x.id !== p.id));
     start(async () => { const res = await adminDeleteProject(p.id); if (!res.ok) { setItems(before); toast.error(res.error); } else toast.success('Project deleted'); });

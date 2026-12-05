@@ -1,5 +1,6 @@
 'use client';
 import { useReadOnly } from '@/components/AdminReadOnly';
+import { useAdminConfirm } from '@/components/AdminConfirm';
 import { useMemo, useState, useTransition } from 'react';
 import { Briefcase, CalendarDays, CheckCircle2, MessageCircle, Phone, Search, Sparkles, Trash2 } from 'lucide-react';
 import { deleteCareerEnquiry, updateCareerEnquiry } from '@/actions/careers';
@@ -13,6 +14,7 @@ const fmt = (d: string) => new Date(d).toLocaleString('en-IN', { day: '2-digit',
 
 export default function CareerEnquiries({ rows: initial, setupNeeded }: { rows: CareerEnquiry[]; setupNeeded: boolean }) {
   const ro = useReadOnly();
+  const confirmAction = useAdminConfirm();
   const [rows, setRows] = useState(initial);
   const [q, setQ] = useState('');
   const [view, setView] = useState<'all' | CareerEnquiry['status']>('all');
@@ -25,9 +27,18 @@ export default function CareerEnquiries({ rows: initial, setupNeeded }: { rows: 
     const res = await updateCareerEnquiry(r.id, { status });
     if (res.ok) setRows(x => x.map(y => y.id === r.id ? { ...y, status } : y)); else setMsg(res.error);
   });
-  const remove = (r: CareerEnquiry) => { if (!confirm(`Delete the enquiry from ${r.name}?`)) return; start(async () => {
-    const res = await deleteCareerEnquiry(r.id); if (res.ok) setRows(x => x.filter(y => y.id !== r.id)); else setMsg(res.error);
-  }); };
+  const remove = async (r: CareerEnquiry) => {
+    const ok = await confirmAction({
+      title: 'Delete career enquiry?',
+      message: `Are you sure you want to delete the career enquiry from ${r.name}?`,
+      confirmLabel: 'Yes, Delete',
+      tone: 'danger',
+    });
+    if (!ok) return;
+    start(async () => {
+      const res = await deleteCareerEnquiry(r.id); if (res.ok) setRows(x => x.filter(y => y.id !== r.id)); else setMsg(res.error);
+    });
+  };
 
   return (
     <section className={styles.wrap} aria-labelledby="ce-title">

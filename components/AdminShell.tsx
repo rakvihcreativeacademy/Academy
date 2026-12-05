@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import Link from '@/components/SiteLink';
+import { AdminConfirmProvider } from '@/components/AdminConfirm';
 import { adminSignOut } from '@/actions/auth';
 import { canAccess, type AdminAccess, type AdminSection } from '@/lib/admin-access';
 import type { AdminNotification } from '@/lib/admin-notifications';
@@ -248,6 +249,7 @@ export default function AdminShell({
   );
 
   return (
+    <AdminConfirmProvider>
       <div className="workspace">
         <div className="adm-progress" aria-hidden="true" />
         <aside className="workspace-sidebar">{navigation}</aside>
@@ -286,5 +288,6 @@ export default function AdminShell({
         </dialog>
         <div className="workspace-content">{children}</div>
       </div>
+    </AdminConfirmProvider>
   );
 }

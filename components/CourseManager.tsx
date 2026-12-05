@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, BookOpen, Eye, EyeOff, GraduationCap, ImageOff, Layers, Pencil, Plus, Radio, Search, Trash2, X } from 'lucide-react';
 import { Field, ImageField } from '@/components/CmsFields';
+import { useAdminConfirm } from '@/components/AdminConfirm';
 import { isCourseEnabled, resolveCourseStatus, type CourseStatus, type PageContent } from '@/lib/cms/schema';
 import styles from './CourseManager.module.css';
 
@@ -18,6 +19,7 @@ const slugify = (t: string) => t.toLowerCase().replace(/&/g, 'and').replace(/[^a
 
 /** Admin → Courses: cards for every course, quick Live / Upcoming / On-Off controls, and a side panel to edit details. */
 export default function CourseManager({ doc, change, readOnly, connected, onUploadBusy }: Props) {
+  const confirmAction = useAdminConfirm();
   const [filter, setFilter] = useState<Filter>('all');
   const [q, setQ] = useState('');
   const [editing, setEditing] = useState<{ si: number; ii: number } | null>(null);
@@ -52,8 +54,15 @@ export default function CourseManager({ doc, change, readOnly, connected, onUplo
     change(d => { const list = d.sections[si].items; [list[ii], list[to]] = [list[to], list[ii]]; });
     setEditing({ si, ii: to });
   };
-  const remove = () => {
-    if (!editing || !cur || !confirm(`Remove "${cur.title || 'this course'}" ? It disappears from the website after you publish.`)) return;
+  const remove = async () => {
+    if (!editing || !cur) return;
+    const ok = await confirmAction({
+      title: 'Remove course?',
+      message: `Are you sure you want to remove "${cur.title || 'this course'}"? It will disappear from the website once you publish.`,
+      confirmLabel: 'Yes, Remove',
+      tone: 'danger',
+    });
+    if (!ok) return;
     const { si, ii } = editing; setEditing(null);
     change(d => { d.sections[si].items.splice(ii, 1); });
   };

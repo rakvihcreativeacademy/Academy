@@ -9,6 +9,7 @@ import {
 import { formatAadhaar, formatInr, type CourseOffering, type CoursePayment } from '@/lib/payments';
 import { whatsappLink } from '@/lib/site';
 import { AdminModal, ExportButtons, type ExportColumn } from '@/components/AdminTableKit';
+import { useAdminConfirm } from '@/components/AdminConfirm';
 import {
   saveVideoEditingOffering,
   updateCoursePayment,
@@ -46,6 +47,7 @@ export default function AdminPayments({
   setupNeeded: boolean;
 }) {
   const ro = useReadOnly();
+  const confirmAction = useAdminConfirm();
   const [priceInr, setPriceInr] = useState(String(initialOffering.price_inr));
   const [batchLabel, setBatchLabel] = useState(initialOffering.batch_label);
   const [durationLabel, setDurationLabel] = useState(initialOffering.duration_label);
@@ -101,6 +103,13 @@ export default function AdminPayments({
 
   const onSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
+    const ok = await confirmAction({
+      title: 'Save course fee settings?',
+      message: `Are you sure you want to update the course fee to ${formatInr(Number(priceInr) || initialOffering.price_inr)} and save these registration settings?`,
+      confirmLabel: 'Yes, Save Settings',
+      tone: 'primary',
+    });
+    if (!ok) return;
     setSavingSettings(true);
     setSettingsMsg(null);
     const res = await saveVideoEditingOffering({
@@ -146,6 +155,13 @@ export default function AdminPayments({
 
 
   const onApprove = async (p: CoursePayment) => {
+    const ok = await confirmAction({
+      title: 'Approve registration?',
+      message: `Are you sure you want to approve ${p.student_name}'s registration and mark payment as done?`,
+      confirmLabel: 'Yes, Approve',
+      tone: 'primary',
+    });
+    if (!ok) return;
     setBusyId(p.id);
     const res = await approveCourseRegistration(p.id, notesDraft[p.id]);
     setBusyId(null);
@@ -168,7 +184,13 @@ export default function AdminPayments({
   };
 
   const onReject = async (id: string) => {
-    if (!window.confirm('Mark this registration as Rejected?')) return;
+    const ok = await confirmAction({
+      title: 'Reject registration?',
+      message: 'Are you sure you want to mark this course registration as Rejected?',
+      confirmLabel: 'Yes, Reject',
+      tone: 'danger',
+    });
+    if (!ok) return;
     setBusyId(id);
     const res = await rejectCourseRegistration(id, notesDraft[id]);
     setBusyId(null);
@@ -181,7 +203,13 @@ export default function AdminPayments({
   };
 
   const onDelete = async (id: string) => {
-    if (!window.confirm('Delete this registration record permanently?')) return;
+    const ok = await confirmAction({
+      title: 'Delete registration?',
+      message: 'Are you sure you want to delete this registration record permanently? This cannot be undone.',
+      confirmLabel: 'Yes, Delete',
+      tone: 'danger',
+    });
+    if (!ok) return;
     setBusyId(id);
     const res = await deleteCoursePayment(id);
     setBusyId(null);

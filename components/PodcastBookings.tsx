@@ -28,6 +28,7 @@ import { openPodcastGstInvoice } from '@/lib/podcast-invoice';
 import { formatPackageInr } from '@/lib/podcast-studio';
 import { whatsappLink } from '@/lib/site';
 import { AdminModal, ExportButtons } from '@/components/AdminTableKit';
+import { useAdminConfirm } from '@/components/AdminConfirm';
 import styles from './WebsiteRegistrations.module.css';
 import own from './PodcastBookings.module.css';
 
@@ -107,6 +108,7 @@ export default function PodcastBookings({
   setupNeeded: boolean;
 }) {
   const ro = useReadOnly();
+  const confirmAction = useAdminConfirm();
   const [viewId, setViewId] = useState<string | null>(null);
   const [rows, setRows] = useState(initial);
   const [q, setQ] = useState('');
@@ -209,7 +211,14 @@ export default function PodcastBookings({
       }
     });
 
-  const approveBooking = (r: PodcastBooking) =>
+  const approveBooking = async (r: PodcastBooking) => {
+    const ok = await confirmAction({
+      title: 'Approve podcast booking?',
+      message: `Are you sure you want to confirm ${r.name}'s slot (${r.package_name}) and mark it as Paid?`,
+      confirmLabel: 'Yes, Approve',
+      tone: 'primary',
+    });
+    if (!ok) return;
     start(async () => {
       const res = await updatePodcastBooking(r.id, { payment_status: 'paid', status: 'confirmed' });
       if (res.ok) {
@@ -231,6 +240,7 @@ export default function PodcastBookings({
         toast.error(res.error);
       }
     });
+  };
 
   const saveAdminNotes = (r: PodcastBooking, admin_notes: string) => {
     if (admin_notes === (r.admin_notes ?? '')) return;
@@ -246,8 +256,14 @@ export default function PodcastBookings({
     });
   };
 
-  const remove = (r: PodcastBooking) => {
-    if (!confirm(`Delete the podcast booking from ${r.name}?`)) return;
+  const remove = async (r: PodcastBooking) => {
+    const ok = await confirmAction({
+      title: 'Delete podcast booking?',
+      message: `Are you sure you want to permanently delete the podcast booking from ${r.name}?`,
+      confirmLabel: 'Yes, Delete',
+      tone: 'danger',
+    });
+    if (!ok) return;
     start(async () => {
       const res = await deletePodcastBooking(r.id);
       if (res.ok) {
