@@ -24,9 +24,10 @@ export function applyPodcastDiscount(
   baseInr: number,
   discount?: PodcastDiscountRow | null,
 ): DiscountedPackagePrice {
+  const rawPct = discount ? Number(discount.discount_percent) : 0;
   const pct =
-    discount && discount.is_active && Number.isFinite(discount.discount_percent)
-      ? Math.min(90, Math.max(0, Math.round(discount.discount_percent)))
+    discount && discount.is_active && Number.isFinite(rawPct)
+      ? Math.min(90, Math.max(0, Math.round(rawPct)))
       : 0;
   if (pct <= 0) {
     return {

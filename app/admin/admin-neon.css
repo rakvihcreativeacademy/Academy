@@ -131,3 +131,7 @@ body:has(.admin-area) [data-sonner-toast]{background:#100d21!important;color:#de
 .cms-unsaved i{width:9px;height:9px;border-radius:50%;background:#e85fb8;box-shadow:0 0 10px #e85fb8}
 .cms-unsaved>div{display:flex;gap:8px}
 .cms-unsaved:not(#_),.cms-unsaved:not(#_)>span{color:#fff !important;opacity:1 !important;-webkit-text-fill-color:#fff !important}
+
+/* Live unread badge on the Notifications sidebar tab & mobile menu */
+.wa-notif-badge{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:linear-gradient(95deg,#34d399,#22d3ee);color:#04151a!important;-webkit-text-fill-color:#04151a!important;font-size:11px;font-weight:800;line-height:1;box-shadow:0 0 12px -2px rgba(52,211,153,.85)}
+.workspace-menu .wa-notif-badge{margin-left:4px}

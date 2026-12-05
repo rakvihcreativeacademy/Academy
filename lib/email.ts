@@ -367,3 +367,55 @@ export async function sendPaymentFailedEmails(data: PaymentFailureEmailData): Pr
 
   await Promise.allSettled(tasks);
 }
+
+/** Sends a branded password reset email via SMTP. Returns true if sent, false if SMTP is not configured. */
+export async function sendPasswordResetEmail(to: string, resetUrl: string): Promise<boolean> {
+  const mailer = createTransporter();
+  if (!mailer) return false;
+  const { transporter, cfg } = mailer;
+
+  const html = `<!doctype html>
+<html lang="en">
+<body style="margin:0;padding:24px 12px;background:#f4f5fa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#141624;">
+  <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e4e7f2;border-radius:16px;overflow:hidden;">
+    <div style="padding:26px 28px;background:linear-gradient(135deg,#0d0924,#1d1248);color:#ffffff;">
+      <div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#3ad6ff;font-weight:700;">${esc(site.name)}</div>
+      <h1 style="margin:8px 0 4px;font-size:22px;line-height:1.25;color:#ffffff;">Reset your password</h1>
+      <p style="margin:0;font-size:13.5px;color:#cfc9ec;line-height:1.5;">We received a request to reset the password for your student account.</p>
+    </div>
+    <div style="padding:26px 28px;">
+      <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#2b2f42;">Click the button below to choose a new password. This link can only be used once and expires shortly.</p>
+      <p style="margin:0 0 22px;">
+        <a href="${esc(resetUrl)}" style="display:inline-block;padding:13px 24px;border-radius:10px;background:linear-gradient(110deg,#7b39fc,#29b6ff);color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;">Reset Password</a>
+      </p>
+      <p style="margin:0 0 8px;font-size:12.5px;color:#5c6178;">If the button doesn&rsquo;t work, copy and paste this link into your browser:</p>
+      <p style="margin:0 0 18px;font-size:12px;word-break:break-all;color:#5b5cff;"><a href="${esc(resetUrl)}" style="color:#5b5cff;">${esc(resetUrl)}</a></p>
+      <p style="margin:0;font-size:12.5px;line-height:1.6;color:#6b718a;">If you didn&rsquo;t request a password reset, you can safely ignore this email — your password will remain unchanged.</p>
+    </div>
+    <div style="padding:16px 28px;background:#f8f9fc;border-top:1px solid #eceef6;font-size:12px;color:#6b718a;line-height:1.6;">
+      <strong style="color:#141624;">${esc(site.name)}</strong> · ${esc(site.legalName)}<br />
+      Phone: ${esc(site.bookingPhone)} · Email: ${esc(site.secondaryEmail)} · ${esc(site.websiteDisplay)}
+    </div>
+  </div>
+</body>
+</html>`;
+
+  await transporter.sendMail({
+    from: cfg.from,
+    to,
+    replyTo: site.secondaryEmail,
+    subject: `Reset your password — ${site.name}`,
+    text: [
+      `Reset your ${site.name} password`,
+      '',
+      'We received a request to reset the password for your account.',
+      'Open the link below to set a new password:',
+      resetUrl,
+      '',
+      'If you did not request this, you can safely ignore this email.',
+    ].join('\n'),
+    html,
+  });
+
+  return true;
+}

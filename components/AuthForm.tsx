@@ -15,6 +15,7 @@ import {
   User,
 } from 'lucide-react';
 import { authenticate } from '@/actions/auth';
+import Link from '@/components/SiteLink';
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/client';
 
@@ -215,11 +216,19 @@ export default function AuthForm({
         </label>
       )}
 
-      <label className="af-field">
-        <span className="af-label">Password</span>
+      <div className="af-field">
+        <div className="af-label-row">
+          <label className="af-label" htmlFor={registerMode ? 'af-reg-password' : 'af-login-password'}>Password</label>
+          {!registerMode && !adminMode && (
+            <Link href="/forgot-password" className="af-forgot">
+              Forgot password?
+            </Link>
+          )}
+        </div>
         <span className="af-input-wrap has-trail">
           <Lock size={16} className="af-ico" aria-hidden="true" />
           <input
+            id={registerMode ? 'af-reg-password' : 'af-login-password'}
             name="password"
             type={showPassword ? 'text' : 'password'}
             required
@@ -250,7 +259,7 @@ export default function AuthForm({
             <span className="af-strength-txt">{strength.label}</span>
           </span>
         )}
-      </label>
+      </div>
 
       {registerMode && (
         <label className="af-field">

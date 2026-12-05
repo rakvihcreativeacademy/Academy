@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { configured } from '@/lib/supabase/config';
 import { createAdminClient } from '@/lib/supabase/admin-server';
 import { createPublicClient } from '@/lib/supabase/public';
@@ -34,18 +35,28 @@ export async function getAdminAccess(db: AdminDb, userId: string): Promise<Admin
   return { role, permissions, edit };
 }
 
+/** Per-request cached admin auth + access lookup (shared between layout and page). */
+export const getAdminSession = cache(async () => {
+  const db = await createAdminClient();
+  const { data: { user } } = await db.auth.getUser();
+  if (!user) return { db, user: null, isAdmin: false, access: null as AdminAccess | null };
+  const [{ data, error }, access] = await Promise.all([
+    db.rpc('is_admin'),
+    getAdminAccess(db, user.id),
+  ]);
+  const isAdmin = !error && Boolean(data);
+  return { db, user, isAdmin, access: isAdmin ? access : null };
+});
+
 /**
  * Signed-in admin check for server actions and pages.
  * Pass a section (or any of several) to also require access to it; owners always pass.
  */
 export async function requireAdmin(section?: AdminSection | AdminSection[], mode: 'edit' | 'view' = 'edit') {
   if (!configured) throw new Error('Add Supabase credentials to .env.local first.');
-  const db = await createAdminClient();
-  const {data:{user}} = await db.auth.getUser();
+  const { db, user, isAdmin, access } = await getAdminSession();
   if (!user) throw new Error('Please sign in with your admin account.');
-  const {data,error} = await db.rpc('is_admin');
-  if (error || !data) throw new Error('Admin access is required.');
-  const access = await getAdminAccess(db, user.id);
+  if (!isAdmin || !access) throw new Error('Admin access is required.');
   if (section && !canAccess(access, section)) throw new Error('You do not have access to this section. Ask the main admin to give you access.');
   if (section && mode === 'edit' && !canEdit(access, section)) throw new Error('You have view-only access to this section. Ask the main admin for edit access.');
   return { db, user, access };

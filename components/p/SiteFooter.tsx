@@ -77,10 +77,6 @@ export default function SiteFooter() {
               <Phone size={16} aria-hidden="true" />
               <span>{site.bookingPhone}</span>
             </a>
-            <a href={`tel:${site.secondPhone.replace(/\s+/g, '')}`}>
-              <Phone size={16} aria-hidden="true" />
-              <span>{site.secondPhone}</span>
-            </a>
             <a href={`mailto:${site.email}`}>
               <Mail size={15} aria-hidden="true" />
               <span>{site.email}</span>
@@ -110,8 +106,6 @@ export default function SiteFooter() {
             <a href={`mailto:${site.secondaryEmail}`}>{site.secondaryEmail}</a>
             <i aria-hidden="true">•</i>
             <a href={`tel:${site.bookingPhone.replace(/\s+/g, '')}`}>{site.bookingPhone}</a>
-            <i aria-hidden="true">•</i>
-            <a href={`tel:${site.secondPhone.replace(/\s+/g, '')}`}>{site.secondPhone}</a>
           </p>
         </div>
 

@@ -318,6 +318,7 @@ export default function AdminStudents({
                 <dl className="adm-detail-grid">
                   <div><dt>Email</dt><dd>{selected.student_email}</dd></div>
                   <div><dt>Phone / WhatsApp</dt><dd>{selected.student_phone}</dd></div>
+                  <div><dt>Alt phone</dt><dd>{selected.emergency_contact_phone || '—'}</dd></div>
                   <div><dt>Date of birth</dt><dd>{selected.date_of_birth || '—'}</dd></div>
                   <div><dt>Gender</dt><dd>{selected.gender || '—'}</dd></div>
                   <div className="full"><dt><MapPin size={12} /> Address</dt><dd>{[selected.address, selected.city, selected.state, selected.pincode].filter(Boolean).join(', ') || '—'}</dd></div>
@@ -337,12 +338,11 @@ export default function AdminStudents({
               </section>
 
               <section className="adm-detail-card">
-                <h3>Background &amp; Emergency Contact</h3>
+                <h3>Background</h3>
                 <dl className="adm-detail-grid">
                   <div><dt>Education</dt><dd>{selected.education || '—'}</dd></div>
                   <div><dt>Occupation</dt><dd>{selected.occupation || '—'}</dd></div>
                   <div><dt>Experience level</dt><dd>{selected.experience_level || '—'}</dd></div>
-                  <div><dt>Emergency contact</dt><dd>{selected.emergency_contact_name ? `${selected.emergency_contact_name} (${selected.emergency_contact_phone || '—'})` : '—'}</dd></div>
                   {selected.goals && <div className="full"><dt>Creative goals</dt><dd>{selected.goals}</dd></div>}
                 </dl>
               </section>

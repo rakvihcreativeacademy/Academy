@@ -14,11 +14,9 @@ export const site = {
   location: 'Bengaluru, Karnataka, India',
   address: 'VNR Complex, 3rd Cross Road, Near Priyadarshini Hotel, Yeshwanthpur, Bengaluru – 560022',
   /** Primary phone / WhatsApp number (digits only, with country code). */
-  whatsapp: '918296392047',
-  whatsappDisplay: '+91 82963 92047',
-  bookingPhone: '+91 82963 92047',
-  /** Second contact number, shown next to the first in the footer. */
-  secondPhone: '+91 85499 43535',
+  whatsapp: '918549941515',
+  whatsappDisplay: '+91 85499 41515',
+  bookingPhone: '+91 85499 41515',
   email: 'office@rakvih.in',
   secondaryEmail: 'rakvihcreativeacademy@gmail.com',
   website: 'https://www.rakvihdigital.com',
@@ -26,11 +24,11 @@ export const site = {
   // Footer social icons. Empty links stay hidden. `schema` marks profiles that belong to the parent company
   // (RAKVIH Solutions); they go into the search-engine data as the parent's profiles, not RAKVIH Digital's.
   social: [
-    { label: 'Instagram', href: 'https://www.instagram.com/rakvih_solutions_pvt_ltd', schema: true },
-    { label: 'Facebook', href: 'https://www.facebook.com/people/Rakvih-solutions-Private-limited/61575970032881/', schema: true },
+    { label: 'Instagram', href: 'https://www.instagram.com/rakvih_solutions_pvt_ltd?igsh=N2xybTAzYW10bHRm', schema: true },
+    { label: 'Facebook', href: 'https://www.facebook.com/people/Rakvih-solutions-Private-limited/61575970032881/?rdid=a7dSqEykXsk9SpHs&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F15UG4Sd23e%2F', schema: true },
     { label: 'YouTube', href: '', schema: false },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/vijay-rakvih-solutions', schema: false },
-    { label: 'Google', href: 'https://www.google.com/search?q=rakvihdigital', schema: false },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/vijay-rakvih-solutions?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app', schema: false },
+    { label: 'Google', href: 'https://www.google.com/search?q=rakvih', schema: false },
   ],
   legalWebsite: 'https://rakvih.in',
   legalName: 'RAKVIH Solutions Private Limited',

@@ -154,6 +154,13 @@
   width: 100% !important;
   color: #d8d3f5 !important;
 }
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
 :root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-label {
   display: block !important;
   width: 100% !important;
@@ -167,6 +174,21 @@
   text-transform: uppercase;
   color: #c8c3e6 !important;
   transition: color .2s ease;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-label-row .af-label {
+  width: auto !important;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-forgot {
+  flex: none;
+  font-size: .76rem !important;
+  font-weight: 600 !important;
+  color: #5ee2ff !important;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-forgot:hover {
+  color: #b4f4ff !important;
+  text-decoration: underline;
 }
 :root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-field:focus-within .af-label {
   color: #a5eeff !important;
@@ -337,9 +359,17 @@
   margin-top: 2px;
   color: #7ee7ff;
 }
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-notice.is-success {
+  background: rgba(16, 185, 129, .14) !important;
+  border-color: rgba(52, 211, 153, .5) !important;
+  color: #d1fae5 !important;
+}
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) .af-notice.is-success svg {
+  color: #34d399;
+}
 
 /* Primary Submit CTA with animated sheen */
-:root:root:root :is(.pm-student-auth, .pm-site .lg-card) form .af-submit:not(#_):not(#_) {
+:root:root:root :is(.pm-student-auth, .pm-site .lg-card) :is(form, .af-form) .af-submit:not(#_):not(#_) {
   position: relative;
   overflow: hidden;
   display: flex !important;

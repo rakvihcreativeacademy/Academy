@@ -5,7 +5,7 @@ import { applyPodcastDiscount } from '@/lib/podcast-discounts';
 import { getPodcastDiscounts } from '@/lib/podcast-discounts-server';
 import { ArrowUpRight } from 'lucide-react';
 import Link from '@/components/SiteLink';
-import NeonHero, { type HeroJump } from '@/components/p/NeonHero';
+import NeonHero, { type HeroJump, type HeroOffer } from '@/components/p/NeonHero';
 import NeonLoader from '@/components/p/NeonLoader';
 import PodcastStudioExperience from '@/components/p/PodcastStudioExperience';
 import { getPageContent } from '@/lib/cms/server';
@@ -13,8 +13,8 @@ import { fontVars, heroFontVars } from '@/lib/fonts';
 
 export const metadata = pageMeta({ title: 'Podcast Studio in Bengaluru', path: '/podcast-studio', description: 'Book an acoustically treated podcast studio in Bengaluru: multi-camera video, pro microphones, transparent packages and full episode production.' });
 
-// Cached and refreshed on publish (revalidatePath) or every 5 minutes.
-export const revalidate = 3600;
+// Always reflect live Podcast Studio offers & discounts immediately.
+export const dynamic = 'force-dynamic';
 
 const jumps: HeroJump[] = [
   { id: 'workflow', label: 'Studio Workflow' },
@@ -34,6 +34,29 @@ export default async function PodcastStudioPage() {
   const b = doc.banner;
   const s1 = doc.sections[0];
   const s2 = doc.sections[1];
+
+  const activeOffers = PODCAST_PACKAGES.map(p => ({
+    pkg: p,
+    pricing: applyPodcastDiscount(p.priceInr, discounts[p.id]),
+  })).filter(item => item.pricing.hasDiscount);
+
+  let heroOffer: HeroOffer | null = null;
+  if (activeOffers.length === 1) {
+    const [{ pkg, pricing }] = activeOffers;
+    heroOffer = {
+      badge: pricing.promoLabel,
+      text: `on ${pkg.name}`,
+      href: '#packages',
+    };
+  } else if (activeOffers.length > 1) {
+    const maxPct = Math.max(...activeOffers.map(o => o.pricing.discountPercent));
+    const uniqueLabels = new Set(activeOffers.map(o => o.pricing.promoLabel));
+    heroOffer = {
+      badge: uniqueLabels.size === 1 ? activeOffers[0].pricing.promoLabel : `Up to ${maxPct}% OFF`,
+      text: `${activeOffers.length} packages on offer`,
+      href: '#packages',
+    };
+  }
 
   return (
     <main className={`pm-page podcast-studio-page ${fontVars} ${heroFontVars}`}>
@@ -60,6 +83,7 @@ export default async function PodcastStudioPage() {
         }
         visual={<NeonLoader variant="waveform" />}
         jumps={jumps}
+        offer={heroOffer}
         noWaves
       >
         <Link className="pm-btn" href="#enquire">

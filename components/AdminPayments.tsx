@@ -233,7 +233,7 @@ export default function AdminPayments({
                     <div><dt>Address</dt><dd>{[p.address, p.city, p.state, p.pincode].filter(Boolean).join(', ') || '—'}</dd></div>
                     <div><dt>Education / Role</dt><dd>{p.education || '—'} · {p.occupation || '—'}</dd></div>
                     <div><dt>Editing experience</dt><dd>{p.experience_level || '—'}</dd></div>
-                    <div><dt>Emergency contact</dt><dd>{p.emergency_contact_name ? `${p.emergency_contact_name} (${p.emergency_contact_phone || '—'})` : '—'}</dd></div>
+                    <div><dt>Alt phone</dt><dd>{p.emergency_contact_phone || '—'}</dd></div>
                     <div><dt>Razorpay Payment ID</dt><dd className="mono">{p.razorpay_payment_id || 'Pending'}{p.razorpay_order_id ? ` (${p.razorpay_order_id})` : ''}</dd></div>
                     {p.goals && <div className="full"><dt>Creative goals</dt><dd>{p.goals}</dd></div>}
                   </dl>
@@ -338,7 +338,7 @@ export default function AdminPayments({
     { label: 'Education', value: p => p.education },
     { label: 'Occupation', value: p => p.occupation },
     { label: 'Experience', value: p => p.experience_level },
-    { label: 'Emergency contact', value: p => p.emergency_contact_name ? `${p.emergency_contact_name} (${p.emergency_contact_phone || ''})` : '' },
+    { label: 'Alt phone', value: p => p.emergency_contact_phone || '' },
     { label: 'Goals', value: p => p.goals },
     { label: 'Admin notes', value: p => p.notes },
   ];

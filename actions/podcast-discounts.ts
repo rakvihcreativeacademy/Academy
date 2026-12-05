@@ -56,6 +56,7 @@ export async function savePodcastDiscount(input: unknown): Promise<ActionResult>
       return { ok: false, error: 'Could not save discount right now.' };
     }
 
+    revalidatePath('/');
     revalidatePath('/podcast-studio');
     revalidatePath('/admin/podcast-offers');
     return { ok: true };
@@ -91,6 +92,7 @@ export async function saveAllPodcastDiscounts(input: unknown): Promise<ActionRes
       return { ok: false, error: 'Could not update all package offers right now.' };
     }
 
+    revalidatePath('/');
     revalidatePath('/podcast-studio');
     revalidatePath('/admin/podcast-offers');
     return { ok: true };

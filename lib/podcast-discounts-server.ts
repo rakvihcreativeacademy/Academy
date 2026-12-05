@@ -1,4 +1,5 @@
 import 'server-only';
+import { unstable_noStore as noStore } from 'next/cache';
 import { PODCAST_PACKAGES } from '@/lib/podcast-studio';
 import { configured } from '@/lib/supabase/config';
 import { createPublicClient } from '@/lib/supabase/public';
@@ -9,6 +10,7 @@ export async function getPodcastDiscounts(): Promise<{
   discounts: PodcastDiscountMap;
   setupNeeded: boolean;
 }> {
+  noStore();
   if (!configured) return { discounts: {}, setupNeeded: false };
   try {
     const db = createPublicClient();

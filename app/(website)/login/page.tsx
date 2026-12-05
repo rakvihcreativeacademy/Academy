@@ -1,7 +1,7 @@
 import { pageMeta } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from '@/components/SiteLink';
-import { ArrowUpRight, LockKeyhole, GraduationCap, LogIn, Mic, ShieldCheck, UserPlus } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, LockKeyhole, GraduationCap, LogIn, Mic, ShieldCheck, UserPlus } from 'lucide-react';
 import AuthForm from '@/components/AuthForm';
 import { redirect } from 'next/navigation';
 import { configured } from '@/lib/supabase/config';
@@ -23,8 +23,8 @@ function safeNext(next: string) {
   return '/';
 }
 
-export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const { next = '' } = await searchParams;
+export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string; reset?: string }> }) {
+  const { next = '', reset = '' } = await searchParams;
   if (next.startsWith('/admin')) redirect('/admin/login?next=' + encodeURIComponent(next));
 
   if (configured) {
@@ -63,6 +63,12 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           </div>
           <h1 id="lg-title">Welcome <em>back.</em></h1>
           <p className="lg-desc">Sign in to access courses, syllabi, and Podcast Studio bookings.</p>
+          {reset === 'success' && (
+            <p className="notice af-notice is-success" role="status" style={{ marginBottom: 14 }}>
+              <CheckCircle2 size={16} aria-hidden="true" />
+              <span>Your password has been updated. Sign in with your new password.</span>
+            </p>
+          )}
           {!configured && (
             <p className="lg-notice" role="status">
               <LockKeyhole size={15} /> Account sign-in is being prepared. Please contact RAKVIH Digital.

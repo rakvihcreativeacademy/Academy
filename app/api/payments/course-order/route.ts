@@ -12,6 +12,12 @@ const CourseOrderSchema = z.object({
   name: z.string().trim().min(2, 'Please enter your full name.').max(120),
   email: z.string().trim().email('Please enter a valid email address.').max(254),
   phone: z.string().trim().regex(/^[+()0-9 -]{8,20}$/, 'Please enter a valid phone number.'),
+  altPhone: z
+    .string()
+    .trim()
+    .refine(v => v === '' || /^[+()0-9 -]{8,20}$/.test(v), 'Please enter a valid alternate phone number.')
+    .optional()
+    .default(''),
   dateOfBirth: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, 'Please enter your date of birth.'),
   gender: z.string().trim().min(1, 'Please select your gender.').max(40),
   address: z.string().trim().min(5, 'Please enter your residential address.').max(400),
@@ -28,11 +34,6 @@ const CourseOrderSchema = z.object({
   occupation: z.string().trim().min(2, 'Please select your current role.').max(120),
   experienceLevel: z.string().trim().min(2, 'Please select your editing experience level.').max(60),
   learningMode: z.string().trim().min(2).max(60).default('In-studio (Bengaluru)'),
-  emergencyContactName: z.string().trim().min(2, 'Please enter an emergency contact name.').max(120),
-  emergencyContactPhone: z
-    .string()
-    .trim()
-    .regex(/^[+()0-9 -]{8,20}$/, 'Please enter a valid emergency contact phone.'),
   goals: z.string().trim().max(1500).optional().default(''),
 });
 
@@ -122,8 +123,8 @@ export async function POST(req: Request) {
         occupation: d.occupation,
         experience_level: d.experienceLevel,
         learning_mode: d.learningMode,
-        emergency_contact_name: d.emergencyContactName,
-        emergency_contact_phone: d.emergencyContactPhone,
+        emergency_contact_name: null,
+        emergency_contact_phone: d.altPhone || null,
         goals: d.goals || null,
         amount_paise: order.amount,
         currency: order.currency,

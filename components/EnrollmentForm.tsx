@@ -38,6 +38,7 @@ export default function EnrollmentForm({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [altPhone, setAltPhone] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [gender, setGender] = useState(GENDERS[0]);
   const [address, setAddress] = useState('');
@@ -50,8 +51,6 @@ export default function EnrollmentForm({
   const [education, setEducation] = useState('');
   const [occupation, setOccupation] = useState(OCCUPATIONS[0]);
   const [experienceLevel, setExperienceLevel] = useState(EXPERIENCE_LEVELS[0]);
-  const [emergencyContactName, setEmergencyContactName] = useState('');
-  const [emergencyContactPhone, setEmergencyContactPhone] = useState('');
   const [goals, setGoals] = useState('');
 
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -177,6 +176,7 @@ export default function EnrollmentForm({
             name,
             email,
             phone,
+            altPhone,
             dateOfBirth,
             gender,
             address,
@@ -190,8 +190,6 @@ export default function EnrollmentForm({
             occupation,
             experienceLevel,
             learningMode: DEFAULT_LEARNING_MODE,
-            emergencyContactName,
-            emergencyContactPhone,
             goals,
           }),
         }),
@@ -350,14 +348,18 @@ export default function EnrollmentForm({
           Full name (as on Aadhaar) *
           <input required minLength={2} maxLength={120} value={name} onChange={e => setName(e.target.value)} placeholder="Your full legal name" />
         </label>
+        <label>
+          Email address *
+          <input type="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" />
+        </label>
         <div className="pm-pay-row">
-          <label>
-            Email address *
-            <input type="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" />
-          </label>
           <label>
             Phone number *
             <input type="tel" required pattern="^[+()0-9 -]{8,20}$" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 98765 43210" />
+          </label>
+          <label>
+            Alt phone number (optional)
+            <input type="tel" pattern="^[+()0-9 -]{8,20}$" value={altPhone} onChange={e => setAltPhone(e.target.value)} placeholder="+91 98765 43210" />
           </label>
         </div>
         <div className="pm-pay-row">
@@ -453,16 +455,6 @@ export default function EnrollmentForm({
             <select value={experienceLevel} onChange={e => setExperienceLevel(e.target.value)}>
               {EXPERIENCE_LEVELS.map(l => <option key={l} value={l}>{l}</option>)}
             </select>
-          </label>
-        </div>
-        <div className="pm-pay-row">
-          <label>
-            Emergency contact name *
-            <input required minLength={2} maxLength={120} value={emergencyContactName} onChange={e => setEmergencyContactName(e.target.value)} placeholder="Parent / guardian name" />
-          </label>
-          <label>
-            Emergency contact phone *
-            <input type="tel" required pattern="^[+()0-9 -]{8,20}$" value={emergencyContactPhone} onChange={e => setEmergencyContactPhone(e.target.value)} placeholder="+91 98765 43210" />
           </label>
         </div>
         <label>
