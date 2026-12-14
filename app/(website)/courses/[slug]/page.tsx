@@ -12,6 +12,7 @@ import { formatInr } from '@/lib/payments';
 import { getVideoEditingOffering } from '@/lib/payments-server';
 import { site } from '@/lib/site';
 import { abs, breadcrumbSchema, faqSchema, pageMeta } from '@/lib/seo';
+import MrpTag from '@/components/p/MrpTag';
 import styles from './course.module.css';
 
 // Public course pages (search engines can read them). The detailed day-by-day syllabus stays for logged-in students.
@@ -160,6 +161,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
             <div className={styles.cta}>
               <span className={live ? styles.live : styles.soon}>{live ? <><i /> Live · Enrolling now</> : <><Clock size={13} /> Coming soon</>}</span>
               <h2>{c.title}</h2>
+              {isVideo && offering && <MrpTag offering={offering} />}
               {isVideo && <p className={styles.price}><b>{fee}</b><span>course fee</span></p>}
               <p className={styles.note}>{isVideo ? '45-day training · Live project with trainer assistance · Certificate' : 'Get a message when admissions open for this course.'}</p>
               {canEnroll

@@ -42,6 +42,7 @@ function OfferingSettings({ initialOffering }: { initialOffering: CourseOffering
   const ro = useReadOnly();
   const confirmAction = useAdminConfirm();
   const [priceInr, setPriceInr] = useState(String(initialOffering.price_inr));
+  const [mrpInr, setMrpInr] = useState(initialOffering.mrp_inr ? String(initialOffering.mrp_inr) : '');
   const [batchLabel, setBatchLabel] = useState(initialOffering.batch_label);
   const [durationLabel, setDurationLabel] = useState(initialOffering.duration_label);
   const [isLive, setIsLive] = useState(initialOffering.is_live);
@@ -62,6 +63,7 @@ function OfferingSettings({ initialOffering }: { initialOffering: CourseOffering
     setSettingsMsg(null);
     const res = await saveCourseOffering(initialOffering.slug, {
       price_inr: Number(priceInr),
+      mrp_inr: mrpInr.trim() ? Number(mrpInr) : null,
       batch_label: batchLabel,
       duration_label: durationLabel,
       is_live: isLive,
@@ -88,6 +90,10 @@ function OfferingSettings({ initialOffering }: { initialOffering: CourseOffering
           <label>
             Course fee (INR)
             <input type="number" min={1} max={500000} required value={priceInr} onChange={e => setPriceInr(e.target.value)} />
+          </label>
+          <label>
+            MRP, shown crossed out (INR)
+            <input type="number" min={0} max={1000000} placeholder="Empty = no discount" value={mrpInr} onChange={e => setMrpInr(e.target.value)} />
           </label>
           <label>
             Batch label

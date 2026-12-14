@@ -15,6 +15,7 @@ async function adminDb(section: AdminSection | AdminSection[] = ['registrations'
 
 const OfferingSchema = z.object({
   price_inr: z.coerce.number().int().min(1, 'Fee must be at least ₹1.').max(500000, 'Fee must be under ₹5,00,000.'),
+  mrp_inr: z.coerce.number().int().min(0).max(1000000, 'MRP must be under ₹10,00,000.').nullable().default(null),
   batch_label: z.string().trim().max(120).default('Next batch enrolling now'),
   duration_label: z.string().trim().max(120).default('8 weeks · Hands-on studio training'),
   is_live: z.boolean(),
@@ -23,6 +24,7 @@ const OfferingSchema = z.object({
 
 export async function saveCourseOffering(slug: PayableCourseSlug, input: {
   price_inr: number;
+  mrp_inr: number | null;
   batch_label: string;
   duration_label: string;
   is_live: boolean;
@@ -31,6 +33,7 @@ export async function saveCourseOffering(slug: PayableCourseSlug, input: {
   if (!(PAYABLE_COURSE_SLUGS as readonly string[]).includes(slug)) return { ok: false, error: 'Unknown course.' };
   const parsed = OfferingSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message || 'Invalid course settings.' };
+  if (parsed.data.mrp_inr && parsed.data.mrp_inr <= parsed.data.price_inr) return { ok: false, error: 'MRP must be higher than the course fee (or leave it empty for no discount).' };
   try {
     const { db, user } = await adminDb(['courses', 'registrations']);
     const { error } = await db.from('course_offerings').upsert(
@@ -43,7 +46,7 @@ export async function saveCourseOffering(slug: PayableCourseSlug, input: {
       },
       { onConflict: 'slug' },
     );
-    if (error) return { ok: false, error: slug === 'video-editing' ? 'Could not save fee settings. Ensure supabase/004_payments.sql has been run.' : 'Could not save fee settings. Run supabase/020_advanced_video_editing.sql in Supabase first.' };
+    if (error) return { ok: false, error: slug === 'video-editing' ? 'Could not save fee settings. Ensure supabase/004_payments.sql and 021_course_mrp.sql have been run.' : 'Could not save fee settings. Run supabase/020_advanced_video_editing.sql and 021_course_mrp.sql in Supabase first.' };
     revalidatePath('/');
     revalidatePath('/courses');
     revalidatePath('/admissions');

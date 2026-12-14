@@ -6,6 +6,8 @@ export type CourseOffering = {
   slug: PayableCourseSlug;
   title: string;
   price_inr: number;
+  /** Full price (MRP), shown crossed out next to price_inr with the % off. Empty = no discount shown. */
+  mrp_inr?: number | null;
   currency: 'INR';
   batch_label: string;
   duration_label: string;
@@ -57,7 +59,8 @@ export type CoursePayment = {
 export const DEFAULT_VIDEO_EDITING_OFFERING: CourseOffering = {
   slug: 'video-editing',
   title: 'Professional Video Editing',
-  price_inr: 14999,
+  price_inr: 15000,
+  mrp_inr: 30000,
   currency: 'INR',
   batch_label: 'Next batch enrolling now',
   duration_label: '45-Days Training Program · Live project training with trainer assistance',
@@ -69,7 +72,8 @@ export const DEFAULT_VIDEO_EDITING_OFFERING: CourseOffering = {
 export const DEFAULT_ADVANCED_EDITING_OFFERING: CourseOffering = {
   slug: 'advanced-video-editing',
   title: 'Advanced Professional Video Editing',
-  price_inr: 59999,
+  price_inr: 60000,
+  mrp_inr: 120000,
   currency: 'INR',
   batch_label: 'Admissions open',
   duration_label: '60-day advanced program',
@@ -90,6 +94,8 @@ export function toCourseOffering(slug: PayableCourseSlug, row: Record<string, un
     slug,
     title: (row.title as string) || d.title,
     price_inr: Number(row.price_inr) || d.price_inr,
+    // Before supabase/021_course_mrp.sql runs the column is missing: fall back to the default MRP.
+    mrp_inr: 'mrp_inr' in row ? Number(row.mrp_inr) || null : d.mrp_inr,
     currency: 'INR',
     batch_label: (row.batch_label as string) || d.batch_label,
     duration_label: (row.duration_label as string) || d.duration_label,
@@ -97,6 +103,12 @@ export function toCourseOffering(slug: PayableCourseSlug, row: Record<string, un
     enrollments_enabled: Boolean(row.enrollments_enabled),
     updated_at: row.updated_at as string | undefined,
   };
+}
+
+/** Whole-number % off the MRP, or 0 when there is no real discount. */
+export function discountPercent(o: Pick<CourseOffering, 'price_inr' | 'mrp_inr'>) {
+  const mrp = Number(o.mrp_inr) || 0;
+  return mrp > o.price_inr ? Math.round((1 - o.price_inr / mrp) * 100) : 0;
 }
 
 export function formatInr(amountInr: number) {

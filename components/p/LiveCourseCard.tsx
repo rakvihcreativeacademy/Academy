@@ -1,6 +1,7 @@
 import { ArrowUpRight, Award, Calendar, Users } from 'lucide-react';
 import Link from '@/components/SiteLink';
 import { formatInr, type CourseOffering } from '@/lib/payments';
+import MrpTag from '@/components/p/MrpTag';
 import { courseImages } from '@/lib/course-images';
 
 export type LiveCourseCardItem = {
@@ -101,6 +102,7 @@ export default function LiveCourseCard({
                     <div className="pm-lc-fee">
                       <span className="pm-lc-label">Course fee</span>
                       <strong>{formatInr(fee)}</strong>
+                      {isVideoEditing && videoEditingOffering && <MrpTag offering={videoEditingOffering} />}
                     </div>
                   ) : null}
                   <p className="pm-lc-batch"><i aria-hidden="true" />{batch}</p>

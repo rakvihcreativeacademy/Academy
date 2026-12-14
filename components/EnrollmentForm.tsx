@@ -7,6 +7,7 @@ import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/client';
 import { site } from '@/lib/site';
 import BookingAuthGate from '@/components/BookingAuthGate';
+import MrpTag from '@/components/p/MrpTag';
 import TermsConsent from '@/components/TermsConsent';
 
 const DEFAULT_LEARNING_MODE = 'In-studio (Bengaluru)';
@@ -45,7 +46,7 @@ export default function EnrollmentForm({
     let cancelled = false;
     createClient()
       .from('course_offerings')
-      .select('slug, title, price_inr, currency, batch_label, duration_label, is_live, enrollments_enabled, updated_at')
+      .select('*')
       .in('slug', [...PAYABLE_COURSE_SLUGS])
       .then(({ data, error }) => {
         if (cancelled || error || !data) return;
@@ -370,6 +371,7 @@ export default function EnrollmentForm({
               <strong>{p.title}</strong>
               <small>{p.batch_label} · {p.duration_label}</small>
               <b>{formatInr(p.price_inr)}</b>
+              <MrpTag offering={p} className="pm-enroll-mrp" />
               <em>{current
                 ? <><CheckCircle2 size={14} /> You&rsquo;re enrolling in this plan</>
                 : open ? 'Tap to choose this plan' : 'Admissions open soon'}</em>

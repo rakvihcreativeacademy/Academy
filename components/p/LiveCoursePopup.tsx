@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
-import { ArrowUpRight, Award, Calendar, Users, X } from 'lucide-react';
+import { ArrowUpRight, Award, Calendar, MonitorSmartphone, Users, X } from 'lucide-react';
 import Link from '@/components/SiteLink';
 import { fontVars, heroFontVars } from '@/lib/fonts';
 import styles from './LiveCoursePopup.module.css';
@@ -178,6 +178,13 @@ export default function LiveCoursePopup() {
                 <div>
                   <strong>Certificate in 45 days</strong>
                   <span>RAKVIH course-completion certificate when you finish</span>
+                </div>
+              </li>
+              <li>
+                <span className={styles.ico} aria-hidden="true"><MonitorSmartphone size={17} strokeWidth={2} /></span>
+                <div>
+                  <strong>Offline &amp; Online Classes</strong>
+                  <span>Learn at our Bengaluru studio or join online</span>
                 </div>
               </li>
             </ul>

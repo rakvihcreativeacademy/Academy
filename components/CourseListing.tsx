@@ -9,6 +9,7 @@ import {
   SlidersHorizontal, Check, BookOpen, LockKeyhole, Award, Users,
 } from 'lucide-react';
 import Link from '@/components/SiteLink';
+import MrpTag from '@/components/p/MrpTag';
 import { isCourseEnabled, resolveCourseStatus, type PageContent } from '@/lib/cms/schema';
 import { DEFAULT_VIDEO_EDITING_OFFERING, formatInr, type CourseOffering } from '@/lib/payments';
 import VideoEditingCheckout from '@/components/VideoEditingCheckout';
@@ -338,6 +339,7 @@ export default function CourseListing({
                       <div>
                         <small>{videoEditingOffering.batch_label}</small>
                         <strong>{formatInr(videoEditingOffering.price_inr)}</strong>
+                        <MrpTag offering={videoEditingOffering} />
                       </div>
                       <span>{videoEditingOffering.duration_label}</span>
                     </div>

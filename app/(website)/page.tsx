@@ -10,11 +10,12 @@ import HomeCoursesSection from '@/components/p/HomeCoursesSection';
 import HomeHeroVideo from '@/components/p/HomeHeroVideo';
 import HomePlanJoinButton from '@/components/p/HomePlanJoinButton';
 import NotifyButton from '@/components/p/NotifyButton';
+import MrpTag from '@/components/p/MrpTag';
 import ScrollToSectionButton from '@/components/p/ScrollToSectionButton';
 import type { RailCourse } from '@/components/p/CourseRail';
 import { getPageContent } from '@/lib/cms/server';
 import { isCourseEnabled, resolveCourseStatus } from '@/lib/cms/schema';
-import { formatInr } from '@/lib/payments';
+import { discountPercent, formatInr } from '@/lib/payments';
 import { getCourseOffering, getVideoEditingOffering } from '@/lib/payments-server';
 import EditingImagePreview from './EditingImagePreview';
 import styles from './home-motion.module.css';
@@ -99,6 +100,7 @@ export default async function Home() {
   const canJoin = Boolean(course && resolveCourseStatus(course) === 'live' && offering.is_live && offering.enrollments_enabled);
   const detailsHref = course ? '/courses/video-editing' : '/upcoming';
   const fee = formatInr(offering.price_inr);
+  const feeNote = discountPercent(offering) ? `Course fee · ${discountPercent(offering)}% off` : 'Course fee';
   const allCourses = catalogue.sections.flatMap(section => section.items).filter(isCourseEnabled);
   const scrollCourses: RailCourse[] = allCourses.map(item => {
     const upcoming = resolveCourseStatus(item) === 'upcoming';
@@ -136,12 +138,18 @@ export default async function Home() {
             <ul className={styles.heroStats}>
               <li><strong>45</strong><span>Days program</span></li>
               <li><strong>Live</strong><span>Project training</span></li>
-              <li><strong>{fee}</strong><span>Course fee</span></li>
+              {/* on phones these two move below the banner (heroStatsAfter) so the video stays visible */}
+              <li className={styles.heroStatExtra}><strong>{fee}</strong><span>{feeNote}</span></li>
+              <li className={styles.heroStatExtra}><strong>Offline &amp; Online</strong><span>Classes available</span></li>
             </ul>
           </div>
         </div>
         <span className={styles.scrollCue} aria-hidden="true"><i /></span>
       </section>
+      <ul className={`${styles.heroStats} ${styles.heroStatsAfter}`}>
+        <li><strong>{fee}</strong><span>{feeNote}</span></li>
+        <li><strong>Offline &amp; Online</strong><span>Classes available</span></li>
+      </ul>
 
       {/* ── How the 45 days flow ─────────────────────────────── */}
       <section className={`${styles.sec} ${styles.secB}`} aria-labelledby="roadmap-title" data-media>
@@ -199,6 +207,7 @@ export default async function Home() {
               <span className={styles.planTagLive}><i /> Live now</span>
               <h3>{course?.title || offering.title}</h3>
               <p className={styles.planText}>45-Day Training Program · Live Project Training with Trainer Assistance</p>
+              <MrpTag offering={offering} className={styles.planMrp} />
               <div className={styles.planPrice}><strong>{fee}</strong><span>one-time course fee</span></div>
               <ul className={styles.simpleList}>
                 <li>Adobe Premiere Pro workflow</li>
@@ -216,6 +225,7 @@ export default async function Home() {
                 : <span className={styles.planTagSoon}>Upcoming</span>}
               <h3>{advanced.title}</h3>
               <p className={styles.planText}>60-day advanced program to build professional editing, finishing and delivery workflows.</p>
+              <MrpTag offering={advanced} className={styles.planMrp} />
               <div className={styles.planPrice}><strong>{formatInr(advanced.price_inr)}</strong><span>{canJoinAdvanced ? 'one-time course fee' : 'course fee'}</span></div>
               <ul className={styles.simpleList}>
                 {advancedEditingTopics.map(topic => <li key={topic}>{topic}</li>)}
