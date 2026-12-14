@@ -261,7 +261,7 @@ export default function CourseListing({
   const shown = filtered.reduce((n, s) => n + s.items.length, 0);
   const renderAdvanced = (id: string, num: string, toggle: React.ReactNode) => <article id={id} className={'pm-spread' + (advOpen ? ' is-live-course' : '')}>
     <figure className="pm-plate" data-v data-shown="">
-      <div className="pm-plate-img"><img src="/advancedvideo.jpg" alt={advancedOffering.title} loading="lazy" style={{ objectFit: 'cover', objectPosition: 'center 55%' }} /></div>
+      <div className="pm-plate-img"><img src="/videoediting.jpg" alt={advancedOffering.title} loading="lazy" style={{ objectFit: 'cover', objectPosition: 'center 55%' }} /></div>
       <figcaption>
         <span>Programme {num}</span>
         <span>{advOpen ? 'Live · Enrolling Now' : 'Coming Soon'}</span>
