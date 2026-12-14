@@ -4,11 +4,11 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
-import { DEFAULT_VIDEO_EDITING_OFFERING } from '@/lib/payments';
+import { DEFAULT_OFFERINGS, PAYABLE_COURSE_SLUGS } from '@/lib/payments';
 import { createRazorpayOrder } from '@/lib/razorpay-server';
 
 const CourseOrderSchema = z.object({
-  courseSlug: z.literal('video-editing'),
+  courseSlug: z.enum(PAYABLE_COURSE_SLUGS),
   name: z.string().trim().min(2, 'Please enter your full name.').max(120),
   email: z.string().trim().email('Please enter a valid email address.').max(254),
   phone: z.string().trim().regex(/^[+()0-9 -]{8,20}$/, 'Please enter a valid phone number.'),
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
     const { data: offeringRow, error: offeringErr } = await db
       .from('course_offerings')
       .select('*')
-      .eq('slug', 'video-editing')
+      .eq('slug', d.courseSlug)
       .maybeSingle();
 
     if (offeringErr && offeringErr.code !== 'PGRST116') {
@@ -75,10 +75,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const offering = offeringRow ?? DEFAULT_VIDEO_EDITING_OFFERING;
+    const offering = offeringRow ?? DEFAULT_OFFERINGS[d.courseSlug];
     if (!offering.is_live || !offering.enrollments_enabled) {
       return NextResponse.json(
-        { error: 'Online enrollment for Professional Video Editing is currently paused.' },
+        { error: `Online enrollment for ${offering.title} is currently paused.` },
         { status: 400 },
       );
     }
@@ -88,14 +88,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid course fee configured.' }, { status: 500 });
     }
 
-    const receipt = `ve_${Date.now()}_${crypto.randomBytes(2).toString('hex')}`;
+    const receipt = `${d.courseSlug === 'video-editing' ? 've' : 'ave'}_${Date.now()}_${crypto.randomBytes(2).toString('hex')}`;
     const order = await createRazorpayOrder({
       amountPaise,
       currency: 'INR',
       receipt,
       notes: {
         type: 'course_enrollment',
-        course_slug: 'video-editing',
+        course_slug: d.courseSlug,
         student_name: d.name,
         student_email: d.email,
       },
@@ -104,7 +104,7 @@ export async function POST(req: Request) {
     const { data: record, error: insertErr } = await db
       .from('course_payments')
       .insert({
-        course_slug: 'video-editing',
+        course_slug: d.courseSlug,
         course_title: offering.title,
         student_name: d.name,
         student_email: d.email,

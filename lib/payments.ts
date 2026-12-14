@@ -1,5 +1,9 @@
+/** Courses that can be bought online. Each has a row in course_offerings (fee, labels, on/off switches). */
+export const PAYABLE_COURSE_SLUGS = ['video-editing', 'advanced-video-editing'] as const;
+export type PayableCourseSlug = (typeof PAYABLE_COURSE_SLUGS)[number];
+
 export type CourseOffering = {
-  slug: 'video-editing';
+  slug: PayableCourseSlug;
   title: string;
   price_inr: number;
   currency: 'INR';
@@ -60,6 +64,40 @@ export const DEFAULT_VIDEO_EDITING_OFFERING: CourseOffering = {
   is_live: true,
   enrollments_enabled: true,
 };
+
+/** Used until supabase/020_advanced_video_editing.sql has run: stays off so nobody reaches a checkout the database would reject. */
+export const DEFAULT_ADVANCED_EDITING_OFFERING: CourseOffering = {
+  slug: 'advanced-video-editing',
+  title: 'Advanced Professional Video Editing',
+  price_inr: 59999,
+  currency: 'INR',
+  batch_label: 'Admissions open',
+  duration_label: '60-day advanced program',
+  is_live: false,
+  enrollments_enabled: false,
+};
+
+export const DEFAULT_OFFERINGS: Record<PayableCourseSlug, CourseOffering> = {
+  'video-editing': DEFAULT_VIDEO_EDITING_OFFERING,
+  'advanced-video-editing': DEFAULT_ADVANCED_EDITING_OFFERING,
+};
+
+/** Turns a course_offerings row into a CourseOffering, filling gaps from the defaults. */
+export function toCourseOffering(slug: PayableCourseSlug, row: Record<string, unknown> | null | undefined): CourseOffering {
+  const d = DEFAULT_OFFERINGS[slug];
+  if (!row) return d;
+  return {
+    slug,
+    title: (row.title as string) || d.title,
+    price_inr: Number(row.price_inr) || d.price_inr,
+    currency: 'INR',
+    batch_label: (row.batch_label as string) || d.batch_label,
+    duration_label: (row.duration_label as string) || d.duration_label,
+    is_live: Boolean(row.is_live),
+    enrollments_enabled: Boolean(row.enrollments_enabled),
+    updated_at: row.updated_at as string | undefined,
+  };
+}
 
 export function formatInr(amountInr: number) {
   return new Intl.NumberFormat('en-IN', {

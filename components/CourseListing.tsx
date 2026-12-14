@@ -183,6 +183,25 @@ export default function CourseListing({
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [browserLoggedIn, setBrowserLoggedIn] = useState(isLoggedIn);
 
+  // Links like /courses#photography (home-page course cards): this list renders after the sign-in check,
+  // too late for the browser's own jump, so scroll to that course once it is on the page.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id) return;
+    const go = (smooth: boolean) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const head = document.querySelector<HTMLElement>('.pm-head')?.getBoundingClientRect().height ?? 84;
+      const top = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - head - 16));
+      if (Math.abs(window.scrollY - top) < 8) return;
+      if (window.__lenis) window.__lenis.scrollTo(top, smooth ? { duration: 0.9 } : { immediate: true });
+      else window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+    };
+    const t1 = window.setTimeout(() => go(true), 150);
+    const t2 = window.setTimeout(() => go(false), 1300); // correct for images that loaded and moved the page
+    return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
+  }, []);
+
   useEffect(() => {
     if (!configured) {
       setBrowserLoggedIn(isLoggedIn);

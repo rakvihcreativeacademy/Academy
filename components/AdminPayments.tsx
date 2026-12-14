@@ -11,7 +11,7 @@ import { whatsappLink } from '@/lib/site';
 import { AdminModal, ExportButtons, type ExportColumn } from '@/components/AdminTableKit';
 import { useAdminConfirm } from '@/components/AdminConfirm';
 import {
-  saveVideoEditingOffering,
+  saveCourseOffering,
   updateCoursePayment,
   deleteCoursePayment,
   getAadhaarSignedUrl,
@@ -37,15 +37,8 @@ const APPROVAL_META: Record<CoursePayment['approval_status'], { label: string; c
 
 const waNumber = (phone: string) => phone.replace(/\D/g, '').replace(/^(?!91)(\d{10})$/, '91$1');
 
-export default function AdminPayments({
-  initialOffering,
-  initialPayments,
-  setupNeeded,
-}: {
-  initialOffering: CourseOffering;
-  initialPayments: CoursePayment[];
-  setupNeeded: boolean;
-}) {
+/** Fee & on/off settings for one payable course (collapsible). */
+function OfferingSettings({ initialOffering }: { initialOffering: CourseOffering }) {
   const ro = useReadOnly();
   const confirmAction = useAdminConfirm();
   const [priceInr, setPriceInr] = useState(String(initialOffering.price_inr));
@@ -55,6 +48,81 @@ export default function AdminPayments({
   const [enrollmentsEnabled, setEnrollmentsEnabled] = useState(initialOffering.enrollments_enabled);
   const [savingSettings, setSavingSettings] = useState(false);
   const [settingsMsg, setSettingsMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const onSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const ok = await confirmAction({
+      title: 'Save course fee settings?',
+      message: `Are you sure you want to update the ${initialOffering.title} fee to ${formatInr(Number(priceInr) || initialOffering.price_inr)} and save these registration settings?`,
+      confirmLabel: 'Yes, Save Settings',
+      tone: 'primary',
+    });
+    if (!ok) return;
+    setSavingSettings(true);
+    setSettingsMsg(null);
+    const res = await saveCourseOffering(initialOffering.slug, {
+      price_inr: Number(priceInr),
+      batch_label: batchLabel,
+      duration_label: durationLabel,
+      is_live: isLive,
+      enrollments_enabled: enrollmentsEnabled,
+    });
+    setSavingSettings(false);
+    setSettingsMsg(res.ok ? { ok: true, text: 'Fee & registration settings saved.' } : { ok: false, text: res.error });
+  };
+
+  const on = isLive && enrollmentsEnabled;
+  return (
+    <details className="cms-block adm-fee-collapse">
+      <summary>
+        <span className="adm-fee-summary">
+          <SlidersHorizontal size={15} />
+          <span>{initialOffering.title} — <strong>{formatInr(Number(priceInr) || initialOffering.price_inr)}</strong></span>
+          <span className={'adm-badge ' + (on ? 'green' : 'amber')}>
+            {on ? 'Enrollment On' : 'Paused'}
+          </span>
+        </span>
+      </summary>
+      <form onSubmit={onSaveSettings} className="adm-fee-form">
+        <div className="adm-fee-grid">
+          <label>
+            Course fee (INR)
+            <input type="number" min={1} max={500000} required value={priceInr} onChange={e => setPriceInr(e.target.value)} />
+          </label>
+          <label>
+            Batch label
+            <input type="text" maxLength={120} value={batchLabel} onChange={e => setBatchLabel(e.target.value)} />
+          </label>
+          <label>
+            Duration / format label
+            <input type="text" maxLength={120} value={durationLabel} onChange={e => setDurationLabel(e.target.value)} />
+          </label>
+        </div>
+        <div className="adm-fee-foot">
+          <label className="cms-checkbox"><input type="checkbox" checked={isLive} onChange={e => setIsLive(e.target.checked)} />Course is Live</label>
+          <label className="cms-checkbox"><input type="checkbox" checked={enrollmentsEnabled} onChange={e => setEnrollmentsEnabled(e.target.checked)} />Enable online enrollment</label>
+          <button type="submit" className="button small" disabled={ro || savingSettings} style={{ marginLeft: 'auto' }}>
+            <Save size={14} /> {savingSettings ? 'Saving…' : 'Save settings'}
+          </button>
+        </div>
+        {settingsMsg && <p className={settingsMsg.ok ? 'adm-msg ok' : 'adm-msg err'}>{settingsMsg.text}</p>}
+      </form>
+    </details>
+  );
+}
+
+export default function AdminPayments({
+  initialOfferings,
+  initialPayments,
+  setupNeeded,
+}: {
+  initialOfferings: CourseOffering[];
+  initialPayments: CoursePayment[];
+  setupNeeded: boolean;
+}) {
+  const ro = useReadOnly();
+  const confirmAction = useAdminConfirm();
+  const liveOfferings = initialOfferings.filter(o => o.is_live && o.enrollments_enabled);
 
   const [payments, setPayments] = useState<CoursePayment[]>(initialPayments);
   const [approvalFilter, setApprovalFilter] = useState<ApprovalFilter>('all');
@@ -99,28 +167,6 @@ export default function AdminPayments({
     setPaymentFilter('all');
     setModeFilter('all');
     setQuery('');
-  };
-
-  const onSaveSettings = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const ok = await confirmAction({
-      title: 'Save course fee settings?',
-      message: `Are you sure you want to update the course fee to ${formatInr(Number(priceInr) || initialOffering.price_inr)} and save these registration settings?`,
-      confirmLabel: 'Yes, Save Settings',
-      tone: 'primary',
-    });
-    if (!ok) return;
-    setSavingSettings(true);
-    setSettingsMsg(null);
-    const res = await saveVideoEditingOffering({
-      price_inr: Number(priceInr),
-      batch_label: batchLabel,
-      duration_label: durationLabel,
-      is_live: isLive,
-      enrollments_enabled: enrollmentsEnabled,
-    });
-    setSavingSettings(false);
-    setSettingsMsg(res.ok ? { ok: true, text: 'Fee & registration settings saved.' } : { ok: false, text: res.error });
   };
 
   const onStatusChange = async (id: string, status: CoursePayment['status']) => {
@@ -401,51 +447,17 @@ export default function AdminPayments({
       <article>
         <div><span>Total collected</span><IndianRupee size={17} /></div>
         <strong>{formatInr(totalRevenueInr)}</strong>
-        <p>Professional Video Editing</p>
+        <p>All courses</p>
       </article>
       <article>
-        <div><span>Active course fee</span><CreditCard size={17} /></div>
-        <strong>{formatInr(Number(priceInr) || initialOffering.price_inr)}</strong>
-        <p>{isLive && enrollmentsEnabled ? 'Live · Online enrollment on' : 'Enrollment paused'}</p>
+        <div><span>Online enrollment</span><CreditCard size={17} /></div>
+        <strong>{liveOfferings.length} / {initialOfferings.length}</strong>
+        <p>{liveOfferings.length ? `On: ${liveOfferings.map(o => formatInr(o.price_inr)).join(' · ')}` : 'All paused'}</p>
       </article>
     </div>
 
-    {/* Collapsible Course Fee Settings */}
-    <details className="cms-block adm-fee-collapse">
-      <summary>
-        <span className="adm-fee-summary">
-          <SlidersHorizontal size={15} />
-          <span>Fee &amp; Razorpay Settings — <strong>{formatInr(Number(priceInr) || initialOffering.price_inr)}</strong></span>
-          <span className={'adm-badge ' + (isLive && enrollmentsEnabled ? 'green' : 'amber')}>
-            {isLive && enrollmentsEnabled ? 'Enrollment On' : 'Paused'}
-          </span>
-        </span>
-      </summary>
-      <form onSubmit={onSaveSettings} className="adm-fee-form">
-        <div className="adm-fee-grid">
-          <label>
-            Course fee (INR)
-            <input type="number" min={1} max={500000} required value={priceInr} onChange={e => setPriceInr(e.target.value)} />
-          </label>
-          <label>
-            Batch label
-            <input type="text" maxLength={120} value={batchLabel} onChange={e => setBatchLabel(e.target.value)} />
-          </label>
-          <label>
-            Duration / format label
-            <input type="text" maxLength={120} value={durationLabel} onChange={e => setDurationLabel(e.target.value)} />
-          </label>
-        </div>
-        <div className="adm-fee-foot">
-          <label className="cms-checkbox"><input type="checkbox" checked={isLive} onChange={e => setIsLive(e.target.checked)} />Course is Live</label>
-          <label className="cms-checkbox"><input type="checkbox" checked={enrollmentsEnabled} onChange={e => setEnrollmentsEnabled(e.target.checked)} />Enable online enrollment</label>
-          <button type="submit" className="button small" disabled={ro || savingSettings} style={{ marginLeft: 'auto' }}>
-            <Save size={14} /> {savingSettings ? 'Saving…' : 'Save settings'}
-          </button>
-        </div>
-        {settingsMsg && <p className={settingsMsg.ok ? 'adm-msg ok' : 'adm-msg err'}>{settingsMsg.text}</p>}
-      </form>
-    </details>
+    {/* Collapsible fee settings, one per payable course */}
+    {initialOfferings.map(o => <OfferingSettings key={o.slug} initialOffering={o} />)}
 
     {/* Filter bar + registrations list */}
     <section className="overview-content-panel adm-table-panel">

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { CheckCircle2, CreditCard, FileText, Loader2, ShieldCheck, Upload } from 'lucide-react';
-import { formatInr, type CourseOffering } from '@/lib/payments';
+import { DEFAULT_OFFERINGS, PAYABLE_COURSE_SLUGS, formatInr, toCourseOffering, type CourseOffering, type PayableCourseSlug } from '@/lib/payments';
 import { loadRazorpayCheckout } from '@/lib/razorpay-client';
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/client';
@@ -32,6 +32,31 @@ export default function EnrollmentForm({
   onBusyChange?: (busy: boolean) => void;
   onDone?: () => void;
 }) {
+  // Plan picker: starts on the plan the visitor clicked, then loads live fees/status for every payable plan.
+  const [plans, setPlans] = useState<CourseOffering[]>(() =>
+    PAYABLE_COURSE_SLUGS.map(slug => (slug === offering.slug ? offering : DEFAULT_OFFERINGS[slug])),
+  );
+  const [selectedSlug, setSelectedSlug] = useState<PayableCourseSlug>(offering.slug);
+  const selected = plans.find(p => p.slug === selectedSlug) ?? offering;
+  const isOpen = (p: CourseOffering) => p.is_live && p.enrollments_enabled;
+
+  useEffect(() => {
+    if (!configured) return;
+    let cancelled = false;
+    createClient()
+      .from('course_offerings')
+      .select('slug, title, price_inr, currency, batch_label, duration_label, is_live, enrollments_enabled, updated_at')
+      .in('slug', [...PAYABLE_COURSE_SLUGS])
+      .then(({ data, error }) => {
+        if (cancelled || error || !data) return;
+        setPlans(PAYABLE_COURSE_SLUGS.map(slug => {
+          const row = data.find(r => r.slug === slug);
+          return row ? toCourseOffering(slug, row) : slug === offering.slug ? offering : DEFAULT_OFFERINGS[slug];
+        }));
+      });
+    return () => { cancelled = true; };
+  }, [offering]);
+
   const [authChecked, setAuthChecked] = useState(!configured);
   const [isSignedIn, setIsSignedIn] = useState(!configured);
 
@@ -172,7 +197,7 @@ export default function EnrollmentForm({
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            courseSlug: 'video-editing',
+            courseSlug: selected.slug,
             name,
             email,
             phone,
@@ -224,7 +249,7 @@ export default function EnrollmentForm({
         amount: orderData.amountPaise,
         currency: orderData.currency || 'INR',
         name: site.name,
-        description: `${orderData.courseTitle || offering.title} — Course Registration`,
+        description: `${orderData.courseTitle || selected.title} — Course Registration`,
         image: '/brand/rakvih-mark.png?v=3',
         order_id: orderData.orderId,
         prefill: {
@@ -294,7 +319,7 @@ export default function EnrollmentForm({
   if (!isSignedIn) {
     return (
       <BookingAuthGate
-        heading={`Sign in to enroll in ${offering.title}`}
+        heading={`Sign in to enroll in ${selected.title}`}
         description="Please log in or create an account first to complete your course registration and payment."
       />
     );
@@ -321,25 +346,36 @@ export default function EnrollmentForm({
     );
   }
 
-  const disabled = !offering.is_live || !offering.enrollments_enabled;
+  const disabled = !isOpen(selected);
 
   return (
     <form className="pm-pay-form pm-enroll-form" onSubmit={startRazorpayPayment}>
-      <div className="pm-enroll-plans" aria-label="Course plans">
-        <div className="pm-enroll-plan is-current">
-          <span className="cs-pill is-live"><i aria-hidden="true" />Live enrollment</span>
-          <strong>{offering.title}</strong>
-          <small>{offering.batch_label} · {offering.duration_label}</small>
-          <b>{formatInr(offering.price_inr)}</b>
-          <em><CheckCircle2 size={14} /> You&rsquo;re enrolling in this plan</em>
-        </div>
-        <div className="pm-enroll-plan is-soon" aria-disabled="true">
-          <span className="pm-enroll-soon">Coming soon</span>
-          <strong>Advanced Professional Video Editing</strong>
-          <small>60-day advanced program</small>
-          <b>₹59,999</b>
-          <em>Admissions open soon</em>
-        </div>
+      <div className="pm-enroll-plans" role="radiogroup" aria-label="Choose your plan">
+        {plans.map(p => {
+          const open = isOpen(p);
+          const current = p.slug === selected.slug;
+          return (
+            <button
+              key={p.slug}
+              type="button"
+              role="radio"
+              aria-checked={current}
+              disabled={!open && !current}
+              className={`pm-enroll-plan${current ? ' is-current' : ''}${open ? '' : ' is-soon'}`}
+              onClick={() => { if (open) setSelectedSlug(p.slug); }}
+            >
+              {open
+                ? <span className="cs-pill is-live"><i aria-hidden="true" />Live enrollment</span>
+                : <span className="pm-enroll-soon">Coming soon</span>}
+              <strong>{p.title}</strong>
+              <small>{p.batch_label} · {p.duration_label}</small>
+              <b>{formatInr(p.price_inr)}</b>
+              <em>{current
+                ? <><CheckCircle2 size={14} /> You&rsquo;re enrolling in this plan</>
+                : open ? 'Tap to choose this plan' : 'Admissions open soon'}</em>
+            </button>
+          );
+        })}
       </div>
 
       <fieldset className="pm-enroll-group">
@@ -477,7 +513,7 @@ export default function EnrollmentForm({
       <button type="submit" className="pm-btn pm-pay-submit" disabled={busy || disabled || !termsAccepted}>
         {busy ? <><Loader2 size={16} className="pm-spin" /> {stageText || 'Processing…'}</>
           : disabled ? 'Online enrollment currently paused'
-            : <><CreditCard size={16} /> Pay {formatInr(offering.price_inr)} with Razorpay</>}
+            : <><CreditCard size={16} /> Pay {formatInr(selected.price_inr)} with Razorpay</>}
       </button>
 
       <p className="pm-pay-trust"><ShieldCheck size={15} /> Aadhaar stored privately for admin verification · Secure payment via Razorpay</p>

@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/cms/server';
 import type { AdminSection } from '@/lib/admin-access';
 import { createServiceClient } from '@/lib/supabase/service';
+import { DEFAULT_OFFERINGS, PAYABLE_COURSE_SLUGS, type PayableCourseSlug } from '@/lib/payments';
 
 type Result = { ok: true } | { ok: false; error: string };
 
@@ -20,28 +21,30 @@ const OfferingSchema = z.object({
   enrollments_enabled: z.boolean(),
 });
 
-export async function saveVideoEditingOffering(input: {
+export async function saveCourseOffering(slug: PayableCourseSlug, input: {
   price_inr: number;
   batch_label: string;
   duration_label: string;
   is_live: boolean;
   enrollments_enabled: boolean;
 }): Promise<Result> {
+  if (!(PAYABLE_COURSE_SLUGS as readonly string[]).includes(slug)) return { ok: false, error: 'Unknown course.' };
   const parsed = OfferingSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message || 'Invalid course settings.' };
   try {
     const { db, user } = await adminDb(['courses', 'registrations']);
     const { error } = await db.from('course_offerings').upsert(
       {
-        slug: 'video-editing',
-        title: 'Professional Video Editing',
+        slug,
+        title: DEFAULT_OFFERINGS[slug].title,
         currency: 'INR',
         ...parsed.data,
         updated_by: user.id,
       },
       { onConflict: 'slug' },
     );
-    if (error) return { ok: false, error: 'Could not save fee settings. Ensure supabase/004_payments.sql has been run.' };
+    if (error) return { ok: false, error: slug === 'video-editing' ? 'Could not save fee settings. Ensure supabase/004_payments.sql has been run.' : 'Could not save fee settings. Run supabase/020_advanced_video_editing.sql in Supabase first.' };
+    revalidatePath('/');
     revalidatePath('/courses');
     revalidatePath('/admissions');
     revalidatePath('/admin/course-registrations');

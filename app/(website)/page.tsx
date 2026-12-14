@@ -15,7 +15,7 @@ import type { RailCourse } from '@/components/p/CourseRail';
 import { getPageContent } from '@/lib/cms/server';
 import { isCourseEnabled, resolveCourseStatus } from '@/lib/cms/schema';
 import { formatInr } from '@/lib/payments';
-import { getVideoEditingOffering } from '@/lib/payments-server';
+import { getCourseOffering, getVideoEditingOffering } from '@/lib/payments-server';
 import EditingImagePreview from './EditingImagePreview';
 import styles from './home-motion.module.css';
 
@@ -92,7 +92,8 @@ const editingSkills = [
 ];
 
 export default async function Home() {
-  const [catalogue, offering] = await Promise.all([getPageContent('courses'), getVideoEditingOffering()]);
+  const [catalogue, offering, advanced] = await Promise.all([getPageContent('courses'), getVideoEditingOffering(), getCourseOffering('advanced-video-editing')]);
+  const canJoinAdvanced = advanced.is_live && advanced.enrollments_enabled;
   const course = catalogue.sections.flatMap(section => section.items)
     .find(item => item.slug === offering.slug && isCourseEnabled(item));
   const canJoin = Boolean(course && resolveCourseStatus(course) === 'live' && offering.is_live && offering.enrollments_enabled);
@@ -105,7 +106,7 @@ export default async function Home() {
       name: item.title,
       caption: item.description,
       image: item.image || courseImages[item.slug || ''] || '/images/banners/home-editing-first-v2.webp',
-      href: upcoming ? '/upcoming' : `/courses${item.slug ? `#${item.slug}` : ''}`,
+      href: `/courses${item.slug ? `#${item.slug}` : ''}`,
       upcoming,
     };
   });
@@ -192,7 +193,7 @@ export default async function Home() {
       {/* ── Plans: live + upcoming, two columns ─────────────── */}
       <section id="plans" className={`${styles.sec} ${styles.secB} ${styles.plansSec}`} aria-labelledby="plans-title" data-media>
         <div className="pm-wrap">
-          <Head id="plans-title" className={`${styles.headStack} ${styles.headGlow}`} center eyebrow="Plans" title="Choose your plan." text="Start with our live course today, or reserve your place in the upcoming program." />
+          <Head id="plans-title" className={`${styles.headStack} ${styles.headGlow}`} center eyebrow="Plans" title="Choose your plan." text={canJoinAdvanced ? 'Start with the 45-day course, or go further with the 60-day advanced program.' : 'Start with our live course today, or reserve your place in the upcoming program.'} />
           <div className={styles.plans}>
             <article className={`${styles.planCard} ${styles.planLive} ${styles.reveal}`} data-v>
               <span className={styles.planTagLive}><i /> Live now</span>
@@ -209,15 +210,19 @@ export default async function Home() {
                 ? <HomePlanJoinButton offering={offering} className={styles.btnSun} />
                 : <Link className={styles.btnSun} href="/contact?type=admission#enquire">Enquire about this course <ArrowUpRight size={18} /></Link>}
             </article>
-            <article className={`${styles.planCard} ${styles.reveal}`} data-v style={{ '--i': 1 } as CSSProperties}>
-              <span className={styles.planTagSoon}>Upcoming</span>
-              <h3>Advanced Professional Video Editing</h3>
+            <article className={`${styles.planCard} ${canJoinAdvanced ? styles.planLive : ''} ${styles.reveal}`} data-v style={{ '--i': 1 } as CSSProperties}>
+              {canJoinAdvanced
+                ? <span className={styles.planTagLive}><i /> Live now</span>
+                : <span className={styles.planTagSoon}>Upcoming</span>}
+              <h3>{advanced.title}</h3>
               <p className={styles.planText}>60-day advanced program to build professional editing, finishing and delivery workflows.</p>
-              <div className={styles.planPrice}><strong>₹59,999</strong><span>course fee</span></div>
+              <div className={styles.planPrice}><strong>{formatInr(advanced.price_inr)}</strong><span>{canJoinAdvanced ? 'one-time course fee' : 'course fee'}</span></div>
               <ul className={styles.simpleList}>
                 {advancedEditingTopics.map(topic => <li key={topic}>{topic}</li>)}
               </ul>
-              <NotifyButton course="Advanced Professional Video Editing" className={styles.planNotifyBtn} />
+              {canJoinAdvanced
+                ? <HomePlanJoinButton offering={advanced} className={styles.btnSun} />
+                : <NotifyButton course={advanced.title} className={styles.planNotifyBtn} />}
             </article>
           </div>
         </div>
