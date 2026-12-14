@@ -186,8 +186,23 @@
 .backdrop .live b i { background: #22c55e !important; box-shadow: 0 0 0 3px #22c55e33, 0 0 8px #22c55e; }
 
 @media (max-width: 520px) {
-  .backdrop { padding: 12px; }
-  .frame { max-height: calc(100svh - 24px); }
-  .modal { max-height: calc(100svh - 27px); }
-  .body { padding: 22px 18px 20px; }
+  .backdrop { padding: 20px; }
+  .frame { width: min(340px, 100%); max-height: calc(100svh - 40px); border-radius: 22px; }
+  .modal { max-height: calc(100svh - 43px); border-radius: 20.5px; }
+  .body { padding: 18px 14px 16px; }
+  .lensDeco { top: -60px; right: -60px; width: 170px; height: 170px; }
+  .close { right: 10px; top: 10px; width: 30px; height: 30px; }
+  .close svg { width: 15px; height: 15px; }
+  .live { margin-bottom: 12px; font-size: .72rem; gap: 8px; }
+  .live b { padding: 3px 7px; }
+  .backdrop .title { font-size: 1.6rem; }
+  .desc { margin-top: 8px; font-size: .8rem; line-height: 1.5; }
+  .points { gap: 6px; margin-top: 12px; }
+  .points li { gap: 10px; padding: 7px 10px; border-radius: 11px; }
+  .ico { width: 28px; height: 28px; border-radius: 8px; }
+  .ico svg { width: 14px; height: 14px; }
+  .points strong { font-size: .82rem; }
+  .points li > div span { font-size: .7rem; line-height: 1.35; }
+  .actions { margin-top: 14px; }
+  .primary { min-height: 42px; font-size: .9rem; border-radius: 10px; }
 }

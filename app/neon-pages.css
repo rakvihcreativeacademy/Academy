@@ -450,3 +450,45 @@ html.js .about-page [data-v]:not([data-shown]) .vw-m .vw { opacity: 1 !important
 .pm-enroll-plan .rk-mrp { font-size: .9rem; }
 .pm-enroll-plan .rk-mrp b { margin-top: 0; color: #7ef0b0; font-size: .64rem; letter-spacing: .06em; }
 .pm-fee-bar .rk-mrp, .pm-lc-fee .rk-mrp { margin-top: 4px; font-size: .9rem; }
+
+/* ── Course Details window: software stack (Advanced Professional Video Editing) ── */
+.pm-syl-tools { display: grid; gap: 10px; margin: 4px 0 18px; }
+.pm-syl-tools ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.pm-syl-tools li { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid #ffffff1a; border-radius: 14px; background: #ffffff06; }
+.pm-syl-tool-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.pm-syl-tool-head strong { color: #fff; font-size: .95rem; }
+.pm-syl-tool-head em { color: #a7a3c2; font-size: .78rem; font-style: italic; }
+.pm-syl-tool-head b { margin-left: auto; padding: 2px 8px; border-radius: 999px; background: #7b39fc33; color: #c9b8ff; font-size: .72rem; }
+.pm-syl-tools p { margin: 0; color: #c8c4de; font-size: .82rem; line-height: 1.5; }
+/* a module with no deliverable box uses the full card width */
+.pm-syl-card-grid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+
+/* ── Course Details window: always dark with white text, on every page and theme ── */
+:root .pm-syl-modal, :root[data-theme] .pm-syl-modal, :root.neon[data-theme] .pm-syl-modal {
+  --pm-paper: #0c091a;
+  --pm-text: #ffffff;
+  --pm-mute: #c4bfdc;
+  --pm-line: rgba(255, 255, 255, .14);
+  --pm-olive: #8b5cff;
+  --pm-sun: #9aefff;
+  background: #0c091a !important;
+  border-color: rgba(255, 255, 255, .14) !important;
+  color: #fff !important;
+}
+:root .pm-syl-modal :is(h2, h3, strong, li, .pm-syl-tool-head strong) { color: #fff; }
+:root .pm-syl-modal :is(p, .pm-syl-intro, .pm-syl-gate-desc, .pm-syl-gate-note) { color: #c4bfdc; }
+:root .pm-syl-modal .pm-syl-sub { color: #9aefff; }
+:root .pm-syl-modal .pm-syl-card { background: rgba(255, 255, 255, .03) !important; border-color: rgba(255, 255, 255, .1) !important; }
+:root .pm-syl-modal .pm-pay-close { color: #fff; border-color: rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .06); }
+
+/* Professional | Advanced switch inside the Video Editing card on /courses */
+.pm-tier-toggle { display: inline-flex; gap: 4px; padding: 4px; width: max-content; max-width: 100%;
+  border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: rgba(255,255,255,.04); }
+.pm-tier-toggle button { appearance: none; border: 0; cursor: pointer; padding: 8px 18px; border-radius: 999px;
+  font: 600 13px/1 inherit; letter-spacing: .02em; color: rgba(255,255,255,.7); background: transparent;
+  transition: background .2s, color .2s; }
+.pm-tier-toggle button:hover { color: #fff; }
+.pm-tier-toggle button.is-on { background: #7c5cff; color: #fff; box-shadow: 0 6px 18px -8px rgba(124,92,255,.9); }
+:root[data-theme="light"]:not(.neon) .pm-tier-toggle { border-color: rgba(20,21,14,.16); background: rgba(20,21,14,.04); }
+:root[data-theme="light"]:not(.neon) .pm-tier-toggle button { color: #615f53; }
+:root[data-theme="light"]:not(.neon) .pm-tier-toggle button.is-on { color: #fff; }

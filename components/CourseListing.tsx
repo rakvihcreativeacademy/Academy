@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Search, ArrowUpRight, CreditCard, Clock, X, ChevronDown,
   Scissors, Sliders, Palette, AudioLines, Film, Camera, Aperture, Focus,
@@ -11,7 +11,8 @@ import {
 import Link from '@/components/SiteLink';
 import MrpTag from '@/components/p/MrpTag';
 import { isCourseEnabled, resolveCourseStatus, type PageContent } from '@/lib/cms/schema';
-import { DEFAULT_VIDEO_EDITING_OFFERING, formatInr, type CourseOffering } from '@/lib/payments';
+import { DEFAULT_ADVANCED_EDITING_OFFERING, DEFAULT_VIDEO_EDITING_OFFERING, formatInr, type CourseOffering } from '@/lib/payments';
+import { ADVANCED_EDITING_MODULES, COURSE_PROGRAMS } from '@/lib/course-programs';
 import VideoEditingCheckout from '@/components/VideoEditingCheckout';
 import NotifyButton from '@/components/p/NotifyButton';
 import VideoEditingDetailsModal from '@/components/VideoEditingDetailsModal';
@@ -172,23 +173,30 @@ function ModuleIcon({ label }: { label: string }) {
 export default function CourseListing({
   sections,
   videoEditingOffering = DEFAULT_VIDEO_EDITING_OFFERING,
+  advancedOffering = DEFAULT_ADVANCED_EDITING_OFFERING,
   isLoggedIn = false,
 }: {
   sections: PageContent['sections'];
   videoEditingOffering?: CourseOffering;
+  /** Advanced Professional Video Editing: shown right after the 45-day course. */
+  advancedOffering?: CourseOffering;
   isLoggedIn?: boolean;
 }) {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'live' | 'upcoming'>('all');
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [advCheckoutOpen, setAdvCheckoutOpen] = useState(false);
+  const [advDetailsOpen, setAdvDetailsOpen] = useState(false);
+  const [veTier, setVeTier] = useState<'pro' | 'adv'>('pro');
   const [browserLoggedIn, setBrowserLoggedIn] = useState(isLoggedIn);
 
   // Links like /courses#photography (home-page course cards): this list renders after the sign-in check,
   // too late for the browser's own jump, so scroll to that course once it is on the page.
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    let id = decodeURIComponent(window.location.hash.slice(1));
     if (!id) return;
+    if (id === 'advanced-video-editing') { setVeTier('adv'); id = 'video-editing'; }
     const go = (smooth: boolean) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -248,7 +256,69 @@ export default function CourseListing({
       return [item.title, item.description, ...item.details, st].join(' ').toLowerCase().includes(q);
     }),
   }));
+  // Advanced Professional Video Editing is not a CMS course: it is shown first in the list.
+  const advOpen = advancedOffering.is_live && advancedOffering.enrollments_enabled;
   const shown = filtered.reduce((n, s) => n + s.items.length, 0);
+  const renderAdvanced = (id: string, num: string, toggle: React.ReactNode) => <article id={id} className={'pm-spread' + (advOpen ? ' is-live-course' : '')}>
+    <figure className="pm-plate" data-v data-shown="">
+      <div className="pm-plate-img"><img src="/advancedvideo.jpg" alt={advancedOffering.title} loading="lazy" style={{ objectFit: 'cover', objectPosition: 'center 55%' }} /></div>
+      <figcaption>
+        <span>Programme {num}</span>
+        <span>{advOpen ? 'Live · Enrolling Now' : 'Coming Soon'}</span>
+      </figcaption>
+    </figure>
+    <div className="pm-spread-copy">
+      <div className="pm-spread-status">
+        <p className="pm-label"><span className="pm-num pm-olive-text">({num})</span></p>
+        {advOpen ? <span className="cs-pill is-live"><i aria-hidden="true" />Live</span> : <span className="pm-enroll-soon">Coming soon</span>}
+      </div>
+      {toggle}
+      <h3 className="pm-course-title">{advancedOffering.title}</h3>
+      <p>Go beyond the cut. Master the full Adobe pipeline and finish with a showreel that gets you noticed.</p>
+      {browserLoggedIn ? (
+        <>
+          <p className="pm-label" style={{ marginTop: 10 }}>What you’ll learn</p>
+          <ul className="pm-modules" data-v data-shown="">{ADVANCED_EDITING_MODULES.map((d, j) => (
+            <li key={d} style={{ '--k': j } as React.CSSProperties}>
+              <ModuleIcon label={d} />
+              <span>{d}</span>
+            </li>
+          ))}</ul>
+        </>
+      ) : (
+        <>
+          <div className="pm-fee-bar">
+            <div>
+              <small>{advancedOffering.batch_label}</small>
+              <strong>{formatInr(advancedOffering.price_inr)}</strong>
+              <MrpTag offering={advancedOffering} />
+            </div>
+            <span>{advancedOffering.duration_label}</span>
+          </div>
+          <ul className="pm-hl-pills" aria-label="Programme highlights">
+            <li><Calendar size={13} /> 60-Days Advanced Program</li>
+            <li><Users size={13} /> Studio Projects &amp; Mock Client Rounds</li>
+            <li><Award size={13} /> Final Assessment &amp; Certification</li>
+          </ul>
+        </>
+      )}
+      <div className="pm-row" style={{ marginTop: 8 }}>
+        {advOpen ? (
+          <button type="button" className="pm-btn" onClick={() => setAdvCheckoutOpen(true)}>
+            <CreditCard size={15} /> Enroll now
+          </button>
+        ) : (
+          <NotifyButton course={advancedOffering.title} className="pm-btn" />
+        )}
+        <button type="button" className="pm-btn ghost" onClick={() => setAdvDetailsOpen(true)}>
+          <BookOpen size={15} /> Course Details
+        </button>
+      </div>
+      <p className="pm-details-note">
+        <LockKeyhole size={13} /> Full 60 days course syllabus &amp; details are visible to registered &amp; logged-in students only.
+      </p>
+    </div>
+  </article>;
   const hasFilter = Boolean(q || statusFilter !== 'all');
 
   return <section className="pm-sec pm-paper" id="course-list">
@@ -307,8 +377,16 @@ export default function CourseListing({
             const details = cmsDetails.length > 0 ? cmsDetails : fallbackDetails;
             const isLive = resolveCourseStatus(item) === 'live';
             const canPay = isLive && isVideoEditing && videoEditingOffering.is_live && videoEditingOffering.enrollments_enabled;
+            const num = String(i + 1).padStart(2, '0');
+            const tierToggle = isVideoEditing && isLive ? (
+              <div className="pm-tier-toggle" role="tablist" aria-label="Choose course level">
+                <button type="button" role="tab" aria-selected={veTier === 'pro'} className={veTier === 'pro' ? 'is-on' : ''} onClick={() => setVeTier('pro')}>Professional</button>
+                <button type="button" role="tab" aria-selected={veTier === 'adv'} className={veTier === 'adv' ? 'is-on' : ''} onClick={() => setVeTier('adv')}>Advanced</button>
+              </div>
+            ) : null;
+            if (tierToggle && veTier === 'adv') return <React.Fragment key={id}>{renderAdvanced(id, num, tierToggle)}</React.Fragment>;
 
-            return <article id={id} key={id} className={'pm-spread' + (isLive ? ' is-live-course' : '')}>
+            return <React.Fragment key={id}><article id={id} className={'pm-spread' + (isLive ? ' is-live-course' : '')}>
               <figure className="pm-plate" data-v data-shown="">
                 <div className="pm-plate-img">{item.image ? <img src={item.image} alt={item.title} loading="lazy" /> : null}</div>
                 <figcaption>
@@ -323,6 +401,7 @@ export default function CourseListing({
                       <p className="pm-label"><span className="pm-num pm-olive-text">({String(i + 1).padStart(2, '0')})</span></p>
                       <span className="cs-pill is-live"><i aria-hidden="true" />Live</span>
                     </div>
+                    {tierToggle}
                     <h3 className="pm-course-title">{item.title}</h3>
                   </>
                 ) : (
@@ -393,7 +472,7 @@ export default function CourseListing({
                   </p>
                 )}
               </div>
-            </article>;
+            </article></React.Fragment>;
           })}
         </div>
       </div>)}
@@ -401,6 +480,13 @@ export default function CourseListing({
     </div>
 
     <VideoEditingCheckout offering={videoEditingOffering} open={checkoutOpen} onClose={() => setCheckoutOpen(false)} />
+    <VideoEditingCheckout offering={advancedOffering} open={advCheckoutOpen} onClose={() => setAdvCheckoutOpen(false)} />
+    <VideoEditingDetailsModal
+      program={COURSE_PROGRAMS['advanced-video-editing']}
+      open={advDetailsOpen}
+      onClose={() => setAdvDetailsOpen(false)}
+      onOpenEnroll={advOpen ? () => { setAdvDetailsOpen(false); setAdvCheckoutOpen(true); } : undefined}
+    />
     <VideoEditingDetailsModal
       open={detailsOpen}
       onClose={() => setDetailsOpen(false)}

@@ -14,11 +14,13 @@ import { createClient } from '@/lib/supabase/client';
 export default function CoursesPageGate({
   sections,
   videoEditingOffering,
+  advancedOffering,
   count,
   publicList,
 }: {
   sections: ComponentProps<typeof CourseListing>['sections'];
   videoEditingOffering?: CourseOffering;
+  advancedOffering?: CourseOffering;
   count: number;
   /** Server-rendered course list for visitors (and Google) who aren't signed in. */
   publicList?: ReactNode;
@@ -62,5 +64,5 @@ export default function CoursesPageGate({
     return <>{publicList}<CourseGate what="courses" count={count} title="Register to see fees, batches and the full syllabus" /></>;
   }
 
-  return <CourseListing sections={sections} videoEditingOffering={videoEditingOffering} isLoggedIn={isLoggedIn} />;
+  return <CourseListing sections={sections} videoEditingOffering={videoEditingOffering} advancedOffering={advancedOffering} isLoggedIn={isLoggedIn} />;
 }

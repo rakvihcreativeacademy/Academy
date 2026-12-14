@@ -46,7 +46,7 @@ export async function saveCourseOffering(slug: PayableCourseSlug, input: {
       },
       { onConflict: 'slug' },
     );
-    if (error) return { ok: false, error: slug === 'video-editing' ? 'Could not save fee settings. Ensure supabase/004_payments.sql and 021_course_mrp.sql have been run.' : 'Could not save fee settings. Run supabase/020_advanced_video_editing.sql and 021_course_mrp.sql in Supabase first.' };
+    if (error) return { ok: false, error: slug === 'video-editing' ? 'Could not save fee settings. Ensure supabase/004_payments.sql and 020_advanced_video_editing.sql have been run.' : 'Could not save fee settings. Run supabase/020_advanced_video_editing.sql in Supabase first.' };
     revalidatePath('/');
     revalidatePath('/courses');
     revalidatePath('/admissions');

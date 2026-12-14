@@ -11,6 +11,8 @@ import HomeHeroVideo from '@/components/p/HomeHeroVideo';
 import HomePlanJoinButton from '@/components/p/HomePlanJoinButton';
 import NotifyButton from '@/components/p/NotifyButton';
 import MrpTag from '@/components/p/MrpTag';
+import CourseDetailsButton from '@/components/p/CourseDetailsButton';
+import { COURSE_PROGRAMS } from '@/lib/course-programs';
 import ScrollToSectionButton from '@/components/p/ScrollToSectionButton';
 import type { RailCourse } from '@/components/p/CourseRail';
 import { getPageContent } from '@/lib/cms/server';
@@ -70,12 +72,8 @@ const included = [
   { icon: Award, text: 'RAKVIH course-completion certificate' },
 ];
 
-const advancedEditingTopics = [
-  'Advanced timeline, multicam & proxy workflows',
-  'Cinematic colour grading and shot matching',
-  'Motion graphics, titles & visual effects',
-  'Professional audio mixing and delivery',
-];
+// Advanced plan card: the software stack from the 8-week curriculum (lib/course-programs.ts)
+const advancedEditingTopics = (COURSE_PROGRAMS['advanced-video-editing'].tools ?? []).map(t => `${t.name} · ${t.role}`);
 
 const faqs = [
   { q: 'What software will I learn?', a: 'The course is built around Adobe Premiere Pro, covering editing, colour correction and grading, and sound editing.' },
@@ -215,9 +213,12 @@ export default async function Home() {
                 <li>Live project with trainer assistance</li>
                 <li>RAKVIH course-completion certificate</li>
               </ul>
-              {canJoin
-                ? <HomePlanJoinButton offering={offering} className={styles.btnSun} />
-                : <Link className={styles.btnSun} href="/contact?type=admission#enquire">Enquire about this course <ArrowUpRight size={18} /></Link>}
+              <div className={styles.planBtnRow}>
+                {canJoin
+                  ? <HomePlanJoinButton offering={offering} className={styles.btnSun} />
+                  : <Link className={styles.btnSun} href="/contact?type=admission#enquire">Enquire <ArrowUpRight size={18} /></Link>}
+                <CourseDetailsButton offering={offering} className={styles.planDetails} />
+              </div>
             </article>
             <article className={`${styles.planCard} ${canJoinAdvanced ? styles.planLive : ''} ${styles.reveal}`} data-v style={{ '--i': 1 } as CSSProperties}>
               {canJoinAdvanced
@@ -230,9 +231,12 @@ export default async function Home() {
               <ul className={styles.simpleList}>
                 {advancedEditingTopics.map(topic => <li key={topic}>{topic}</li>)}
               </ul>
-              {canJoinAdvanced
-                ? <HomePlanJoinButton offering={advanced} className={styles.btnSun} />
-                : <NotifyButton course={advanced.title} className={styles.planNotifyBtn} />}
+              <div className={styles.planBtnRow}>
+                {canJoinAdvanced
+                  ? <HomePlanJoinButton offering={advanced} className={styles.btnSun} />
+                  : <NotifyButton course={advanced.title} className={styles.planNotifyBtn} />}
+                <CourseDetailsButton offering={advanced} className={styles.planDetails} />
+              </div>
             </article>
           </div>
         </div>

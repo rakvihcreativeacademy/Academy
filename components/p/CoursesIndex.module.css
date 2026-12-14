@@ -1,4 +1,4 @@
-.sec { position: relative; padding-block: clamp(40px, 6vw, 80px) 0; color: #f1eeff; font-family: var(--f-body, var(--font-sans-src)), system-ui, sans-serif; }
+.sec { position: relative; padding-block: clamp(40px, 6vw, 80px); background: #000; color: #f1eeff; font-family: var(--f-body, var(--font-sans-src)), system-ui, sans-serif; }
 .wrap { position: relative; }
 .title { margin: 0 0 22px; font-family: var(--f-display, inherit), sans-serif; font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-weight: 700; letter-spacing: -.02em; color: #fff; }
 .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }

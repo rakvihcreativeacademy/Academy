@@ -28,7 +28,7 @@ export const site = {
     { label: 'Facebook', href: 'https://www.facebook.com/people/Rakvih-solutions-Private-limited/61575970032881/?rdid=a7dSqEykXsk9SpHs&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F15UG4Sd23e%2F', schema: true },
     { label: 'YouTube', href: '', schema: false },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/vijay-rakvih-solutions?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app', schema: false },
-    { label: 'Google', href: 'https://www.google.com/search?q=rakvih', schema: false },
+    { label: 'Google', href: 'https://www.google.com/search?q=rakvih+digital&sca_esv=95903f5f6346f36d&sxsrf=AKL5yDjDR78NWnQE2LxmYczJXkRfOraLmQ%3A1797253222754&ei=Zugfa4q9LbKVgLQPgPLEiQQ&biw=1440&bih=778&oq=rakvih+&gs_lp=Egxnd3Mtd2l6LXNlcnAiB3Jha3ZpaCAqBAgAGCcyBBAjGCcyBBAjGCcyBBAjGCcyAhAmMgIQJjIIEAAYgAQYogQyBRAAGO8FMggQABiABBiiBDIFEAAY7wUyCBAAGIkFGKIESOAPUIsCWIsCcAF4AJABAJgBoQGgAaEBqgEDMC4xuAEDyAEA-AEBmAICoAKvAcICBxAjGLADGCfCAgsQABiABBiiBBiwA8ICCBAAGO8FGLADwgILEAAYiQUYogQYsAOYAwCIBgGQBgiSBwMxLjGgB7AIsgcDMC4xuAeoAcIHAzItMsgHCoAIAQ&sclient=gws-wiz-serp', schema: false },
   ],
   legalWebsite: 'https://rakvih.in',
   legalName: 'RAKVIH Solutions Private Limited',

@@ -94,7 +94,7 @@ export function toCourseOffering(slug: PayableCourseSlug, row: Record<string, un
     slug,
     title: (row.title as string) || d.title,
     price_inr: Number(row.price_inr) || d.price_inr,
-    // Before supabase/021_course_mrp.sql runs the column is missing: fall back to the default MRP.
+    // Before supabase/020_advanced_video_editing.sql runs the column is missing: fall back to the default MRP.
     mrp_inr: 'mrp_inr' in row ? Number(row.mrp_inr) || null : d.mrp_inr,
     currency: 'INR',
     batch_label: (row.batch_label as string) || d.batch_label,

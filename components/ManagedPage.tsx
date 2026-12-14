@@ -7,7 +7,7 @@ import CoursesIndex from '@/components/p/CoursesIndex';
 import BrandCard from '@/components/BrandCard';
 import { getPageContent } from '@/lib/cms/server';
 import { defaultContent } from '@/lib/cms/defaults';
-import { getVideoEditingOffering } from '@/lib/payments-server';
+import { getCourseOffering, getVideoEditingOffering } from '@/lib/payments-server';
 import type { PageKey } from '@/lib/cms/schema';
 import { configured } from '@/lib/supabase/config';
 import { createPublicClient } from '@/lib/supabase/public';
@@ -44,6 +44,7 @@ export default async function ManagedPage({ page }: { page: PageKey }) {
   const doc = await getPageContent(page);
   const courseDoc = page === 'courses' ? doc : await getPageContent('courses');
   const videoEditingOffering = page === 'courses' ? await getVideoEditingOffering() : undefined;
+  const advancedOffering = page === 'courses' ? await getCourseOffering('advanced-video-editing') : undefined;
   const courseOptions = courseDoc.sections.flatMap(s => s.items.map(i => i.title));
   let projects: Project[] = [];
   if (page === 'projects' && configured) {
@@ -95,7 +96,7 @@ export default async function ManagedPage({ page }: { page: PageKey }) {
     {page === 'production' && <ShootEdit label="On set" variant="production" />}
 
     {page === 'courses' ? (
-      <CoursesPageGate sections={doc.sections} videoEditingOffering={videoEditingOffering} count={chapters.length} publicList={<CoursesIndex sections={doc.sections} />} />
+      <CoursesPageGate sections={doc.sections} videoEditingOffering={videoEditingOffering} advancedOffering={advancedOffering} count={chapters.length} publicList={<CoursesIndex sections={doc.sections} />} />
     ) : doc.sections.map((section, si) => {
       const tone = tones[si % tones.length];
       const dark = tone === 'pm-dark';

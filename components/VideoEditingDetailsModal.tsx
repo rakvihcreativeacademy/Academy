@@ -16,19 +16,21 @@ import {
 import Link from '@/components/SiteLink';
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/client';
-import {
-  VIDEO_EDITING_SYLLABUS,
-  VIDEO_EDITING_SYLLABUS_META,
-} from '@/lib/video-editing-syllabus';
+import { COURSE_PROGRAMS, type CourseProgram } from '@/lib/course-programs';
+
+const HIGHLIGHT_ICONS = [Calendar, Users, Award];
 
 export default function VideoEditingDetailsModal({
   open,
   onClose,
   onOpenEnroll,
+  program = COURSE_PROGRAMS['video-editing'],
 }: {
   open: boolean;
   onClose: () => void;
   onOpenEnroll?: () => void;
+  /** Which course's syllabus to show (defaults to the 45-day Professional Video Editing). */
+  program?: CourseProgram;
 }) {
   const [authLoading, setAuthLoading] = useState(true);
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -112,7 +114,7 @@ export default function VideoEditingDetailsModal({
       className="pm-pay-backdrop pm-site"
       role="dialog"
       aria-modal="true"
-      aria-label="Professional Video Editing Course Details"
+      aria-label={`${program.name} Course Details`}
       data-lenis-prevent
       onClick={e => {
         if (e.target === e.currentTarget) onClose();
@@ -145,27 +147,19 @@ export default function VideoEditingDetailsModal({
             <span className="pm-syl-eyebrow">Registered Students Only</span>
             <h3>Login to View Full Course Details</h3>
             <p className="pm-syl-gate-desc">
-              The complete <strong>Adobe Premiere Pro 12-Days Class Schedule</strong>, daily module syllabus, and practical deliverables are exclusively unlocked for registered &amp; logged-in students.
+              The complete <strong>{program.gateLine}</strong>, module syllabus, and practical deliverables are exclusively unlocked for registered &amp; logged-in students.
             </p>
 
             <ul className="pm-syl-gate-perks">
-              <li>
-                <Calendar size={15} />
-                <span>45-Days Training Program</span>
-              </li>
-              <li>
-                <Users size={15} />
-                <span>Live Project Training with Trainer Assistance</span>
-              </li>
-              <li>
-                <Award size={15} />
-                <span>Get Training Certificate in 45 Days</span>
-              </li>
+              {program.highlights.map((h, i) => {
+                const Icon = HIGHLIGHT_ICONS[i % HIGHLIGHT_ICONS.length];
+                return <li key={h}><Icon size={15} /><span>{h}</span></li>;
+              })}
             </ul>
 
             <div className="pm-syl-gate-actions">
               <Link
-                href="/login?next=/courses%23video-editing"
+                href={`/login?next=/courses%23${program.slug}`}
                 className="pm-btn"
                 onClick={onClose}
               >
@@ -202,28 +196,41 @@ export default function VideoEditingDetailsModal({
                   Registered Student Access
                 </span>
                 <span className="pm-syl-pill">
-                  <BookOpen size={12} /> {VIDEO_EDITING_SYLLABUS_META.eyebrow}
+                  <BookOpen size={12} /> {program.eyebrow}
                 </span>
               </div>
-              <h2>{VIDEO_EDITING_SYLLABUS_META.title}</h2>
-              <p className="pm-syl-sub">{VIDEO_EDITING_SYLLABUS_META.subtitle}</p>
-              <p className="pm-syl-intro">{VIDEO_EDITING_SYLLABUS_META.intro}</p>
+              <h2>{program.title}</h2>
+              <p className="pm-syl-sub">{program.subtitle}</p>
+              <p className="pm-syl-intro">{program.intro}</p>
 
               <div className="pm-syl-highlights">
-                <span>
-                  <Calendar size={14} /> 45-Days Training Program
-                </span>
-                <span>
-                  <Users size={14} /> Live Project Training with Trainer Assistance
-                </span>
-                <span>
-                  <Award size={14} /> Get Training Certificate in 45 Days
-                </span>
+                {program.highlights.map((h, i) => {
+                  const Icon = HIGHLIGHT_ICONS[i % HIGHLIGHT_ICONS.length];
+                  return <span key={h}><Icon size={14} /> {h}</span>;
+                })}
               </div>
             </header>
 
+            {program.tools && (
+              <section className="pm-syl-tools" aria-label="Software stack">
+                <span className="pm-syl-col-label">Unified software stack</span>
+                <ul>
+                  {program.tools.map(t => (
+                    <li key={t.name}>
+                      <div className="pm-syl-tool-head">
+                        <strong>{t.name}</strong>
+                        <em>{t.role}</em>
+                        <b>{t.share}</b>
+                      </div>
+                      <p>{t.skills}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             <div className="pm-syl-list">
-              {VIDEO_EDITING_SYLLABUS.map(item => (
+              {program.modules.map(item => (
                 <article key={item.days} className="pm-syl-card">
                   <div className="pm-syl-card-top">
                     <h3>{item.module}</h3>
@@ -242,20 +249,24 @@ export default function VideoEditingDetailsModal({
                       </ul>
                     </div>
 
-                    <div className="pm-syl-deliv">
-                      <span className="pm-syl-col-label">
-                        <Award size={12} /> Practical Deliverable
-                      </span>
-                      <p>{item.deliverable}</p>
-                    </div>
+                    {item.deliverable && (
+                      <div className="pm-syl-deliv">
+                        <span className="pm-syl-col-label">
+                          <Award size={12} /> Practical Deliverable
+                        </span>
+                        <p>{item.deliverable}</p>
+                      </div>
+                    )}
                   </div>
                 </article>
               ))}
             </div>
 
-            <div className="pm-syl-pacing">
-              <strong>Curriculum Pacing Note:</strong> {VIDEO_EDITING_SYLLABUS_META.pacingNote}
-            </div>
+            {program.pacingNote && (
+              <div className="pm-syl-pacing">
+                <strong>Curriculum Pacing Note:</strong> {program.pacingNote}
+              </div>
+            )}
           </div>
         )}
       </div>
