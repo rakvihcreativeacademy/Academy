@@ -66,7 +66,6 @@ export default async function Admissions() {
               <p className="pm-label"><span className="pm-dot" /> Online Enrollment</p>
               <h3>Apply &amp; Enroll Today.</h3>
             </div>
-            <img src="/brand/rakvih-mark-128.png" alt="" />
           </header>
           <EnrollmentForm offering={offering} />
         </div>
