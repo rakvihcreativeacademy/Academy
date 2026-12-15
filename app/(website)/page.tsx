@@ -17,7 +17,7 @@ import ScrollToSectionButton from '@/components/p/ScrollToSectionButton';
 import type { RailCourse } from '@/components/p/CourseRail';
 import { getPageContent } from '@/lib/cms/server';
 import { isCourseEnabled, resolveCourseStatus } from '@/lib/cms/schema';
-import { discountPercent, formatInr } from '@/lib/payments';
+import { formatInr } from '@/lib/payments';
 import { getCourseOffering, getVideoEditingOffering } from '@/lib/payments-server';
 import EditingImagePreview from './EditingImagePreview';
 import styles from './home-motion.module.css';
@@ -98,7 +98,7 @@ export default async function Home() {
   const canJoin = Boolean(course && resolveCourseStatus(course) === 'live' && offering.is_live && offering.enrollments_enabled);
   const detailsHref = course ? '/courses/video-editing' : '/upcoming';
   const fee = formatInr(offering.price_inr);
-  const feeNote = discountPercent(offering) ? `Course fee · ${discountPercent(offering)}% off` : 'Course fee';
+  const feeNote = 'Course fee';
   const allCourses = catalogue.sections.flatMap(section => section.items).filter(isCourseEnabled);
   const scrollCourses: RailCourse[] = allCourses.map(item => {
     const upcoming = resolveCourseStatus(item) === 'upcoming';
@@ -137,7 +137,7 @@ export default async function Home() {
               <li><strong>45</strong><span>Days program</span></li>
               <li><strong>Live</strong><span>Project training</span></li>
               {/* on phones these two move below the banner (heroStatsAfter) so the video stays visible */}
-              <li className={styles.heroStatExtra}><strong>{fee}</strong><span>{feeNote}</span></li>
+              <li className={styles.heroStatExtra}><MrpTag offering={offering} className={styles.heroMrp} /><strong>{fee}</strong><span>{feeNote}</span></li>
               <li className={styles.heroStatExtra}><strong>Offline &amp; Online</strong><span>Classes available</span></li>
             </ul>
           </div>
@@ -145,7 +145,7 @@ export default async function Home() {
         <span className={styles.scrollCue} aria-hidden="true"><i /></span>
       </section>
       <ul className={`${styles.heroStats} ${styles.heroStatsAfter}`}>
-        <li><strong>{fee}</strong><span>{feeNote}</span></li>
+        <li><MrpTag offering={offering} className={styles.heroMrp} /><strong>{fee}</strong><span>{feeNote}</span></li>
         <li><strong>Offline &amp; Online</strong><span>Classes available</span></li>
       </ul>
 

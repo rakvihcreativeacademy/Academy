@@ -3,7 +3,6 @@ import { ArrowUpRight, Mic } from 'lucide-react';
 import Banner from '@/components/v/Banner';
 import FormSection from '@/components/v/FormSection';
 import CoursesPageGate from '@/components/p/CoursesPageGate';
-import CoursesIndex from '@/components/p/CoursesIndex';
 import BrandCard from '@/components/BrandCard';
 import { getPageContent } from '@/lib/cms/server';
 import { defaultContent } from '@/lib/cms/defaults';
@@ -96,7 +95,7 @@ export default async function ManagedPage({ page }: { page: PageKey }) {
     {page === 'production' && <ShootEdit label="On set" variant="production" />}
 
     {page === 'courses' ? (
-      <CoursesPageGate sections={doc.sections} videoEditingOffering={videoEditingOffering} advancedOffering={advancedOffering} count={chapters.length} publicList={<CoursesIndex sections={doc.sections} />} />
+      <CoursesPageGate sections={doc.sections} videoEditingOffering={videoEditingOffering} advancedOffering={advancedOffering} count={chapters.length} />
     ) : doc.sections.map((section, si) => {
       const tone = tones[si % tones.length];
       const dark = tone === 'pm-dark';

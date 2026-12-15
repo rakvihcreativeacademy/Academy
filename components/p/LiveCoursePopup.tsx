@@ -2,9 +2,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
-import { ArrowUpRight, Award, Calendar, MonitorSmartphone, Users, X } from 'lucide-react';
+import { ArrowUpRight, Award, BadgePercent, MonitorSmartphone, Users, X } from 'lucide-react';
 import Link from '@/components/SiteLink';
 import { fontVars, heroFontVars } from '@/lib/fonts';
+import { DEFAULT_VIDEO_EDITING_OFFERING as VE, discountPercent, formatInr } from '@/lib/payments';
 import styles from './LiveCoursePopup.module.css';
 
 const dismissalKey = 'rk-live-course-dismissed-until';
@@ -160,10 +161,11 @@ export default function LiveCoursePopup() {
 
             <ul className={styles.points}>
               <li>
-                <span className={styles.ico} aria-hidden="true"><Calendar size={17} strokeWidth={2} /></span>
-                <div>
-                  <strong>45-Days Training Program</strong>
-                  <span>Structured hands-on sessions from basics to final delivery</span>
+                <span className={styles.ico} aria-hidden="true"><BadgePercent size={17} strokeWidth={2} /></span>
+                <div className={styles.price}>
+                  <s aria-label={`MRP ${formatInr(Number(VE.mrp_inr))}`}>{formatInr(Number(VE.mrp_inr))}</s>
+                  <b>{discountPercent(VE)}% off</b>
+                  <strong>{formatInr(VE.price_inr)}</strong>
                 </div>
               </li>
               <li>

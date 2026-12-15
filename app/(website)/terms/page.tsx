@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from '@/components/SiteLink';
 import LegalPage, { type LegalSection } from '@/components/p/LegalPage';
 import { site } from '@/lib/site';
-import { STUDIO_TERMS, TRAINING_TERMS } from '@/lib/terms';
+import { NO_REFUND_NOTICE, STUDIO_TERMS, TRAINING_TERMS } from '@/lib/terms';
 
 export const metadata: Metadata = pageMeta({ title: 'Terms & Conditions', path: '/terms', description: 'Terms for RAKVIH Digital training programmes, podcast studio bookings, production services and use of this website.' });
 
@@ -22,6 +22,7 @@ const sections: LegalSection[] = [
   </> },
   { id: 'training', title: 'Training – Terms & Conditions', body: <>
     <p><em>A Sub-brand of RAKVIH Solutions Private Limited</em></p>
+    <p className="rk-no-refund"><strong>{NO_REFUND_NOTICE.title}:</strong> {NO_REFUND_NOTICE.body}</p>
     <p>By enrolling in any training program offered by RAKVIH Digital, students agree to the following Terms and Conditions:</p>
     <ol>
       {TRAINING_TERMS.map(term => (
@@ -83,7 +84,7 @@ const sections: LegalSection[] = [
 ];
 
 export default function Terms() {
-  return <LegalPage pageClass="terms-page" scene="flowSeal" eyebrow="Terms & Conditions" title="Terms & Conditions" updated="2 December 2026"
+  return <LegalPage pageClass="terms-page" scene="flowSeal" eyebrow="Terms & Conditions" title="Terms & Conditions" updated="15 December 2026"
     intro={`The terms for using the ${site.name} website, booking our podcast studio, enrolling in courses and using the student portal.`}
     sections={sections} />;
 }

@@ -380,3 +380,11 @@
     width: 100%;
   }
 }
+
+/* No-refund notice (training terms) */
+.noRefund { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255, 107, 138, .55); background: rgba(255, 107, 138, .1); color: inherit; }
+.noRefund svg { flex: none; margin-top: 2px; color: #ff6b8a; }
+.noRefund p { margin: 0; font-size: .88rem; line-height: 1.5; }
+.noRefund strong { color: #ff6b8a; }
+.noRefundLine { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: .78rem; font-weight: 600; color: #ff6b8a; }
+.noRefundLine svg { flex: none; }

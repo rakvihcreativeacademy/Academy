@@ -4,9 +4,9 @@ import { useMemo, useState } from 'react';
 import {
   CheckCircle2, CreditCard, IndianRupee, Search, Trash2, Save, Clock,
   AlertCircle, XCircle, RotateCcw, Eye, EyeOff, FileText,
-  ShieldCheck, UserCheck, UserX, SlidersHorizontal, X, Phone, MessageCircle,
+  ShieldCheck, UserCheck, UserX, SlidersHorizontal, X, Phone, MessageCircle, Banknote, Plus,
 } from 'lucide-react';
-import { formatAadhaar, formatInr, type CourseOffering, type CoursePayment } from '@/lib/payments';
+import { EXPERIENCE_LEVELS, GENDERS, OCCUPATIONS, PAYMENT_KIND_LABEL, RESERVATION_INR, formatAadhaar, formatInr, paymentMethodLabel, type CourseOffering, type CoursePayment, type PaymentKind } from '@/lib/payments';
 import { whatsappLink } from '@/lib/site';
 import { AdminModal, ExportButtons, type ExportColumn } from '@/components/AdminTableKit';
 import { useAdminConfirm } from '@/components/AdminConfirm';
@@ -17,6 +17,7 @@ import {
   getAadhaarSignedUrl,
   approveCourseRegistration,
   rejectCourseRegistration,
+  addCashCourseRegistration,
 } from '@/actions/payments';
 
 type ApprovalFilter = 'all' | 'pending' | 'approved' | 'rejected';
@@ -34,6 +35,154 @@ const APPROVAL_META: Record<CoursePayment['approval_status'], { label: string; c
   approved: { label: 'Approved', cls: 'green' },
   rejected: { label: 'Rejected', cls: 'red' },
 };
+
+/** Small "Cash" / "Seat reservation" tags under an amount. */
+function PayTags({ p }: { p: CoursePayment }) {
+  const kind = p.payment_kind ?? 'full';
+  return <>
+    {p.payment_method === 'cash' && <span className="adm-badge green adm-tag-sm"><Banknote size={11} /> Cash</span>}
+    {kind !== 'full' && <span className="adm-badge amber adm-tag-sm">{kind === 'reservation' ? `Reserved · ${formatInr(RESERVATION_INR)}` : 'Balance'}</span>}
+  </>;
+}
+
+/** Admin form: record a fee, ₹500 reservation or balance received in cash, with the student's full details. */
+function CashCourseForm({ offerings, onSaved }: { offerings: CourseOffering[]; onSaved: (row: CoursePayment) => void }) {
+  const [slug, setSlug] = useState<CourseOffering['slug']>(offerings[0]?.slug ?? 'video-editing');
+  const feeOf = (s: string) => offerings.find(o => o.slug === s)?.price_inr ?? 0;
+  const amountFor = (k: PaymentKind, s: string) => (k === 'reservation' ? RESERVATION_INR : k === 'balance' ? Math.max(1, feeOf(s) - RESERVATION_INR) : feeOf(s));
+  const [kind, setKind] = useState<PaymentKind>('full');
+  const [amount, setAmount] = useState(String(amountFor('full', slug)));
+  const [f, setF] = useState({
+    name: '', phone: '', altPhone: '', email: '', dateOfBirth: '', gender: GENDERS[0],
+    address: '', city: '', state: '', pincode: '', aadhaarNumber: '',
+    education: '', occupation: OCCUPATIONS[0], experienceLevel: EXPERIENCE_LEVELS[0], goals: '',
+    learningMode: 'Offline (In-studio, Bengaluru)' as 'Offline (In-studio, Bengaluru)' | 'Online',
+    receiptNo: '', paidOn: new Date().toISOString().slice(0, 10), notes: '',
+  });
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF(prev => ({ ...prev, [k]: e.target.value }));
+  const [aadhaarFile, setAadhaarFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErr('');
+    setBusy(true);
+    let doc = { path: '', name: '' };
+    if (aadhaarFile) {
+      if (aadhaarFile.size > 5 * 1024 * 1024) { setBusy(false); setErr('Aadhaar file must be smaller than 5 MB.'); return; }
+      try {
+        const body = new FormData();
+        body.append('file', aadhaarFile);
+        const up = await fetch('/api/enrollments/upload-aadhaar', { method: 'POST', body });
+        const data = await up.json();
+        if (!up.ok || !data?.path) { setBusy(false); setErr(data?.error || 'Could not upload the Aadhaar file.'); return; }
+        doc = { path: data.path, name: data.name };
+      } catch {
+        setBusy(false); setErr('Could not upload the Aadhaar file.'); return;
+      }
+    }
+    const res = await addCashCourseRegistration({
+      ...f, courseSlug: slug, paymentKind: kind, amountInr: Number(amount),
+      aadhaarDocPath: doc.path, aadhaarDocName: doc.name,
+    });
+    setBusy(false);
+    if (!res.ok) { setErr(res.error); return; }
+    onSaved(res.row as unknown as CoursePayment);
+  };
+
+  return (
+    <form className="adm-fee-form adm-cash-form" style={{ padding: 0 }} onSubmit={submit}>
+      <fieldset>
+        <legend>01 · Cash payment</legend>
+        <div className="adm-fee-grid">
+          <label>Course *
+            <select value={slug} onChange={e => { const s = e.target.value as CourseOffering['slug']; setSlug(s); setAmount(String(amountFor(kind, s))); }}>
+              {offerings.map(o => <option key={o.slug} value={o.slug}>{o.title} ({formatInr(o.price_inr)})</option>)}
+            </select>
+          </label>
+          <label>Payment type *
+            <select value={kind} onChange={e => { const k = e.target.value as PaymentKind; setKind(k); setAmount(String(amountFor(k, slug))); }}>
+              <option value="full">{PAYMENT_KIND_LABEL.full}</option>
+              <option value="reservation">{PAYMENT_KIND_LABEL.reservation} ({formatInr(RESERVATION_INR)})</option>
+              <option value="balance">{PAYMENT_KIND_LABEL.balance}</option>
+            </select>
+          </label>
+          <label>Cash received (INR) *
+            <input type="number" min={1} required value={amount} onChange={e => setAmount(e.target.value)} />
+          </label>
+          <label>Received on *
+            <input type="date" required value={f.paidOn} onChange={set('paidOn')} />
+          </label>
+          <label>Receipt no.
+            <input maxLength={120} value={f.receiptNo} onChange={set('receiptNo')} placeholder="Optional" />
+          </label>
+          <label>Class mode *
+            <select value={f.learningMode} onChange={set('learningMode')}>
+              <option value="Offline (In-studio, Bengaluru)">Offline</option>
+              <option value="Online">Online</option>
+            </select>
+          </label>
+        </div>
+        {kind === 'reservation' && <p className="adm-msg">₹500 reservation: with this email the student then pays only {formatInr(Math.max(1, feeOf(slug) - RESERVATION_INR))} online. Non-refundable.</p>}
+        {kind === 'balance' && <p className="adm-msg">Linked to the student&rsquo;s ₹500 reservation with the same email or phone.</p>}
+      </fieldset>
+
+      <fieldset>
+        <legend>02 · Personal details</legend>
+        <div className="adm-fee-grid">
+          <label>Full name (as on Aadhaar) *<input required minLength={2} maxLength={120} value={f.name} onChange={set('name')} /></label>
+          <label>Email *<input type="email" required maxLength={254} value={f.email} onChange={set('email')} placeholder="student@example.com" /></label>
+          <label>Phone *<input type="tel" required pattern="^[+()0-9 -]{8,20}$" value={f.phone} onChange={set('phone')} placeholder="+91 98765 43210" /></label>
+          <label>Alt phone<input type="tel" pattern="^[+()0-9 -]{8,20}$" value={f.altPhone} onChange={set('altPhone')} placeholder="Optional" /></label>
+          <label>Date of birth *<input type="date" required value={f.dateOfBirth} onChange={set('dateOfBirth')} /></label>
+          <label>Gender *<select value={f.gender} onChange={set('gender')}>{GENDERS.map(g => <option key={g}>{g}</option>)}</select></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>03 · Residential address</legend>
+        <div className="adm-fee-grid">
+          <label className="adm-span-all">Street address *<input required minLength={5} maxLength={400} value={f.address} onChange={set('address')} placeholder="House / flat no., street, area" /></label>
+          <label>City *<input required minLength={2} maxLength={100} value={f.city} onChange={set('city')} placeholder="Bengaluru" /></label>
+          <label>State *<input required minLength={2} maxLength={100} value={f.state} onChange={set('state')} placeholder="Karnataka" /></label>
+          <label>Pincode *<input required pattern="^[0-9]{6}$" inputMode="numeric" maxLength={6} value={f.pincode} onChange={e => setF(p => ({ ...p, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) }))} placeholder="560001" /></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>04 · Aadhaar KYC</legend>
+        <div className="adm-fee-grid">
+          <label>Aadhaar number *
+            <input required inputMode="numeric" maxLength={14} placeholder="XXXX XXXX XXXX" value={f.aadhaarNumber}
+              onChange={e => { const d = e.target.value.replace(/\D/g, '').slice(0, 12); setF(p => ({ ...p, aadhaarNumber: d.replace(/(\d{4})(?=\d)/g, '$1 ') })); }} />
+          </label>
+          <label>Aadhaar card copy (JPG, PNG, WebP, PDF · max 5 MB)
+            <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e => setAadhaarFile(e.target.files?.[0] ?? null)} />
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>05 · Background</legend>
+        <div className="adm-fee-grid">
+          <label>Highest qualification *<input required minLength={2} maxLength={120} value={f.education} onChange={set('education')} placeholder="e.g. B.Sc / 12th / Diploma" /></label>
+          <label>Current role *<select value={f.occupation} onChange={set('occupation')}>{OCCUPATIONS.map(o => <option key={o}>{o}</option>)}</select></label>
+          <label>Editing experience *<select value={f.experienceLevel} onChange={set('experienceLevel')}>{EXPERIENCE_LEVELS.map(l => <option key={l}>{l}</option>)}</select></label>
+          <label className="adm-span-all">Creative goals<textarea rows={2} maxLength={1500} value={f.goals} onChange={set('goals')} placeholder="Optional" /></label>
+          <label className="adm-span-all">Admin note<input maxLength={1500} value={f.notes} onChange={set('notes')} placeholder="Batch, remarks… (optional)" /></label>
+        </div>
+      </fieldset>
+
+      {err && <p className="adm-msg err">{err}</p>}
+      <div className="adm-fee-foot">
+        <button type="submit" className="button small" disabled={busy} style={{ marginLeft: 'auto' }}>
+          <Banknote size={14} /> {busy ? 'Saving…' : `Save cash ${formatInr(Number(amount) || 0)}`}
+        </button>
+      </div>
+    </form>
+  );
+}
 
 const waNumber = (phone: string) => phone.replace(/\D/g, '').replace(/^(?!91)(\d{10})$/, '91$1');
 
@@ -141,6 +290,7 @@ export default function AdminPayments({
   );
   const [feedback, setFeedback] = useState<Record<string, { ok: boolean; text: string }>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [cashOpen, setCashOpen] = useState(false);
 
   const paidPayments = useMemo(() => payments.filter(p => p.status === 'paid'), [payments]);
   const pendingApprovalCount = useMemo(() => payments.filter(p => (p.approval_status ?? 'pending') === 'pending').length, [payments]);
@@ -162,7 +312,7 @@ export default function AdminPayments({
       if (!q) return true;
       return [
         p.student_name, p.student_email, p.student_phone, p.city ?? '', p.aadhaar_number ?? '',
-        p.razorpay_order_id ?? '', p.payment_utr ?? '', p.razorpay_payment_id ?? '', p.learning_mode ?? '', p.course_title,
+        p.razorpay_order_id ?? '', p.payment_utr ?? '', paymentMethodLabel(p.payment_method), p.payment_kind ?? '', p.razorpay_payment_id ?? '', p.learning_mode ?? '', p.course_title,
       ].join(' ').toLowerCase().includes(q);
     });
   }, [payments, approvalFilter, paymentFilter, modeFilter, q]);
@@ -300,6 +450,7 @@ export default function AdminPayments({
 
                 <div className="adm-reg-actions">
                   <strong className="adm-reg-fee">{formatInr(Math.round(p.amount_paise / 100))}</strong>
+                  <PayTags p={p} />
                   <button type="button" className="act danger" aria-label="Delete record" disabled={ro || busyId === p.id} onClick={() => onDelete(p.id)}>
                     <Trash2 size={15} />
                   </button>
@@ -314,6 +465,7 @@ export default function AdminPayments({
                     <div><dt>Education / Role</dt><dd>{p.education || '—'} · {p.occupation || '—'}</dd></div>
                     <div><dt>Editing experience</dt><dd>{p.experience_level || '—'}</dd></div>
                     <div><dt>Alt phone</dt><dd>{p.emergency_contact_phone || '—'}</dd></div>
+                    <div><dt>Payment</dt><dd>{paymentMethodLabel(p.payment_method)} · {PAYMENT_KIND_LABEL[p.payment_kind ?? 'full']}{(p.payment_kind ?? 'full') === 'reservation' ? ` · Balance due ${formatInr(Math.max(0, (initialOfferings.find(o => o.slug === p.course_slug)?.price_inr ?? 0) - Math.round(p.amount_paise / 100)))}` : ''}{p.credit_paise ? ` · ${formatInr(Math.round(p.credit_paise / 100))} reservation deducted` : ''}</dd></div>
                     <div><dt>Razorpay Payment ID</dt><dd className="mono">{p.razorpay_payment_id || 'Pending'}{p.razorpay_order_id ? ` (${p.razorpay_order_id})` : ''}</dd></div>
                     {p.goals && <div className="full"><dt>Creative goals</dt><dd>{p.goals}</dd></div>}
                   </dl>
@@ -408,6 +560,8 @@ export default function AdminPayments({
     { label: 'Course', value: p => p.course_title },
     { label: 'Batch mode', value: p => p.learning_mode || 'Standard batch' },
     { label: 'Amount (INR)', value: p => Math.round(p.amount_paise / 100) },
+    { label: 'Method', value: p => paymentMethodLabel(p.payment_method) },
+    { label: 'Payment type', value: p => PAYMENT_KIND_LABEL[p.payment_kind ?? 'full'] },
     { label: 'Payment', value: p => PAYMENT_META[p.status].label },
     { label: 'Approval', value: p => APPROVAL_META[p.approval_status ?? 'pending'].label },
     { label: 'Razorpay Payment ID', value: p => p.razorpay_payment_id },
@@ -430,6 +584,9 @@ export default function AdminPayments({
         <h1>Course Registrations</h1>
         <p>Inspect Razorpay payments and Aadhaar KYC, approve verified registrations, and call or WhatsApp students directly.</p>
       </div>
+      <button type="button" className="button small" disabled={ro} onClick={() => setCashOpen(true)}>
+        <Plus size={14} /> Add cash entry
+      </button>
     </header>
 
     {setupNeeded && (
@@ -539,7 +696,7 @@ export default function AdminPayments({
                     <td><strong>{p.student_name}</strong><small className="adm-phone">{p.student_phone}</small><small>{p.student_email}</small></td>
                     <td>{p.course_title}<small>{p.learning_mode || 'Standard batch'}</small></td>
                     <td>{new Date(p.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</td>
-                    <td className="num">{formatInr(Math.round(p.amount_paise / 100))}</td>
+                    <td className="num">{formatInr(Math.round(p.amount_paise / 100))}<small className="adm-tags"><PayTags p={p} /></small></td>
                     <td><span className={'adm-badge ' + payMeta.cls}>{payMeta.label}</span></td>
                     <td><span className={'adm-badge ' + appMeta.cls}>{appMeta.label}</span></td>
                     <td><button type="button" className="adm-view-btn" onClick={() => setExpandedId(p.id)}><Eye size={14} /> View</button></td>
@@ -552,5 +709,17 @@ export default function AdminPayments({
         {viewing && <AdminModal title={`Registration · ${viewing.student_name}`} onClose={() => setExpandedId(null)}>{renderReg(viewing)}</AdminModal>}
       </>)}
     </section>
+    {cashOpen && (
+      <AdminModal title="Add cash entry · Course" onClose={() => setCashOpen(false)}>
+        <CashCourseForm
+          offerings={initialOfferings}
+          onSaved={row => {
+            setPayments(prev => [row, ...prev]);
+            setNotesDraft(prev => ({ ...prev, [row.id]: row.notes ?? '' }));
+            setCashOpen(false);
+          }}
+        />
+      </AdminModal>
+    )}
   </main>;
 }

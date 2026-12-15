@@ -53,6 +53,12 @@ export const STUDIO_TERMS: TermItem[] = [
   },
 ];
 
+/** Shown highlighted at the top of the training terms (Terms page and the payment Terms popup). */
+export const NO_REFUND_NOTICE = {
+  title: 'No refund',
+  body: 'All course payments are non-refundable, including the ₹500 seat reservation, registration fees, advance payments and training fees. Please make sure before you pay.',
+};
+
 export const TRAINING_TERMS: TermItem[] = [
   {
     title: 'Admission',
@@ -61,6 +67,10 @@ export const TRAINING_TERMS: TermItem[] = [
   {
     title: 'Non-Refundable Fee',
     body: 'Once payment is completed, all registration fees, advance payments and training fees are strictly non-refundable in cases of voluntary cancellation, withdrawal, non-attendance or personal reasons, subject to applicable law.',
+  },
+  {
+    title: 'Seat Reservation (₹500)',
+    body: 'A seat can be reserved by paying ₹500. This reservation amount is strictly non-refundable and cannot be withdrawn, including if the student does not join, cancels or does not pay the remaining fee. When the student pays the course fee, the ₹500 is deducted from it (for example ₹15,000 − ₹500 = ₹14,500). The reservation applies only to the same student and course it was paid for.',
   },
   {
     title: 'Non-Transferable Fee',

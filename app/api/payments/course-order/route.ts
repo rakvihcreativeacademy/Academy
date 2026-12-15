@@ -4,11 +4,14 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
-import { DEFAULT_OFFERINGS, PAYABLE_COURSE_SLUGS } from '@/lib/payments';
+import { DEFAULT_OFFERINGS, PAYABLE_COURSE_SLUGS, RESERVATION_INR } from '@/lib/payments';
+import { findOpenReservation } from '@/lib/course-reservations-server';
 import { createRazorpayOrder } from '@/lib/razorpay-server';
 
 const CourseOrderSchema = z.object({
   courseSlug: z.enum(PAYABLE_COURSE_SLUGS),
+  /** full = pay the whole fee (minus any ₹500 reservation already paid); reserve = pay ₹500 now to hold a seat. */
+  payType: z.enum(['full', 'reserve']).default('full'),
   name: z.string().trim().min(2, 'Please enter your full name.').max(120),
   email: z.string().trim().email('Please enter a valid email address.').max(254),
   phone: z.string().trim().regex(/^[+()0-9 -]{8,20}$/, 'Please enter a valid phone number.'),
@@ -33,7 +36,7 @@ const CourseOrderSchema = z.object({
   education: z.string().trim().min(2, 'Please enter your highest qualification.').max(120),
   occupation: z.string().trim().min(2, 'Please select your current role.').max(120),
   experienceLevel: z.string().trim().min(2, 'Please select your editing experience level.').max(60),
-  learningMode: z.string().trim().min(2).max(60).default('In-studio (Bengaluru)'),
+  learningMode: z.enum(['Offline (In-studio, Bengaluru)', 'Online'], { message: 'Please choose Online or Offline classes.' }),
   goals: z.string().trim().max(1500).optional().default(''),
 });
 
@@ -83,18 +86,41 @@ export async function POST(req: Request) {
       );
     }
 
-    const amountPaise = Math.round(Number(offering.price_inr) * 100);
-    if (!Number.isFinite(amountPaise) || amountPaise < 100) {
+    const feePaise = Math.round(Number(offering.price_inr) * 100);
+    if (!Number.isFinite(feePaise) || feePaise < 100) {
       return NextResponse.json({ error: 'Invalid course fee configured.' }, { status: 500 });
     }
 
-    const receipt = `${d.courseSlug === 'video-editing' ? 've' : 'ave'}_${Date.now()}_${crypto.randomBytes(2).toString('hex')}`;
+    // A ₹500 reservation already paid for this course is taken off the fee (₹15,000 → ₹14,500).
+    const reservation = await findOpenReservation(db, d.courseSlug, { userId: user.id, email: user.email });
+    const reservationPaise = RESERVATION_INR * 100;
+    let amountPaise = feePaise;
+    let paymentKind: 'full' | 'reservation' | 'balance' = 'full';
+    if (d.payType === 'reserve') {
+      if (reservation) {
+        return NextResponse.json(
+          { error: `Your seat is already reserved. Choose "Pay full fee" to pay the remaining amount.` },
+          { status: 400 },
+        );
+      }
+      if (feePaise <= reservationPaise) {
+        return NextResponse.json({ error: 'Seat reservation is not available for this course.' }, { status: 400 });
+      }
+      amountPaise = reservationPaise;
+      paymentKind = 'reservation';
+    } else if (reservation) {
+      amountPaise = Math.max(100, feePaise - reservation.amount_paise);
+      paymentKind = 'balance';
+    }
+
+    const receipt = `${d.courseSlug === 'video-editing' ? 've' : 'ave'}${paymentKind === 'reservation' ? 'r' : paymentKind === 'balance' ? 'b' : ''}_${Date.now()}_${crypto.randomBytes(2).toString('hex')}`;
     const order = await createRazorpayOrder({
       amountPaise,
       currency: 'INR',
       receipt,
       notes: {
-        type: 'course_enrollment',
+        type: paymentKind === 'reservation' ? 'course_seat_reservation' : 'course_enrollment',
+        payment_kind: paymentKind,
         course_slug: d.courseSlug,
         student_name: d.name,
         student_email: d.email,
@@ -132,13 +158,19 @@ export async function POST(req: Request) {
         payment_method: 'razorpay',
         status: 'created',
         approval_status: 'pending',
+        // Only sent when it is not a plain full payment, so full payments still work before 021 runs.
+        ...(paymentKind !== 'full' ? {
+          payment_kind: paymentKind,
+          reservation_id: paymentKind === 'balance' ? reservation?.id ?? null : null,
+          credit_paise: paymentKind === 'balance' ? reservation?.amount_paise ?? 0 : 0,
+        } : {}),
       })
       .select('id, course_title, amount_paise, razorpay_order_id')
       .single();
 
     if (insertErr || !record) {
       return NextResponse.json(
-        { error: 'Unable to save registration in database. Ensure supabase/004_payments.sql and 005_enrollment_kyc.sql have been run.' },
+        { error: 'Unable to save registration in database. Ensure supabase/004_payments.sql, 005_enrollment_kyc.sql and 021_seat_reservation_and_cash.sql have been run.' },
         { status: 500 },
       );
     }
@@ -153,6 +185,7 @@ export async function POST(req: Request) {
       currency: order.currency,
       enrollmentId: record.id,
       courseTitle: record.course_title,
+      paymentKind,
     });
   } catch (err) {
     return NextResponse.json(

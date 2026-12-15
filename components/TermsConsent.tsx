@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, FileText, ShieldCheck, X } from 'lucide-react';
-import { FULL_TERMS_SECTIONS, STUDIO_TERMS } from '@/lib/terms';
+import { AlertTriangle, Check, FileText, ShieldCheck, X } from 'lucide-react';
+import { FULL_TERMS_SECTIONS, NO_REFUND_NOTICE, STUDIO_TERMS } from '@/lib/terms';
 import styles from './TermsConsent.module.css';
 
 export default function TermsConsent({
@@ -79,6 +79,12 @@ export default function TermsConsent({
               </div>
 
               <div className={styles.modalBody} data-lenis-prevent>
+                {!isStudio && (
+                  <div className={styles.noRefund} role="note">
+                    <AlertTriangle size={16} aria-hidden="true" />
+                    <p><strong>{NO_REFUND_NOTICE.title}:</strong> {NO_REFUND_NOTICE.body}</p>
+                  </div>
+                )}
                 {isStudio ? (
                   <ol className={styles.termsList}>
                     {STUDIO_TERMS.map((item, idx) => (
@@ -181,6 +187,11 @@ export default function TermsConsent({
             <span className={styles.requiredMark}> *</span>
           </span>
         </label>
+        {!isStudio && (
+          <p className={styles.noRefundLine}>
+            <AlertTriangle size={13} aria-hidden="true" /> No refund: all payments, including the ₹500 seat reservation, are non-refundable.
+          </p>
+        )}
         <p className={styles.consentHint}>
           {checked
             ? 'Terms accepted — you can now proceed with Razorpay payment.'

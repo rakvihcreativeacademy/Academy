@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { CheckCircle2, CreditCard, FileText, Loader2, ShieldCheck, Upload } from 'lucide-react';
-import { DEFAULT_OFFERINGS, PAYABLE_COURSE_SLUGS, formatInr, toCourseOffering, type CourseOffering, type PayableCourseSlug } from '@/lib/payments';
+import { Building2, CheckCircle2, CreditCard, FileText, Loader2, ShieldCheck, Upload, Wifi } from 'lucide-react';
+import { DEFAULT_OFFERINGS, EXPERIENCE_LEVELS, GENDERS, OCCUPATIONS, PAYABLE_COURSE_SLUGS, RESERVATION_INR, discountPercent, formatInr, toCourseOffering, type CourseOffering, type PayableCourseSlug } from '@/lib/payments';
 import { loadRazorpayCheckout } from '@/lib/razorpay-client';
 import { configured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/client';
@@ -10,10 +10,10 @@ import BookingAuthGate from '@/components/BookingAuthGate';
 import MrpTag from '@/components/p/MrpTag';
 import TermsConsent from '@/components/TermsConsent';
 
-const DEFAULT_LEARNING_MODE = 'In-studio (Bengaluru)';
-const GENDERS = ['Male', 'Female', 'Non-binary', 'Prefer not to say'];
-const OCCUPATIONS = ['Student', 'Working Professional', 'Freelancer', 'Content Creator', 'Business Owner', 'Other'];
-const EXPERIENCE_LEVELS = ['Complete Beginner', 'Some Basic Editing', 'Intermediate', 'Advanced'];
+const LEARNING_MODES = [
+  { value: 'Offline (In-studio, Bengaluru)', label: 'Offline', hint: 'At our Bengaluru studio' },
+  { value: 'Online', label: 'Online', hint: 'Live classes from home' },
+];
 
 type Receipt = {
   id: string;
@@ -22,6 +22,7 @@ type Receipt = {
   amount_paise: number;
   razorpay_order_id: string;
   razorpay_payment_id: string;
+  payment_kind?: 'full' | 'reservation' | 'balance';
 };
 
 export default function EnrollmentForm({
@@ -78,6 +79,10 @@ export default function EnrollmentForm({
   const [occupation, setOccupation] = useState(OCCUPATIONS[0]);
   const [experienceLevel, setExperienceLevel] = useState(EXPERIENCE_LEVELS[0]);
   const [goals, setGoals] = useState('');
+  const [learningMode, setLearningMode] = useState('');
+  const [payType, setPayType] = useState<'full' | 'reserve'>('full');
+  /** Unused ₹500 reservations already paid, per course (paise). */
+  const [reservations, setReservations] = useState<Partial<Record<PayableCourseSlug, number>>>({});
 
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -127,6 +132,23 @@ export default function EnrollmentForm({
     };
   }, []);
 
+  useEffect(() => {
+    if (!isSignedIn || !configured) return;
+    let cancelled = false;
+    fetch('/api/payments/course-reservation', { cache: 'no-store' })
+      .then(r => r.json())
+      .then(d => { if (!cancelled && d?.reservations) setReservations(d.reservations); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [isSignedIn]);
+
+  const reservedPaise = reservations[selected.slug] ?? 0;
+  const canReserve = !reservedPaise && selected.price_inr > RESERVATION_INR;
+  const effectivePayType = payType === 'reserve' && canReserve ? 'reserve' : 'full';
+  const payNowInr = effectivePayType === 'reserve'
+    ? RESERVATION_INR
+    : Math.max(1, selected.price_inr - Math.round(reservedPaise / 100));
+
   const setBusyState = (v: boolean, text = '') => {
     setBusy(v);
     setStageText(text);
@@ -142,6 +164,11 @@ export default function EnrollmentForm({
   const startRazorpayPayment = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    if (!learningMode) {
+      setError('Please choose Online or Offline classes.');
+      return;
+    }
 
     if (!termsAccepted) {
       setError('Please read and agree to the Terms & Conditions before proceeding to payment.');
@@ -199,6 +226,7 @@ export default function EnrollmentForm({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             courseSlug: selected.slug,
+            payType: effectivePayType,
             name,
             email,
             phone,
@@ -215,7 +243,7 @@ export default function EnrollmentForm({
             education,
             occupation,
             experienceLevel,
-            learningMode: DEFAULT_LEARNING_MODE,
+            learningMode,
             goals,
           }),
         }),
@@ -250,7 +278,7 @@ export default function EnrollmentForm({
         amount: orderData.amountPaise,
         currency: orderData.currency || 'INR',
         name: site.name,
-        description: `${orderData.courseTitle || selected.title} — Course Registration`,
+        description: `${orderData.courseTitle || selected.title} — ${orderData.paymentKind === 'reservation' ? 'Seat reservation' : 'Course Registration'}`,
         image: '/brand/rakvih-mark.png?v=3',
         order_id: orderData.orderId,
         prefill: {
@@ -286,6 +314,11 @@ export default function EnrollmentForm({
               return;
             }
             setReceipt(verifyData.enrollment);
+            if (verifyData.enrollment?.payment_kind === 'reservation') {
+              setReservations(prev => ({ ...prev, [selected.slug]: verifyData.enrollment.amount_paise }));
+            } else {
+              setReservations(prev => ({ ...prev, [selected.slug]: 0 }));
+            }
             setBusyState(false);
           } catch {
             setError('Could not verify your Razorpay payment. Please contact support if money was debited.');
@@ -330,14 +363,21 @@ export default function EnrollmentForm({
     return (
       <div className="pm-pay-success">
         <span className="pm-pay-check"><CheckCircle2 size={34} /></span>
-        <p className="pm-label">Payment verified · Registration received</p>
-        <h3>Registration confirmed for {receipt.course_title}</h3>
+        <p className="pm-label">Payment verified · {receipt.payment_kind === 'reservation' ? 'Seat reserved' : 'Registration received'}</p>
+        <h3>{receipt.payment_kind === 'reservation' ? `Seat reserved for ${receipt.course_title}` : `Registration confirmed for ${receipt.course_title}`}</h3>
+        {receipt.payment_kind === 'reservation' && (
+          <p className="pm-small">
+            Your seat is held. When you are ready, click <strong>Join now</strong> again and choose this plan:{' '}
+            you will pay only <strong>{formatInr(Math.max(1, selected.price_inr - Math.round(receipt.amount_paise / 100)))}</strong>{' '}
+            ({formatInr(selected.price_inr)} − {formatInr(Math.round(receipt.amount_paise / 100))} already paid).
+          </p>
+        )}
         <p className="pm-small">
           Thank you, <strong>{receipt.student_name}</strong>! Your Razorpay payment has been verified.{' '}
           <strong>Our team will reach out via call or email</strong> with your batch onboarding details.
         </p>
         <dl className="pm-pay-receipt">
-          <div><dt>Programme fee paid</dt><dd>{formatInr(Math.round(receipt.amount_paise / 100))}</dd></div>
+          <div><dt>{receipt.payment_kind === 'reservation' ? 'Reservation paid' : 'Programme fee paid'}</dt><dd>{formatInr(Math.round(receipt.amount_paise / 100))}</dd></div>
           <div><dt>Razorpay Payment ID</dt><dd className="pm-num">{receipt.razorpay_payment_id}</dd></div>
           <div><dt>Razorpay Order ID</dt><dd className="pm-num">{receipt.razorpay_order_id}</dd></div>
           <div><dt>Status</dt><dd>Paid · Confirmed</dd></div>
@@ -351,33 +391,99 @@ export default function EnrollmentForm({
 
   return (
     <form className="pm-pay-form pm-enroll-form" onSubmit={startRazorpayPayment}>
-      <div className="pm-enroll-plans" role="radiogroup" aria-label="Choose your plan">
-        {plans.map(p => {
-          const open = isOpen(p);
-          const current = p.slug === selected.slug;
-          return (
-            <button
-              key={p.slug}
-              type="button"
-              role="radio"
-              aria-checked={current}
-              disabled={!open && !current}
-              className={`pm-enroll-plan${current ? ' is-current' : ''}${open ? '' : ' is-soon'}`}
-              onClick={() => { if (open) setSelectedSlug(p.slug); }}
-            >
-              {open
-                ? <span className="cs-pill is-live"><i aria-hidden="true" />Live enrollment</span>
-                : <span className="pm-enroll-soon">Coming soon</span>}
-              <strong>{p.title}</strong>
-              <small>{p.batch_label} · {p.duration_label}</small>
-              <b>{formatInr(p.price_inr)}</b>
-              <MrpTag offering={p} className="pm-enroll-mrp" />
-              <em>{current
-                ? <><CheckCircle2 size={14} /> You&rsquo;re enrolling in this plan</>
-                : open ? 'Tap to choose this plan' : 'Admissions open soon'}</em>
-            </button>
-          );
-        })}
+      <div className="ck">
+        <section className="ck-step" aria-labelledby="ck-plan">
+          <h4 id="ck-plan" className="ck-label">Choose your plan</h4>
+          <div className="ck-plans" role="radiogroup" aria-labelledby="ck-plan">
+            {plans.map(p => {
+              const open = isOpen(p);
+              const current = p.slug === selected.slug;
+              const off = discountPercent(p);
+              return (
+                <button
+                  key={p.slug}
+                  type="button"
+                  role="radio"
+                  aria-checked={current}
+                  disabled={!open && !current}
+                  className={`ck-plan${current ? ' is-on' : ''}${open ? '' : ' is-soon'}`}
+                  onClick={() => { if (open) { setSelectedSlug(p.slug); setPayType('full'); } }}
+                >
+                  <span className="ck-radio" aria-hidden="true" />
+                  <span className="ck-plan-main">
+                    <strong>{p.title}</strong>
+                    <small>{open ? <><i className="ck-live" aria-hidden="true" />Live enrollment</> : 'Coming soon'} · {p.duration_label.split('·')[0].trim()}</small>
+                  </span>
+                  <span className="ck-plan-price">
+                    {off > 0 && <span className="ck-mrp"><s>{formatInr(Number(p.mrp_inr))}</s><em>{off}% off</em></span>}
+                    <b>{formatInr(p.price_inr)}</b>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="ck-step" aria-labelledby="ck-mode">
+          <h4 id="ck-mode" className="ck-label">Class mode <span aria-hidden="true">*</span></h4>
+          <div className="ck-seg" role="radiogroup" aria-labelledby="ck-mode">
+            {LEARNING_MODES.map(m => (
+              <label key={m.value} className={`ck-seg-opt${learningMode === m.value ? ' is-on' : ''}`}>
+                <input
+                  type="radio"
+                  name="learningMode"
+                  value={m.value}
+                  required
+                  checked={learningMode === m.value}
+                  onChange={() => { setLearningMode(m.value); setError(''); }}
+                />
+                {m.label === 'Offline' ? <Building2 size={16} aria-hidden="true" /> : <Wifi size={16} aria-hidden="true" />}
+                <span><strong>{m.label}</strong><small>{m.hint}</small></span>
+              </label>
+            ))}
+          </div>
+        </section>
+
+        <section className="ck-step" aria-labelledby="ck-pay">
+          <h4 id="ck-pay" className="ck-label">How you pay <span aria-hidden="true">*</span></h4>
+          {reservedPaise > 0 ? (
+            <div className="ck-reserved">
+              <CheckCircle2 size={18} aria-hidden="true" />
+              <span>
+                <strong>Seat reserved</strong>
+                <small>{formatInr(Math.round(reservedPaise / 100))} already paid · deducted from your fee</small>
+              </span>
+            </div>
+          ) : (
+            <div className="ck-pays" role="radiogroup" aria-labelledby="ck-pay">
+              <label className={`ck-pay${effectivePayType === 'full' ? ' is-on' : ''}`}>
+                <input type="radio" name="payType" value="full" checked={effectivePayType === 'full'} onChange={() => setPayType('full')} />
+                <span className="ck-radio" aria-hidden="true" />
+                <span className="ck-pay-name">Pay full fee</span>
+                <b>{formatInr(selected.price_inr)}</b>
+                <small>One-time payment</small>
+              </label>
+              {canReserve && (
+                <label className={`ck-pay${effectivePayType === 'reserve' ? ' is-on' : ''}`}>
+                  <input type="radio" name="payType" value="reserve" checked={effectivePayType === 'reserve'} onChange={() => setPayType('reserve')} />
+                  <span className="ck-radio" aria-hidden="true" />
+                  <span className="ck-pay-name">Reserve seat <em className="ck-norefund">No refund</em></span>
+                  <b>{formatInr(RESERVATION_INR)}</b>
+                  <small>Pay {formatInr(selected.price_inr - RESERVATION_INR)} later</small>
+                </label>
+              )}
+            </div>
+          )}
+
+          <div className="ck-total">
+            <span>
+              To pay now
+              {effectivePayType === 'reserve' && <small>The {formatInr(RESERVATION_INR)} reservation is non-refundable</small>}
+              {reservedPaise > 0 && <small>{formatInr(selected.price_inr)} − {formatInr(Math.round(reservedPaise / 100))} reserved</small>}
+            </span>
+            <b>{formatInr(payNowInr)}</b>
+          </div>
+        </section>
       </div>
 
       <fieldset className="pm-enroll-group">
@@ -515,7 +621,7 @@ export default function EnrollmentForm({
       <button type="submit" className="pm-btn pm-pay-submit" disabled={busy || disabled || !termsAccepted}>
         {busy ? <><Loader2 size={16} className="pm-spin" /> {stageText || 'Processing…'}</>
           : disabled ? 'Online enrollment currently paused'
-            : <><CreditCard size={16} /> Pay {formatInr(selected.price_inr)} with Razorpay</>}
+            : <><CreditCard size={16} /> {effectivePayType === 'reserve' ? `Reserve seat · Pay ${formatInr(payNowInr)}` : `Pay ${formatInr(payNowInr)} with Razorpay`}</>}
       </button>
 
       <p className="pm-pay-trust"><ShieldCheck size={15} /> Aadhaar stored privately for admin verification · Secure payment via Razorpay</p>

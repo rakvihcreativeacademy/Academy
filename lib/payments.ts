@@ -54,7 +54,35 @@ export type CoursePayment = {
   notes: string | null;
   paid_at: string | null;
   created_at: string;
+  /** full = whole fee, reservation = ₹500 seat hold, balance = rest of the fee after a reservation. Missing before 021 runs. */
+  payment_kind?: PaymentKind | null;
+  reservation_id?: string | null;
+  credit_paise?: number | null;
 };
+
+export type PaymentKind = 'full' | 'reservation' | 'balance';
+
+/** Choices shared by the website enrollment form and the admin cash entry form. */
+export const GENDERS = ['Male', 'Female', 'Non-binary', 'Prefer not to say'];
+export const OCCUPATIONS = ['Student', 'Working Professional', 'Freelancer', 'Content Creator', 'Business Owner', 'Other'];
+export const EXPERIENCE_LEVELS = ['Complete Beginner', 'Some Basic Editing', 'Intermediate', 'Advanced'];
+
+/** Paid to hold a seat; taken off the course fee when the student pays the rest. */
+export const RESERVATION_INR = 500;
+
+export const PAYMENT_KIND_LABEL: Record<PaymentKind, string> = {
+  full: 'Full fee',
+  reservation: 'Seat reservation',
+  balance: 'Balance after reservation',
+};
+
+/** "Cash", "Razorpay", "UPI" … for an admin list. */
+export function paymentMethodLabel(method: string | null | undefined) {
+  if (method === 'cash') return 'Cash';
+  if (method === 'razorpay') return 'Razorpay';
+  if (method === 'upi_qr') return 'UPI';
+  return method || '—';
+}
 
 export const DEFAULT_VIDEO_EDITING_OFFERING: CourseOffering = {
   slug: 'video-editing',

@@ -639,3 +639,15 @@ body:has(.admin-area) [data-sonner-toast]{background:#181b13!important;color:#ef
 .admin-area .adm-fb.err{background:rgba(255,122,110,.12);color:var(--a-red)!important}
 .admin-area .adm-creds{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.28)}
 .admin-area .adm-creds pre{margin:0;padding:0;border:0!important;background:transparent!important;font-size:12px;white-space:pre-wrap}
+
+/* Cash / reservation tags + cash entry form */
+.admin-area .adm-tags{display:flex!important;flex-wrap:wrap;gap:4px;margin-top:4px}
+.admin-area .adm-badge.adm-tag-sm{padding:3px 7px;font-size:10.5px}
+.admin-area .adm-fee-grid select{height:42px;padding:0 10px}
+
+.admin-area .adm-cash-form{gap:18px}
+.admin-area .adm-cash-form fieldset{margin:0;padding:14px 0 0;border:0;border-top:1px solid var(--a-line2);display:grid;gap:10px;min-width:0}
+.admin-area .adm-cash-form legend{padding:0 0 8px;font:700 11px/1 var(--a-font);letter-spacing:.12em;text-transform:uppercase;color:var(--a-soft)}
+.admin-area .adm-cash-form .adm-span-all{grid-column:1/-1}
+.admin-area .adm-cash-form textarea{padding:10px 13px;border-radius:10px;resize:vertical}
+.admin-area .adm-cash-form input[type=file]{height:auto;padding:9px 12px!important}

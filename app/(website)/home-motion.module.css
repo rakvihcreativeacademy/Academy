@@ -236,6 +236,9 @@
 .heroStats strong { font-family: var(--display); font-size: 1.35rem; font-weight: 700; letter-spacing: -.03em; background: linear-gradient(90deg, #fff, var(--neon)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .heroStats span { color: #ffffff80; font-size: .8rem; }
 .heroStatsAfter { display: none !important; }
+.heroStats .heroMrp { gap: 6px; color: #ffffffb3; font-size: .78rem; }
+.heroStats .heroMrp s, .heroStats .heroMrp b { font-size: inherit; }
+.heroStats .heroMrp b { font-size: .62rem; padding: 1px 7px; }
 .heroPodcast {
   min-width: 0;
   align-self: end;

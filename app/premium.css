@@ -3848,3 +3848,73 @@ html.js .pm-site :is(.gp-card)[data-v]{transition:opacity .9s var(--pm-ease) var
   -webkit-line-clamp: unset !important;
   color: #edf3ff;
 }
+
+/* ── Enrollment checkout top: plan, class mode, payment ───────────────── */
+.ck{--ck-acc:#8b5cff;--ck-line:color-mix(in srgb,currentColor 16%,transparent);--ck-soft:color-mix(in srgb,currentColor 62%,transparent);display:grid;gap:18px;margin-bottom:6px}
+.ck-step{display:grid;gap:8px;min-width:0}
+.ck-label{margin:0;font:700 11px/1 var(--pm-sans,inherit);letter-spacing:.12em;text-transform:uppercase;color:var(--ck-soft)}
+.ck-label span{color:#ff6b8a}
+.ck input[type=radio]{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+
+.ck-radio{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--ck-line);display:grid;place-items:center;transition:border-color .2s}
+.is-on>.ck-radio{border-color:var(--ck-acc)}
+.is-on>.ck-radio::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--ck-acc);box-shadow:0 0 10px var(--ck-acc)}
+
+.ck-plans{display:grid;gap:8px}
+button.ck-plan{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--ck-line);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s}
+button.ck-plan:not(.is-on):not(:disabled):hover{border-color:color-mix(in srgb,var(--ck-acc) 55%,transparent)}
+button.ck-plan.is-on{border-color:var(--ck-acc);background:color-mix(in srgb,var(--ck-acc) 10%,transparent);box-shadow:0 0 28px -16px var(--ck-acc)}
+button.ck-plan.is-soon{opacity:.5;cursor:not-allowed}
+button.ck-plan:focus-visible{outline:2px solid var(--ck-acc);outline-offset:2px}
+.ck-plan-main{display:grid;gap:3px;min-width:0;flex:1}
+.ck-plan-main strong{font-size:14.5px;font-weight:700;line-height:1.25}
+.ck-plan-main small{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ck-soft)}
+.ck-live{width:7px;height:7px;border-radius:50%;background:#25d366;box-shadow:0 0 8px #25d366}
+.ck-plan-price{display:grid;justify-items:end;gap:2px;flex:none}
+.ck-plan-price b{font-size:18px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.ck-mrp{display:flex;align-items:center;gap:6px;font-size:11.5px}
+.ck-mrp s{color:var(--ck-soft);text-decoration-color:#ff6b8acc}
+.ck-mrp em{font-style:normal;font-weight:700;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:#22c55e}
+
+.ck-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;border:1.5px solid var(--ck-line)}
+.pm-pay-form label.ck-seg-opt{position:relative;display:flex;align-items:center;gap:9px;width:100%;min-width:0;padding:9px 12px;border-radius:10px;cursor:pointer;text-transform:none;letter-spacing:0;color:inherit;transition:background .2s,color .2s}
+.ck-seg-opt svg{flex:none;color:var(--ck-soft)}
+.ck-seg-opt span{display:grid;gap:1px;min-width:0}
+.ck-seg-opt strong{font-size:13.5px;font-weight:700;line-height:1.2}
+.ck-seg-opt small{font-size:11.5px;font-weight:400;color:var(--ck-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-pay-form label.ck-seg-opt.is-on{background:linear-gradient(135deg,var(--ck-acc),#3a8bff);color:#fff;box-shadow:0 6px 20px -10px var(--ck-acc)}
+.ck-seg-opt.is-on svg,.ck-seg-opt.is-on small{color:#ffffffd0}
+.ck-seg-opt:has(input:focus-visible){outline:2px solid var(--ck-acc);outline-offset:2px}
+
+.ck-pays{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ck-pays:has(> :only-child){grid-template-columns:1fr}
+.pm-pay-form label.ck-pay{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;row-gap:2px;width:100%;min-width:0;padding:12px 14px;border-radius:14px;border:1.5px solid var(--ck-line);cursor:pointer;text-transform:none;letter-spacing:0;color:inherit;transition:border-color .2s,background .2s}
+.ck-pay-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:600}
+.ck-pay b,.ck-pay small{grid-column:2}
+.ck-pay b{margin-top:4px;font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.ck-pay small{font-size:11.5px;color:var(--ck-soft)}
+.pm-pay-form label.ck-pay.is-on{border-color:var(--ck-acc);background:color-mix(in srgb,var(--ck-acc) 10%,transparent)}
+.ck-pay:has(input:focus-visible){outline:2px solid var(--ck-acc);outline-offset:2px}
+.ck-norefund{padding:2px 7px;border-radius:999px;border:1px solid #ff6b8a80;background:#ff6b8a1a;color:#ff6b8a;font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+
+.ck-reserved{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(34,197,94,.5);background:rgba(34,197,94,.08)}
+.ck-reserved svg{flex:none;color:#22c55e}
+.ck-reserved span{display:grid;gap:2px}
+.ck-reserved strong{font-size:14px}
+.ck-reserved small{font-size:12px;color:var(--ck-soft)}
+
+.ck-total{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:2px;padding:12px 16px;border-radius:14px;background:color-mix(in srgb,currentColor 6%,transparent);border:1px dashed var(--ck-line)}
+.ck-total>span{display:grid;gap:2px;font-size:13px;font-weight:600}
+.ck-total small{font-size:11.5px;font-weight:400;color:var(--ck-soft)}
+.ck-total b{font-size:24px;font-weight:800;letter-spacing:-.035em;background:linear-gradient(90deg,currentColor,var(--ck-acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.home-plan-checkout .ck-total b{background:linear-gradient(90deg,#fff,#b9a4ff);-webkit-background-clip:text;background-clip:text}
+
+@media(max-width:480px){
+  .ck-pays{grid-template-columns:1fr}
+  .ck-seg-opt small{display:none}
+  button.ck-plan{padding:11px 12px;gap:10px}
+}
+
+/* No-refund notice on /terms */
+.rk-no-refund{margin:14px 0;padding:12px 16px;border-radius:12px;border:1px solid rgba(255,107,138,.55);background:rgba(255,107,138,.1);line-height:1.55}
+.rk-no-refund strong{color:#ff6b8a}

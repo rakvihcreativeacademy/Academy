@@ -58,7 +58,7 @@ export async function POST(req: Request) {
       })
       .eq('id', enrollmentId)
       .eq('razorpay_order_id', razorpay_order_id)
-      .select('id, course_title, student_name, student_email, student_phone, amount_paise, razorpay_order_id, razorpay_payment_id, paid_at')
+      .select('*')
       .single();
 
     if (updateErr || !record) {
@@ -73,7 +73,7 @@ export async function POST(req: Request) {
         studentName: record.student_name,
         studentEmail: record.student_email || user.email,
         studentPhone: record.student_phone,
-        courseTitle: record.course_title,
+        courseTitle: record.payment_kind === 'reservation' ? `${record.course_title} (Seat reservation)` : record.course_title,
         amountPaise: record.amount_paise,
         orderId: record.razorpay_order_id || razorpay_order_id,
         paymentId: record.razorpay_payment_id || razorpay_payment_id,
@@ -94,6 +94,7 @@ export async function POST(req: Request) {
         amount_paise: record.amount_paise,
         razorpay_order_id: record.razorpay_order_id || razorpay_order_id,
         razorpay_payment_id: record.razorpay_payment_id || razorpay_payment_id,
+        payment_kind: record.payment_kind ?? 'full',
       },
     });
   } catch (err) {

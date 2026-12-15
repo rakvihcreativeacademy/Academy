@@ -5,6 +5,8 @@ import { useMemo, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import {
   AlertCircle,
+  Banknote,
+  Plus,
   Calendar,
   Check,
   CheckCircle2,
@@ -23,9 +25,9 @@ import {
   Trash2,
   XCircle,
 } from 'lucide-react';
-import { deletePodcastBooking, updatePodcastBooking } from '@/actions/podcast-bookings';
+import { addCashPodcastBooking, deletePodcastBooking, updatePodcastBooking } from '@/actions/podcast-bookings';
 import { openPodcastGstInvoice } from '@/lib/podcast-invoice';
-import { formatPackageInr } from '@/lib/podcast-studio';
+import { APPLICANT_ROLES, DURATION_OPTIONS, PODCAST_PACKAGES, TIME_SLOTS, computeStudioPricing, formatPackageInr } from '@/lib/podcast-studio';
 import { whatsappLink } from '@/lib/site';
 import { AdminModal, ExportButtons } from '@/components/AdminTableKit';
 import { useAdminConfirm } from '@/components/AdminConfirm';
@@ -98,6 +100,84 @@ const fmtDate = (d: string) =>
     year: 'numeric',
   });
 
+/** Admin form: a podcast booking paid in cash at the studio (saved as Paid + Confirmed). */
+function CashPodcastForm({ onSaved }: { onSaved: (row: PodcastBooking) => void }) {
+  const priceFor = (id: string) => Math.round(computeStudioPricing(PODCAST_PACKAGES.find(p => p.id === id)?.priceInr ?? 0).totalInr);
+  const [packageId, setPackageId] = useState(PODCAST_PACKAGES[0].id);
+  const [amount, setAmount] = useState(String(priceFor(PODCAST_PACKAGES[0].id)));
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [role, setRole] = useState<string>(APPLICANT_ROLES[APPLICANT_ROLES.length - 1]);
+  const [duration, setDuration] = useState<string>(DURATION_OPTIONS[0]);
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [time, setTime] = useState<string>(TIME_SLOTS[0]);
+  const [notes, setNotes] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setErr('');
+    const res = await addCashPodcastBooking({ packageId, amountInr: Number(amount), name, phone, email, applicantRole: role, slotDuration: duration, preferredDate: date, preferredTime: time, notes });
+    setBusy(false);
+    if (!res.ok) { setErr(res.error); return; }
+    onSaved(res.row as unknown as PodcastBooking);
+  };
+
+  return (
+    <form className="adm-fee-form" style={{ padding: 0 }} onSubmit={submit}>
+      <div className="adm-fee-grid">
+        <label>Package
+          <select value={packageId} onChange={e => { setPackageId(e.target.value as typeof packageId); setAmount(String(priceFor(e.target.value))); }}>
+            {PODCAST_PACKAGES.map(p => <option key={p.id} value={p.id}>{p.name} ({formatPackageInr(p.priceInr)} + GST)</option>)}
+          </select>
+        </label>
+        <label>Cash received (INR, incl. GST) *
+          <input type="number" min={1} required value={amount} onChange={e => setAmount(e.target.value)} />
+        </label>
+        <label>Customer name *
+          <input required minLength={2} maxLength={120} value={name} onChange={e => setName(e.target.value)} />
+        </label>
+        <label>Phone *
+          <input type="tel" required pattern="^[+()0-9 -]{8,20}$" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 98765 43210" />
+        </label>
+        <label>Email
+          <input type="email" maxLength={254} value={email} onChange={e => setEmail(e.target.value)} placeholder="Optional" />
+        </label>
+        <label>Customer type
+          <select value={role} onChange={e => setRole(e.target.value)}>
+            {APPLICANT_ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+          </select>
+        </label>
+        <label>Recording date *
+          <input type="date" required value={date} onChange={e => setDate(e.target.value)} />
+        </label>
+        <label>Time slot
+          <select value={time} onChange={e => setTime(e.target.value)}>
+            {TIME_SLOTS.map(t => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </label>
+        <label>Duration
+          <select value={duration} onChange={e => setDuration(e.target.value)}>
+            {DURATION_OPTIONS.map(d => <option key={d} value={d}>{d}</option>)}
+          </select>
+        </label>
+        <label>Note
+          <input maxLength={2000} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Receipt no., remarks…" />
+        </label>
+      </div>
+      {err && <p className="adm-msg err">{err}</p>}
+      <div className="adm-fee-foot">
+        <button type="submit" className="button small" disabled={busy} style={{ marginLeft: 'auto' }}>
+          <Banknote size={14} /> {busy ? 'Saving…' : `Save cash ${formatPackageInr(Number(amount) || 0)}`}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 const waNumber = (phone: string) => phone.replace(/\D/g, '').replace(/^(?!91)(\d{10})$/, '91$1');
 
 export default function PodcastBookings({
@@ -117,6 +197,7 @@ export default function PodcastBookings({
   const [copiedKey, setCopiedKey] = useState('');
   const [msg, setMsg] = useState('');
   const [pending, start] = useTransition();
+  const [cashOpen, setCashOpen] = useState(false);
 
   const counts = useMemo(
     () => ({
@@ -161,6 +242,7 @@ export default function PodcastBookings({
         r.recording_format,
         r.razorpay_order_id ?? '',
         r.razorpay_payment_id ?? '',
+        r.payment_method === 'cash' ? 'cash' : '',
         r.notes ?? '',
       ].some(v => v.toLowerCase().includes(s));
     });
@@ -336,7 +418,7 @@ export default function PodcastBookings({
                       ) : (
                         <CreditCard size={15} />
                       )}
-                      <span>{payMeta.detail}</span>
+                      <span>{isPaid && r.payment_method === 'cash' ? 'Paid in cash' : payMeta.detail}</span>
                     </strong>
                   </div>
 
@@ -366,7 +448,7 @@ export default function PodcastBookings({
                           {copiedKey === `${r.id}-pay` ? <Check size={12} /> : <Copy size={12} />}
                         </button>
                       ) : (
-                        <span className={own.mutedVal}>No payment ID yet</span>
+                        <span className={own.mutedVal}>{r.payment_method === 'cash' ? 'Cash payment · no Razorpay ID' : 'No payment ID yet'}</span>
                       )}
                       {r.razorpay_order_id && (
                         <button
@@ -573,7 +655,15 @@ export default function PodcastBookings({
         <p className={styles.eyebrow}>PODCAST STUDIO</p>
         <h2 id="pb-title">Podcast studio bookings</h2>
         <p>Track Razorpay payments, session slots, and booking approvals clearly in one place.</p>
+        <button type="button" className="button small" disabled={ro} onClick={() => setCashOpen(true)} style={{ marginTop: 10 }}>
+          <Plus size={14} /> Add cash booking
+        </button>
       </header>
+      {cashOpen && (
+        <AdminModal title="Add cash booking · Podcast Studio" onClose={() => setCashOpen(false)}>
+          <CashPodcastForm onSaved={row => { setRows(prev => [row, ...prev]); setCashOpen(false); toast.success('Cash booking saved'); }} />
+        </AdminModal>
+      )}
 
       {setupNeeded && (
         <p className={styles.error}>
@@ -651,6 +741,7 @@ export default function PodcastBookings({
             { label: 'Submitted', value: r => fmt(r.created_at) },
             { label: 'Booking status', value: r => r.status },
             { label: 'Payment status', value: r => r.payment_status ?? 'unpaid' },
+            { label: 'Method', value: r => r.payment_method === 'cash' ? 'Cash' : r.payment_method === 'razorpay' ? 'Razorpay' : r.payment_method ?? '' },
             { label: 'Paid at', value: r => r.paid_at ? fmt(r.paid_at) : '' },
             { label: 'Package', value: r => r.package_name },
             { label: 'Amount (INR)', value: r => r.amount_paise ? Math.round(r.amount_paise / 100) : r.package_price_inr },
@@ -708,7 +799,7 @@ export default function PodcastBookings({
                     <td className="adm-wrap">{r.package_name}</td>
                     <td>{fmtDate(r.preferred_date)}<small>{r.preferred_time}</small></td>
                     <td className="num">{formatPackageInr(amountInr)}</td>
-                    <td><span className={`${own.payPill} ${own[`pay_${pStatus}`]}`}>{PAYMENT_META[pStatus].badge}</span></td>
+                    <td><span className={`${own.payPill} ${own[`pay_${pStatus}`]}`}>{PAYMENT_META[pStatus].badge}{r.payment_method === 'cash' ? ' · Cash' : ''}</span></td>
                     <td><span className={`${own.statusPill} ${own[`st_${r.status}`]}`}>{r.status[0].toUpperCase() + r.status.slice(1)}</span></td>
                     <td><button type="button" className="adm-view-btn" onClick={() => setViewId(r.id)}><Eye size={14} /> View</button></td>
                   </tr>
